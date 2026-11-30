@@ -1,7 +1,13 @@
 // The match-stats import (`npm run match-stats`) and the Insights page it feeds.
 
-/** At most this many match pages per run. The first run backfills the season in two or three runs. */
+/**
+ * At most this many matches per run (two FotMob requests each: details and pass network).
+ * The first runs backfill the season a dozen matches at a time.
+ */
 export const MATCH_STATS_MAX_MATCHES_PER_RUN = 12;
+
+/** Scouting the next opponent: their latest this many played matches, any competition. */
+export const SCOUTING_MATCHES = 5;
 
 /** Pause between FotMob requests, so a backfill does not hammer an unofficial API. */
 export const MATCH_STATS_REQUEST_GAP_MS = 750;
@@ -40,5 +46,20 @@ export const GOAL_TIME_BUCKETS: readonly (readonly [number, number])[] = [
 /** Past meetings shown for the next opponent. */
 export const HEAD_TO_HEAD_SHOWN = 6;
 
-/** "This week in history": dates this many days either side of today count. */
-export const HISTORY_WINDOW_DAYS = 7;
+/** The Players tab lists players with at least this many minutes in matches with numbers. */
+export const PLAYER_MIN_MINUTES = 270;
+/** A player's traits ("Chief creator"…) come from ranking in this many of the team's top per 90. */
+export const PLAYER_TRAIT_TOP = 2;
+
+/** The shape map shows this many players: the most-used, by minutes, in matches with a pass network. */
+export const SHAPE_PLAYERS = 11;
+/** The shape map draws this many of the strongest passing links between them. */
+export const PASS_LINKS_SHOWN = 12;
+
+/**
+ * How far (share of pitch length or width) a player's real average position must be from his
+ * line-up slot before the page calls it a movement: a full-back stepping into midfield, a winger
+ * drifting inside, a striker dropping deep.
+ */
+export const ROLE_SHIFT_ALONG = 0.12;
+export const ROLE_SHIFT_ACROSS = 0.12;

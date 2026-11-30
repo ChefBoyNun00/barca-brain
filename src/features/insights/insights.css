@@ -1,12 +1,18 @@
 /* The Insights page. Loaded only on /insights (see src/app/insights/page.tsx).
    Same language as the stats under the table: figures on hairlines, mono captions, no boxes.
-   Chart colours: Barça blue and garnet, checked with the dataviz palette validator against the
-   stone page (#f6f2ea): both inside the lightness band, colour-blind separation ΔE 19. */
+   Colours, checked with the dataviz palette validator against the stone page (#f6f2ea):
+   team / opponent = blue / garnet (colour-blind separation ΔE 19); chance types = blue, amber,
+   garnet, teal (all pass; amber and teal sit under 3:1 contrast, so every bar also shows its
+   numbers as text and has a legend). Pitches are drawn in real metres; see ins-pitch.tsx. */
 
 .insights {
   --ins-for: #1f63b3;
   --ins-against: #a50044;
+  --ins-amber: #c98200;
+  --ins-teal: #2f9e8f;
   --ins-muted: var(--text-secondary);
+  --pitch-grass: #e3dccd;
+  --pitch-line: rgba(21, 18, 28, 0.28);
 }
 
 /* ---------- Hero: the verdict ---------- */
@@ -47,9 +53,8 @@
 .ins-tile-hint,
 .ins-source,
 .ins-meeting-meta,
-.ins-week-when,
 .ins-formation-count,
-.ins-muted {
+.explainer-caption {
   color: var(--ins-muted);
   font-family: var(--font-caption);
   font-size: 0.75rem;
@@ -68,33 +73,94 @@
   color: var(--text-heading);
 }
 
-/* Two things side by side on wide screens, stacked on phones. */
-.ins-two {
-  display: grid;
-  gap: 0 3rem;
+/* ---------- Tabs ---------- */
+
+.ins-tabs {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
 }
 
-@media (min-width: 900px) {
-  .ins-two {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
+.ins-tablist {
+  position: sticky;
+  top: var(--hdr-h);
+  z-index: 20;
+  display: flex;
+  gap: 0.25rem 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--stone);
+  border-bottom: 1px solid var(--line-warm);
 }
 
-.ins-block,
-.ins-chart {
-  margin-top: 2.25rem;
+.ins-tablist::-webkit-scrollbar {
+  display: none;
 }
 
-.ins-chart-head {
-  display: grid;
-  gap: 0.25rem;
+.ins-tab {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0.75rem 0 0.625rem;
+  color: var(--text-secondary);
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
 }
 
-.ins-chart-head .stats-heading,
-.ins-block > .stats-heading:first-child,
-.ins-compare caption {
-  margin-top: 0;
+[dir="rtl"] .ins-tab {
+  letter-spacing: 0.02em;
+  font-size: 0.875rem;
+}
+
+.ins-tab[aria-selected="true"] {
+  color: var(--text-heading);
+  border-bottom-color: var(--ins-for);
+}
+
+.ins-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.ins-panel {
+  padding-top: 1.5rem;
+}
+
+/* ---------- Sections and headings ---------- */
+
+.ins-section {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.ins-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.ins-h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.ins-scout-title {
+  margin-top: 0.5rem;
+}
+
+.ins-coach-name {
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  font-weight: 700;
+  color: var(--text-heading);
 }
 
 .ins-subheading {
@@ -106,23 +172,735 @@
   color: var(--text-secondary);
 }
 
-/* ---------- The before/after ledger ---------- */
+.ins-block,
+.ins-chart,
+.ins-figure {
+  margin-top: 2.25rem;
+}
 
+.ins-chart-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ins-two,
+.ins-visuals {
+  display: grid;
+  gap: 0 3rem;
+}
+
+@media (min-width: 900px) {
+  .ins-two,
+  .ins-visuals {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ---------- Figures: tiles ---------- */
+
+.ins-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .ins-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ins-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ins-tile {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.ins-tile-hint {
+  letter-spacing: 0.02em;
+}
+
+.ins-verdicts {
+  display: grid;
+  gap: 0 3rem;
+}
+
+@media (min-width: 900px) {
+  .ins-verdicts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ins-verdicts > div {
+  margin-top: 2.25rem;
+}
+
+.ins-verdict-figure {
+  margin-top: 0.5rem;
+  font-size: clamp(2.5rem, 7vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-verdicts p + p {
+  margin-top: 0.5rem;
+  max-width: 48ch;
+}
+
+.halves-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+  margin-top: 1.5rem;
+}
+
+.halves-compare > div {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-warm);
+}
+
+/* ---------- Pitches ---------- */
+
+.ins-pitch {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  margin-top: 1rem;
+}
+
+.ins-pitch-grass {
+  fill: var(--pitch-grass);
+}
+
+.ins-pitch-lines :is(rect, line, circle, path) {
+  fill: none;
+  stroke: var(--pitch-line);
+  stroke-width: 0.3;
+}
+
+.ins-pitch-lines .ins-pitch-spot {
+  fill: var(--pitch-line);
+}
+
+.ins-pitch-lines .ins-pitch-goal {
+  fill: var(--pitch-line);
+  stroke: none;
+}
+
+.ins-pitch-direction path {
+  fill: none;
+  stroke: var(--ins-muted);
+  stroke-width: 0.4;
+  stroke-linecap: round;
+}
+
+/* Shape and passing */
+
+.shape-layout {
+  display: grid;
+  gap: 0 3rem;
+}
+
+@media (min-width: 900px) {
+  .shape-layout {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.shape-links line {
+  stroke: var(--ins-for);
+  stroke-linecap: round;
+}
+
+.shape-dot {
+  fill: var(--ins-for);
+  stroke: var(--pitch-grass);
+  stroke-width: 0.6;
+}
+
+.shape-player[data-shift] .shape-dot {
+  fill: var(--ins-against);
+}
+
+.shape-slot {
+  fill: none;
+  stroke: var(--ins-against);
+  stroke-width: 0.35;
+}
+
+.shape-shift {
+  stroke: var(--ins-against);
+  stroke-width: 0.35;
+  stroke-dasharray: 0.9 0.7;
+}
+
+.shape-name {
+  fill: var(--text-heading);
+  font-family: var(--font-caption);
+  font-size: 2.4px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--pitch-grass);
+  stroke-width: 0.7;
+}
+
+.shape-legend span::before {
+  content: "";
+  display: inline-block;
+  margin-inline-end: 0.375rem;
+  vertical-align: middle;
+}
+
+.shape-key-dot::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--ins-for);
+}
+
+.shape-key-slot::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--ins-against);
+  border-radius: 50%;
+}
+
+.shape-key-line::before {
+  width: 1.25rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ins-for);
+}
+
+.ins-links {
+  display: grid;
+  margin-top: 0.75rem;
+}
+
+.ins-links li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+
+.ins-pitch-block {
+  max-width: 17rem;
+}
+
+/* Shots */
+
+.shot {
+  stroke-width: 0.3;
+  fill-opacity: 0;
+  stroke-opacity: 0.55;
+}
+
+[data-side="for"] .shot {
+  stroke: var(--ins-for);
+}
+
+[data-side="against"] .shot {
+  stroke: var(--ins-against);
+}
+
+[data-side="for"] .shot[data-result="goal"] {
+  fill: var(--ins-for);
+  fill-opacity: 0.6;
+  stroke-opacity: 1;
+}
+
+[data-side="against"] .shot[data-result="goal"] {
+  fill: var(--ins-against);
+  fill-opacity: 0.6;
+  stroke-opacity: 1;
+}
+
+.ins-shot-legend .shot-key::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 50%;
+  vertical-align: -0.05em;
+  border: 1.5px solid var(--ins-for);
+  background: transparent;
+}
+
+.ins-shot-legend[data-side="against"] .shot-key::before {
+  border-color: var(--ins-against);
+}
+
+.ins-shot-legend[data-side="for"] .shot-key[data-result="goal"]::before {
+  background: var(--ins-for);
+}
+
+.ins-shot-legend[data-side="against"] .shot-key[data-result="goal"]::before {
+  background: var(--ins-against);
+}
+
+.ins-shot-legend .shot-key-size::before {
+  content: none;
+}
+
+/* Lanes */
+
+.lane {
+  fill: var(--ins-for);
+}
+
+.lane-arrow {
+  stroke: var(--ins-for);
+  stroke-linecap: round;
+  marker-end: none;
+}
+
+.lane-share {
+  fill: var(--text-heading);
+  font-size: 6px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--pitch-grass);
+  stroke-width: 1;
+}
+
+/* Defensive block */
+
+.block-area {
+  fill: var(--ins-for);
+  fill-opacity: 0.16;
+}
+
+.block-line,
+.block-front {
+  stroke: var(--ins-for);
+  stroke-width: 0.7;
+}
+
+.block-front {
+  stroke-dasharray: 1.4 1;
+}
+
+.block-measure {
+  stroke: var(--ins-muted);
+  stroke-width: 0.35;
+  stroke-dasharray: 0.8 0.8;
+}
+
+.block-label {
+  fill: var(--text-heading);
+  font-family: var(--font-caption);
+  font-size: 3.4px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--pitch-grass);
+  stroke-width: 0.8;
+}
+
+/* Explainers */
+
+.explainer {
+  margin-top: 1rem;
+}
+
+.explainer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.explainer-pass {
+  width: 1.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--ins-against);
+  opacity: 0.75;
+}
+
+.explainer-pass::after {
+  content: none;
+}
+
+.explainer-win {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #ffffff;
+  font-weight: 800;
+  background: var(--ins-for);
+  border-radius: 50%;
+}
+
+.explainer-caption {
+  margin-top: 0.75rem;
+  max-width: 48ch;
+  font-size: 0.8125rem;
+}
+
+.tilt-pitch {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  background: var(--pitch-grass);
+}
+
+.tilt-outline {
+  fill: none;
+  stroke: var(--pitch-line);
+  stroke-width: 0.5;
+}
+
+.tilt-team {
+  fill: var(--ins-for);
+  fill-opacity: 0.85;
+}
+
+.tilt-opponent {
+  fill: var(--ins-against);
+  fill-opacity: 0.7;
+}
+
+.tilt-text {
+  fill: var(--ins-muted);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+/* ---------- Chance mix ---------- */
+
+.mix-key::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+}
+
+[data-situation="open-play"] {
+  --mix: var(--ins-for);
+}
+
+[data-situation="fast-break"] {
+  --mix: var(--ins-amber);
+}
+
+[data-situation="set-piece"] {
+  --mix: var(--ins-against);
+}
+
+[data-situation="penalty"] {
+  --mix: var(--ins-teal);
+}
+
+.mix-key::before,
+.mix-bar > span {
+  background: var(--mix);
+}
+
+.mix-row {
+  margin-top: 1rem;
+}
+
+.mix-label {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.mix-bar {
+  display: flex;
+  gap: 2px;
+  height: 1.75rem;
+  margin-top: 0.375rem;
+}
+
+.mix-bar > span {
+  display: grid;
+  place-items: center;
+  min-width: 2px;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tooltips (hover and keyboard focus) ---------- */
+
+.ins-tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.5rem 0.625rem;
+  color: var(--ivory);
+  background: var(--night);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: start;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 150ms var(--ease-premium),
+    transform 150ms var(--ease-premium);
+}
+
+.ins-tip-title {
+  font-weight: 700;
+}
+
+/* The mark being read rises above its neighbours, so its tooltip is never painted over. */
+:is(.ins-bar-group, .ins-momentum-col, .sub-dot):is(:hover, :focus-visible) {
+  z-index: 10;
+}
+
+:is(.ins-bar-group, .ins-momentum-col, .sub-dot):is(:hover, :focus-visible) > .ins-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Tooltips at either end of a chart open inwards, so they stay on screen in both directions. */
+:is(.ins-bar-group, .ins-momentum-col):first-child > .ins-tip {
+  left: auto;
+  inset-inline-start: 0;
+  transform: translate(0, 4px);
+}
+
+:is(.ins-bar-group, .ins-momentum-col):last-child > .ins-tip {
+  left: auto;
+  inset-inline-end: 0;
+  transform: translate(0, 4px);
+}
+
+:is(.ins-bar-group, .ins-momentum-col):is(:first-child, :last-child):is(:hover, :focus-visible) > .ins-tip {
+  transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins-tip {
+    transition: none;
+  }
+}
+
+/* ---------- Bar charts ---------- */
+
+.ins-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1rem;
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ins-legend span[data-series]::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+  background: var(--ins-for);
+}
+
+.ins-legend span[data-series="against"]::before {
+  background: var(--ins-against);
+}
+
+.ins-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 0 clamp(2px, 1vw, 0.75rem);
+  height: 12rem;
+  margin-top: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line-warm);
+}
+
+.ins-bars-wide {
+  gap: 0 clamp(0.5rem, 3vw, 2rem);
+}
+
+.ins-bar-group {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+.ins-bar-group:focus-visible,
+.ins-momentum-col:focus-visible,
+.sub-dot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ins-bar-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.ins-bar-pair > span {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 1.5rem;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ins-for);
+}
+
+.ins-bar-pair > span[data-series="against"] {
+  background: var(--ins-against);
+}
+
+.ins-bar-value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-bottom: 0.125rem;
+  color: var(--text-heading);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-bar-label {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--ins-muted);
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.ins-bar-label[data-outcome="L"] {
+  color: var(--ins-against);
+  font-weight: 700;
+}
+
+/* Momentum: bars up from the middle line for the team, down for the opponent. */
+.ins-momentum {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 0 clamp(0.5rem, 3vw, 2rem);
+  margin-top: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.ins-momentum-col {
+  position: relative;
+  display: grid;
+  grid-template-rows: 5rem 5rem;
+}
+
+.ins-momentum-up,
+.ins-momentum-down {
+  display: flex;
+  justify-content: center;
+}
+
+.ins-momentum-up {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line-warm);
+}
+
+.ins-momentum-down {
+  align-items: flex-start;
+}
+
+.ins-momentum-up > span,
+.ins-momentum-down > span {
+  width: min(100%, 2.5rem);
+  min-height: 2px;
+  background: var(--ins-for);
+  border-radius: 4px 4px 0 0;
+}
+
+.ins-momentum-down > span {
+  background: var(--ins-against);
+  border-radius: 0 0 4px 4px;
+}
+
+.ins-table-toggle {
+  margin-top: 1.5rem;
+}
+
+.ins-table-toggle summary {
+  cursor: pointer;
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.ins-table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-table :is(th, td) {
+  padding: 0.375rem 0.5rem 0.375rem 0;
+  border-top: 1px solid var(--line-warm);
+  text-align: start;
+}
+
+.ins-table thead th {
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  border-top: 0;
+}
+
+/* The last-5 ledger in the hero */
 .ins-compare {
   width: 100%;
-  margin-top: 2.25rem;
+  max-width: 40rem;
+  margin-top: 0.75rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.ins-compare caption {
-  text-align: start;
-  padding-bottom: 0.75rem;
-}
-
 .ins-compare th,
 .ins-compare td {
-  padding: 0.625rem 0;
+  padding: 0.5rem 0;
   border-top: 1px solid var(--line-warm);
   text-align: end;
 }
@@ -174,367 +952,100 @@
   color: var(--ins-muted);
 }
 
-/* ---------- Line chart: rolling form ---------- */
+/* ---------- Substitution timeline ---------- */
 
-.ins-line {
-  position: relative;
+.sub-timeline {
   display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: 0.5rem;
-  height: 11rem;
-  margin-top: 1.25rem;
+  gap: 0.125rem;
+  margin-top: 1rem;
 }
 
-.ins-line-axis {
+.sub-row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 1.5rem;
+}
+
+.sub-name {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sub-axis,
+.sub-track {
   position: relative;
+  height: 1.5rem;
 }
 
-.ins-line-axis span {
+.sub-track {
+  border-bottom: 1px solid var(--line-warm);
+}
+
+.sub-axis span {
   position: absolute;
-  inset-inline-end: 0;
-  transform: translateY(-50%);
+  bottom: 0;
+  transform: translateX(-50%);
   color: var(--ins-muted);
   font-family: var(--font-caption);
   font-size: 0.6875rem;
 }
 
-.ins-line-plot {
-  position: relative;
+[dir="rtl"] .sub-axis span {
+  transform: translateX(50%);
 }
 
-/* The line is drawn left to right; in Hebrew it is mirrored to match the dots and the bars. */
-[dir="rtl"] .ins-line-plot svg {
-  transform: scaleX(-1);
-}
-
-.ins-line-plot svg {
+/* Half-time: a faint band at 45–46. */
+.sub-half {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc(45 / 95 * 100%);
+  width: 1px;
+  background: var(--ins-muted);
+  opacity: 0.4;
 }
 
-.ins-grid {
-  stroke: var(--line-warm);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.ins-line-path {
-  fill: none;
-  stroke: var(--ins-for);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-/* Each match: an 8px marker with a ring of the page colour, inside a bigger hit area. */
-.ins-dot {
+.sub-dot {
   position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
   transform: translate(-50%, -50%);
-}
-
-[dir="rtl"] .ins-dot {
-  transform: translate(50%, -50%);
-}
-
-.ins-dot {
-  border-radius: 50%;
-  cursor: default;
-}
-
-.ins-dot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ins-for);
+  background: var(--ins-muted);
   box-shadow: 0 0 0 2px var(--stone);
 }
 
-.ins-dot[data-outcome="L"]::before {
+[dir="rtl"] .sub-dot {
+  transform: translate(50%, -50%);
+}
+
+.sub-dot[data-state="leading"],
+.sub-key[data-state="leading"]::before {
+  background: var(--ins-for);
+}
+
+.sub-dot[data-state="trailing"],
+.sub-key[data-state="trailing"]::before {
   background: var(--ins-against);
 }
 
-.ins-dot[data-outcome="D"]::before {
-  background: var(--stone);
-  box-shadow: inset 0 0 0 2px var(--ins-for), 0 0 0 2px var(--stone);
-}
-
-/* ---------- Tooltips (hover and keyboard focus) ---------- */
-
-.ins-tip {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 50%;
-  z-index: 5;
-  display: grid;
-  gap: 0.125rem;
-  width: max-content;
-  max-width: 15rem;
-  padding: 0.5rem 0.625rem;
-  color: var(--ivory);
-  background: var(--night);
-  border-radius: var(--radius-md);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  text-align: start;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition:
-    opacity 150ms var(--ease-premium),
-    transform 150ms var(--ease-premium);
-}
-
-[dir="rtl"] .ins-tip {
-  direction: rtl;
-}
-
-.ins-tip-title {
-  font-weight: 700;
-}
-
-/* The mark being read rises above its neighbours, so its tooltip is never painted over. */
-:is(.ins-dot, .ins-bar-group):is(:hover, :focus-visible) {
-  z-index: 10;
-}
-
-:is(.ins-dot, .ins-bar-group):is(:hover, :focus-visible) > .ins-tip {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* Tooltips at either end of a chart open inwards, so they stay on screen in both directions. */
-:is(.ins-dot:first-of-type, .ins-bar-group:first-child) > .ins-tip {
-  left: auto;
-  inset-inline-start: 0;
-  transform: translate(0, 4px);
-}
-
-:is(.ins-dot:last-child, .ins-bar-group:last-child) > .ins-tip {
-  left: auto;
-  inset-inline-end: 0;
-  transform: translate(0, 4px);
-}
-
-:is(.ins-dot:first-of-type, .ins-dot:last-child, .ins-bar-group:first-child, .ins-bar-group:last-child):is(
-    :hover,
-    :focus-visible
-  )
-  > .ins-tip {
-  transform: translate(0, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ins-tip {
-    transition: none;
-  }
-}
-
-/* ---------- Bar charts ---------- */
-
-.ins-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: 1rem;
-  font-family: var(--font-caption);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.ins-legend span::before {
+.sub-key::before {
   content: "";
   display: inline-block;
   width: 0.625rem;
   height: 0.625rem;
   margin-inline-end: 0.375rem;
-  border-radius: 2px;
+  border-radius: 50%;
   vertical-align: -0.05em;
-  background: var(--ins-for);
+  background: var(--ins-muted);
 }
 
-.ins-legend span[data-series="against"]::before {
-  background: var(--ins-against);
-}
-
-.ins-bars {
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  gap: 0 clamp(2px, 1vw, 0.75rem);
-  height: 12rem;
-  margin-top: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line-warm);
-}
-
-.ins-bars-wide {
-  gap: 0 clamp(0.5rem, 3vw, 2rem);
-}
-
-.ins-bar-group {
-  position: relative;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-width: 0;
-  border-radius: 4px;
-}
-
-.ins-bar-group:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.ins-bar-pair {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  height: 100%;
-}
-
-.ins-bar-pair > span {
-  position: relative;
-  flex: 1 1 0;
-  max-width: 1.5rem;
-  min-height: 2px;
-  border-radius: 4px 4px 0 0;
-  background: var(--ins-for);
-}
-
-.ins-bar-pair > span[data-series="against"] {
-  background: var(--ins-against);
-}
-
-.ins-bar-group:hover .ins-bar-pair > span,
-.ins-bar-group:focus-visible .ins-bar-pair > span {
-  filter: brightness(1.15);
-}
-
-.ins-bar-value {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding-bottom: 0.125rem;
-  color: var(--text-heading);
-  font-size: 0.6875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ins-bar-label {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: var(--ins-muted);
-  font-family: var(--font-caption);
-  font-size: 0.6875rem;
-  white-space: nowrap;
-}
-
-.ins-bar-label[data-outcome="L"] {
-  color: var(--ins-against);
-  font-weight: 700;
-}
-
-.ins-table-toggle {
-  margin-top: 2rem;
-}
-
-.ins-table-toggle summary {
-  cursor: pointer;
-  font-family: var(--font-caption);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.ins-table {
-  width: 100%;
-  margin-top: 0.75rem;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ins-table :is(th, td) {
-  padding: 0.375rem 0.5rem 0.375rem 0;
-  border-top: 1px solid var(--line-warm);
-  text-align: start;
-}
-
-.ins-table thead th {
-  font-family: var(--font-caption);
-  font-size: 0.6875rem;
-  font-weight: 400;
-  color: var(--text-secondary);
-  border-top: 0;
-}
-
-/* ---------- Tactical tiles and verdicts ---------- */
-
-.ins-tiles {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 2rem;
-}
-
-@media (min-width: 640px) {
-  .ins-tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .ins-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.ins-tile {
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
-}
-
-.ins-tile-hint {
-  letter-spacing: 0.02em;
-}
-
-.ins-verdicts {
-  display: grid;
-  gap: 0 3rem;
-}
-
-@media (min-width: 900px) {
-  .ins-verdicts {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.ins-verdict-figure {
-  margin-top: 0.5rem;
-  font-size: clamp(2.5rem, 7vw, 3.5rem);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--text-heading);
-  font-variant-numeric: tabular-nums;
-}
-
-.ins-verdicts p + p {
-  margin-top: 0.5rem;
-  max-width: 48ch;
-}
+/* ---------- Lists ---------- */
 
 .ins-formations {
   display: grid;
@@ -544,9 +1055,13 @@
 
 .ins-formations li {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) 6rem;
+  grid-template-columns: 5rem minmax(0, 1fr) 5rem;
   align-items: center;
   gap: 0.75rem;
+}
+
+.ins-core li {
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) 5rem;
 }
 
 .ins-formation-name {
@@ -584,7 +1099,139 @@
   line-height: 1.45;
 }
 
-/* ---------- History ---------- */
+/* ---------- Player cards ---------- */
+
+.ins-player-grid {
+  display: grid;
+  gap: 0 2rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+  .ins-player-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .ins-player-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ins-player {
+  padding: 1.25rem 0 1.5rem;
+  border-top: 1px solid var(--line-warm);
+}
+
+.ins-player-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.25rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+.ins-player-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-heading);
+}
+
+.ins-pitch-mini {
+  margin-top: 0;
+}
+
+.ins-pitch-mini .ins-pitch-lines :is(rect, line, circle, path) {
+  stroke-width: 0.9;
+}
+
+.ins-pitch-mini .ins-pitch-direction {
+  display: none;
+}
+
+.mini-dot {
+  fill: var(--ins-for);
+  stroke: var(--pitch-grass);
+  stroke-width: 1.4;
+}
+
+.ins-player-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
+.ins-player-traits li {
+  padding: 0.125rem 0.5rem;
+  color: var(--ins-for);
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+[dir="rtl"] .ins-player-traits li {
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+
+.ins-player-measures {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.ins-player-measures > div {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.ins-player-measures dt {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.ins-player-measures dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ins-player-bar {
+  height: 0.375rem;
+  border-radius: 4px;
+  background: var(--line-warm);
+}
+
+.ins-player-bar > span {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ins-for);
+}
+
+.ins-player-value {
+  font-weight: 700;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-player-notes {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* ---------- Next opponent ---------- */
 
 .ins-h2h-tiles {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -615,81 +1262,13 @@
   border-top: 1px solid var(--line-warm);
 }
 
+.ins-scout-results li {
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+}
+
 .ins-meeting-score {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.ins-week {
-  display: grid;
-  margin-top: 1rem;
-}
-
-.ins-week li {
-  padding: 1rem 0;
-  border-top: 1px solid var(--line-warm);
-}
-
-.ins-week-title {
-  margin-top: 0.25rem;
-  font-family: var(--font-serif), serif;
-  font-size: 1.5rem;
-  line-height: 1.2;
-  color: var(--text-heading);
-}
-
-[dir="rtl"] .ins-week-title {
-  font-family: var(--font-serif-he), serif;
-}
-
-.ins-week-story {
-  margin-top: 0.375rem;
-  max-width: 62ch;
-}
-
-.ins-records {
-  display: grid;
-  gap: 0 2rem;
-  margin-top: 1rem;
-}
-
-@media (min-width: 640px) {
-  .ins-records {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .ins-records {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.ins-records li {
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--line-warm);
-}
-
-.ins-record-figure {
-  font-size: clamp(2.25rem, 5vw, 3rem);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--text-heading);
-  font-variant-numeric: tabular-nums;
-}
-
-.ins-record-label {
-  font-weight: 700;
-  color: var(--text-heading);
-}
-
-.ins-record-detail {
-  color: var(--text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.45;
 }
 
 .ins-source {

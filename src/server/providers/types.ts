@@ -63,13 +63,21 @@ export interface MatchRoomProvider {
   getBarcaMatchRooms(): Promise<{ rooms: FetchedMatchRoom[]; warnings: string[] }>;
 }
 
-/** Team numbers for Barça's played matches, and past meetings for the next one. */
+/** Match reports (team and player numbers, shots, passing) and head-to-heads, for any team. */
 export interface MatchStatsProvider {
   name: string;
-  /** Every Barça match of the season the source lists, played or not. */
-  listBarcaMatches(): Promise<ListedMatch[]>;
-  /** Sections that could not be read come back as null and are named in `warnings`. */
-  getMatchFacts(externalId: string, warnings: string[]): Promise<FetchedMatchFacts>;
+  /** The provider's own id for Barça. */
+  barcaExternalId: string;
+  /** Every match of a team's season the source lists, played or not, told from that team. */
+  listTeamMatches(teamExternalId: string): Promise<ListedMatch[]>;
+  /**
+   * `played` asks for the full report as well. Sections that could not be read come back as
+   * null and are named in `warnings`.
+   */
+  getMatchFacts(
+    match: { matchExternalId: string; teamExternalId: string; played: boolean },
+    warnings: string[],
+  ): Promise<FetchedMatchFacts>;
 }
 
 export type FeedArticle = {

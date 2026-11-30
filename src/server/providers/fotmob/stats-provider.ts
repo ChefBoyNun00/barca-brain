@@ -2,10 +2,8 @@ import { FOTMOB } from "@/config/match-room";
 import type { FetchedMatchFacts } from "@/domain/match-stats";
 import { ProviderError, type MatchStatsProvider } from "../types";
 import { getFromFotmob, PROVIDER_NAME, type FetchFotmob } from "./client";
-import { mapMatchDetails } from "./mapper";
-import { MatchDetailsSchema } from "./schemas";
-import { mapHeadToHead, mapMatchStats, mapTeamFixtures } from "./stats-mapper";
-import { MatchExtrasSchema } from "./stats-schemas";
+import { mapHeadToHead, mapMatchReport, mapTeamFixtures } from "./stats-mapper";
+import { ReportDetailsSchema } from "./stats-schemas";
 
 function shapeError(path: string, params: Record<string, string | number>) {
   return new ProviderError(`Unrecognised response shape from ${path}`, {
@@ -15,47 +13,51 @@ function shapeError(path: string, params: Record<string, string | number>) {
   });
 }
 
-/** Team numbers for Barça's matches: one request for the list, one per match after that. */
-export function createFotmobStatsProvider(
-  fetchFotmob: FetchFotmob = getFromFotmob,
-): MatchStatsProvider {
+/**
+ * Match reports from FotMob: one request for a team's list, then per played match its details
+ * and its pass network (two requests), or only its details for an upcoming one.
+ */
+export function createFotmobStatsProvider(fetchFotmob: FetchFotmob = getFromFotmob): MatchStatsProvider {
   return {
     name: PROVIDER_NAME,
+    barcaExternalId: String(FOTMOB.teamId),
 
-    async listBarcaMatches() {
+    async listTeamMatches(teamExternalId) {
       const path = "/api/data/teams";
-      const params = { id: FOTMOB.teamId, ccode3: FOTMOB.countryCode };
+      const params = { id: teamExternalId, ccode3: FOTMOB.countryCode };
       const body = await fetchFotmob(path, params);
       try {
-        return mapTeamFixtures(body);
+        return mapTeamFixtures(body, Number(teamExternalId));
       } catch {
         throw shapeError(path, params);
       }
     },
 
-    async getMatchFacts(externalId, warnings) {
+    async getMatchFacts({ matchExternalId, teamExternalId, played }, warnings) {
       const path = "/api/data/matchDetails";
-      const params = { matchId: externalId, ccode3: FOTMOB.countryCode };
-      const body = await fetchFotmob(path, params);
-      const details = MatchDetailsSchema.safeParse(body);
-      const extras = MatchExtrasSchema.safeParse(body);
-      if (!details.success || !extras.success) throw shapeError(path, params);
+      const params = { matchId: matchExternalId, ccode3: FOTMOB.countryCode };
+      const details = ReportDetailsSchema.safeParse(await fetchFotmob(path, params));
+      if (!details.success) throw shapeError(path, params);
+      const teamId = Number(teamExternalId);
+      const facts: FetchedMatchFacts = { report: null, headToHead: null };
 
-      const room = mapMatchDetails(details.data, warnings);
-      const facts: FetchedMatchFacts = { stats: null, headToHead: null };
-      const { stats, h2h } = extras.data.content;
-      if (stats !== undefined && stats !== null) {
+      if (played) {
+        // The pass network is a separate address. Without it the report simply has no shape.
+        let network: unknown = null;
         try {
-          facts.stats = mapMatchStats(stats, room);
+          network = await fetchFotmob("/api/data/passNetwork", { matchId: matchExternalId });
         } catch {
-          warnings.push(`FotMob match ${externalId}: could not read stats`);
+          warnings.push(`FotMob match ${matchExternalId}: no pass network`);
         }
+        facts.report = mapMatchReport(details.data, network, teamId, warnings);
       }
+
+      const { h2h } = details.data.content;
       if (h2h !== undefined && h2h !== null) {
         try {
-          facts.headToHead = mapHeadToHead(h2h);
+          facts.headToHead = mapHeadToHead(h2h, teamId);
         } catch {
-          warnings.push(`FotMob match ${externalId}: could not read head-to-head`);
+          warnings.push(`FotMob match ${matchExternalId}: could not read head-to-head`);
         }
       }
       return facts;
