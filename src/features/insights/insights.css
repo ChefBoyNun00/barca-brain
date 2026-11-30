@@ -1,0 +1,697 @@
+/* The Insights page. Loaded only on /insights (see src/app/insights/page.tsx).
+   Same language as the stats under the table: figures on hairlines, mono captions, no boxes.
+   Chart colours: Barça blue and garnet, checked with the dataviz palette validator against the
+   stone page (#f6f2ea): both inside the lightness band, colour-blind separation ΔE 19. */
+
+.insights {
+  --ins-for: #1f63b3;
+  --ins-against: #a50044;
+  --ins-muted: var(--text-secondary);
+}
+
+/* ---------- Hero: the verdict ---------- */
+
+.ins-verdict {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.ins-verdict[data-verdict="rising"] {
+  color: var(--ins-for);
+}
+
+.ins-verdict[data-verdict="dipping"] {
+  color: var(--ins-against);
+}
+
+.ins-reason {
+  font-size: 1.0625rem;
+}
+
+.ins-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.ins-strip .form-pip {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.8125rem;
+}
+
+.ins-run,
+.ins-chart-note,
+.ins-tile-hint,
+.ins-source,
+.ins-meeting-meta,
+.ins-week-when,
+.ins-formation-count,
+.ins-muted {
+  color: var(--ins-muted);
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+.ins-run {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.ins-table-line {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+/* Two things side by side on wide screens, stacked on phones. */
+.ins-two {
+  display: grid;
+  gap: 0 3rem;
+}
+
+@media (min-width: 900px) {
+  .ins-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.ins-block,
+.ins-chart {
+  margin-top: 2.25rem;
+}
+
+.ins-chart-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ins-chart-head .stats-heading,
+.ins-block > .stats-heading:first-child,
+.ins-compare caption {
+  margin-top: 0;
+}
+
+.ins-subheading {
+  margin-top: 1.5rem;
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* ---------- The before/after ledger ---------- */
+
+.ins-compare {
+  width: 100%;
+  margin-top: 2.25rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-compare caption {
+  text-align: start;
+  padding-bottom: 0.75rem;
+}
+
+.ins-compare th,
+.ins-compare td {
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line-warm);
+  text-align: end;
+}
+
+.ins-compare :is(th, td):first-child {
+  text-align: start;
+  font-weight: 500;
+}
+
+.ins-compare thead th {
+  color: var(--text-secondary);
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-top: 0;
+}
+
+.ins-compare td + td {
+  padding-inline-start: 1rem;
+}
+
+.ins-compare td[data-change] {
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* An arrow as well as the word, so the change never rests on colour. */
+.ins-compare td[data-change="better"] {
+  color: var(--ins-for);
+}
+
+.ins-compare td[data-change="better"]::before {
+  content: "▲ ";
+}
+
+.ins-compare td[data-change="worse"] {
+  color: var(--ins-against);
+}
+
+.ins-compare td[data-change="worse"]::before {
+  content: "▼ ";
+}
+
+.ins-compare td[data-change="same"] {
+  color: var(--ins-muted);
+}
+
+/* ---------- Line chart: rolling form ---------- */
+
+.ins-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  height: 11rem;
+  margin-top: 1.25rem;
+}
+
+.ins-line-axis {
+  position: relative;
+}
+
+.ins-line-axis span {
+  position: absolute;
+  inset-inline-end: 0;
+  transform: translateY(-50%);
+  color: var(--ins-muted);
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+}
+
+.ins-line-plot {
+  position: relative;
+}
+
+/* The line is drawn left to right; in Hebrew it is mirrored to match the dots and the bars. */
+[dir="rtl"] .ins-line-plot svg {
+  transform: scaleX(-1);
+}
+
+.ins-line-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ins-grid {
+  stroke: var(--line-warm);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ins-line-path {
+  fill: none;
+  stroke: var(--ins-for);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Each match: an 8px marker with a ring of the page colour, inside a bigger hit area. */
+.ins-dot {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  transform: translate(-50%, -50%);
+}
+
+[dir="rtl"] .ins-dot {
+  transform: translate(50%, -50%);
+}
+
+.ins-dot {
+  border-radius: 50%;
+  cursor: default;
+}
+
+.ins-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ins-for);
+  box-shadow: 0 0 0 2px var(--stone);
+}
+
+.ins-dot[data-outcome="L"]::before {
+  background: var(--ins-against);
+}
+
+.ins-dot[data-outcome="D"]::before {
+  background: var(--stone);
+  box-shadow: inset 0 0 0 2px var(--ins-for), 0 0 0 2px var(--stone);
+}
+
+/* ---------- Tooltips (hover and keyboard focus) ---------- */
+
+.ins-tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.5rem 0.625rem;
+  color: var(--ivory);
+  background: var(--night);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: start;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 150ms var(--ease-premium),
+    transform 150ms var(--ease-premium);
+}
+
+[dir="rtl"] .ins-tip {
+  direction: rtl;
+}
+
+.ins-tip-title {
+  font-weight: 700;
+}
+
+/* The mark being read rises above its neighbours, so its tooltip is never painted over. */
+:is(.ins-dot, .ins-bar-group):is(:hover, :focus-visible) {
+  z-index: 10;
+}
+
+:is(.ins-dot, .ins-bar-group):is(:hover, :focus-visible) > .ins-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Tooltips at either end of a chart open inwards, so they stay on screen in both directions. */
+:is(.ins-dot:first-of-type, .ins-bar-group:first-child) > .ins-tip {
+  left: auto;
+  inset-inline-start: 0;
+  transform: translate(0, 4px);
+}
+
+:is(.ins-dot:last-child, .ins-bar-group:last-child) > .ins-tip {
+  left: auto;
+  inset-inline-end: 0;
+  transform: translate(0, 4px);
+}
+
+:is(.ins-dot:first-of-type, .ins-dot:last-child, .ins-bar-group:first-child, .ins-bar-group:last-child):is(
+    :hover,
+    :focus-visible
+  )
+  > .ins-tip {
+  transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins-tip {
+    transition: none;
+  }
+}
+
+/* ---------- Bar charts ---------- */
+
+.ins-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1rem;
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ins-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+  background: var(--ins-for);
+}
+
+.ins-legend span[data-series="against"]::before {
+  background: var(--ins-against);
+}
+
+.ins-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 0 clamp(2px, 1vw, 0.75rem);
+  height: 12rem;
+  margin-top: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line-warm);
+}
+
+.ins-bars-wide {
+  gap: 0 clamp(0.5rem, 3vw, 2rem);
+}
+
+.ins-bar-group {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+.ins-bar-group:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ins-bar-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.ins-bar-pair > span {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 1.5rem;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ins-for);
+}
+
+.ins-bar-pair > span[data-series="against"] {
+  background: var(--ins-against);
+}
+
+.ins-bar-group:hover .ins-bar-pair > span,
+.ins-bar-group:focus-visible .ins-bar-pair > span {
+  filter: brightness(1.15);
+}
+
+.ins-bar-value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-bottom: 0.125rem;
+  color: var(--text-heading);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-bar-label {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--ins-muted);
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.ins-bar-label[data-outcome="L"] {
+  color: var(--ins-against);
+  font-weight: 700;
+}
+
+.ins-table-toggle {
+  margin-top: 2rem;
+}
+
+.ins-table-toggle summary {
+  cursor: pointer;
+  font-family: var(--font-caption);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.ins-table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-table :is(th, td) {
+  padding: 0.375rem 0.5rem 0.375rem 0;
+  border-top: 1px solid var(--line-warm);
+  text-align: start;
+}
+
+.ins-table thead th {
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  border-top: 0;
+}
+
+/* ---------- Tactical tiles and verdicts ---------- */
+
+.ins-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 2rem;
+}
+
+@media (min-width: 640px) {
+  .ins-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ins-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ins-tile {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.ins-tile-hint {
+  letter-spacing: 0.02em;
+}
+
+.ins-verdicts {
+  display: grid;
+  gap: 0 3rem;
+}
+
+@media (min-width: 900px) {
+  .ins-verdicts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ins-verdict-figure {
+  margin-top: 0.5rem;
+  font-size: clamp(2.5rem, 7vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-verdicts p + p {
+  margin-top: 0.5rem;
+  max-width: 48ch;
+}
+
+.ins-formations {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.ins-formations li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 6rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ins-formation-name {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-formation-bar {
+  height: 0.5rem;
+  border-radius: 4px;
+  background: var(--line-warm);
+}
+
+.ins-formation-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ins-for);
+}
+
+.ins-state-summary {
+  margin-top: 1rem;
+  max-width: 48ch;
+}
+
+.ins-points {
+  display: grid;
+  margin-top: 1rem;
+}
+
+.ins-points li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line-warm);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* ---------- History ---------- */
+
+.ins-h2h-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  .ins-h2h-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ins-h2h-tiles .num-tile-value {
+  white-space: nowrap;
+}
+
+.ins-meetings {
+  display: grid;
+  margin-top: 0.5rem;
+}
+
+.ins-meetings li {
+  display: grid;
+  grid-template-columns: auto 3.5rem 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+
+.ins-meeting-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-week {
+  display: grid;
+  margin-top: 1rem;
+}
+
+.ins-week li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+
+.ins-week-title {
+  margin-top: 0.25rem;
+  font-family: var(--font-serif), serif;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+[dir="rtl"] .ins-week-title {
+  font-family: var(--font-serif-he), serif;
+}
+
+.ins-week-story {
+  margin-top: 0.375rem;
+  max-width: 62ch;
+}
+
+.ins-records {
+  display: grid;
+  gap: 0 2rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  .ins-records {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ins-records {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ins-records li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+
+.ins-record-figure {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-record-label {
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.ins-record-detail {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.ins-source {
+  margin-top: 3rem;
+}

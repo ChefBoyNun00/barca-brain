@@ -1,0 +1,33 @@
+name: Match stats
+
+on:
+  schedule:
+    # Every hour, off the hour (GitHub delays jobs most at the top of each hour). A run with
+    # nothing new costs one FotMob request; after a match it fetches that match's numbers.
+    - cron: "41 * * * *"
+  workflow_dispatch: # adds a "Run workflow" button for manual runs
+
+# Never let two runs overlap: they would write the same rows.
+concurrency:
+  group: match-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  match-stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Scripts are skipped so the Supabase CLI binary is not downloaded: this job does not need it.
+      - run: npm ci --ignore-scripts
+      - run: npm run match-stats
+        env:
+          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}

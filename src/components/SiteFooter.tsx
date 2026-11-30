@@ -14,6 +14,7 @@ const PAGES: { href: string; label: TextKey }[] = [
   { href: "/matches", label: "nav.matches" },
   { href: "/table", label: "nav.table" },
   { href: "/squad", label: "nav.squad" },
+  { href: "/insights", label: "nav.insights" },
   { href: "/club", label: "nav.club" },
   { href: "/ask", label: "nav.ask" },
 ];

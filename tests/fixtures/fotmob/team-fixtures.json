@@ -1,0 +1,840 @@
+{
+ "fixtures": {
+  "allFixtures": {
+   "fixtures": [
+    {
+     "id": 5793366,
+     "home": {
+      "id": 8658,
+      "name": "Birmingham"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-07-31T18:45:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5997904,
+     "home": {
+      "id": 10203,
+      "name": "Nottm Forest"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-08-08T19:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5997905,
+     "home": {
+      "id": 8600,
+      "name": "Udinese"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-08-08T20:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6000973,
+     "home": {
+      "id": 9931,
+      "name": "Basel"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-08-16T14:30:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5995928,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 101745,
+      "name": "Al Ahly SC"
+     },
+     "status": {
+      "utcTime": "2026-08-19T18:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868024,
+     "home": {
+      "id": 10268,
+      "name": "Elche"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-08-23T19:30:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868016,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8315,
+      "name": "Athletic Club"
+     },
+     "status": {
+      "utcTime": "2026-08-27T19:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868034,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8370,
+      "name": "Rayo Vallecano"
+     },
+     "status": {
+      "utcTime": "2026-08-31T19:30:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868049,
+     "home": {
+      "id": 10267,
+      "name": "Valencia"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-09-06T14:15:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106264,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 10235,
+      "name": "Feyenoord"
+     },
+     "status": {
+      "utcTime": "2026-09-09T16:45:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868054,
+     "home": {
+      "id": 8581,
+      "name": "Levante"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-09-13T14:15:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868066,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8696,
+      "name": "Racing Santander"
+     },
+     "status": {
+      "utcTime": "2026-09-16T19:30:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868078,
+     "home": {
+      "id": 8302,
+      "name": "Sevilla"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-09-19T19:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868084,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8305,
+      "name": "Getafe"
+     },
+     "status": {
+      "utcTime": "2026-10-10T16:30:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106338,
+     "home": {
+      "id": 8637,
+      "name": "Galatasaray"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-10-13T19:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868091,
+     "home": {
+      "id": 8603,
+      "name": "Real Betis"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-10-17T16:30:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106234,
+     "home": {
+      "id": 9847,
+      "name": "PSG"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-10-20T19:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868105,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8633,
+      "name": "Real Madrid"
+     },
+     "status": {
+      "utcTime": "2026-10-25T20:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868115,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 9866,
+      "name": "Deportivo Alav\u00e9s"
+     },
+     "status": {
+      "utcTime": "2026-10-31T20:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106263,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 10252,
+      "name": "Aston Villa"
+     },
+     "status": {
+      "utcTime": "2026-11-03T20:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868121,
+     "home": {
+      "id": 9906,
+      "name": "Atl\u00e9tico Madrid"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-11-08T20:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868133,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 10205,
+      "name": "Villarreal"
+     },
+     "status": {
+      "utcTime": "2026-11-22T13:00:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106421,
+     "home": {
+      "id": 951893,
+      "name": "Sabah FK"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-11-25T17:45:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868143,
+     "home": {
+      "id": 9783,
+      "name": "Deportivo A Coru\u00f1a"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-11-29T15:15:00.000Z",
+      "finished": true,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868237,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 9906,
+      "name": "Atl\u00e9tico Madrid"
+     },
+     "status": {
+      "utcTime": "2026-12-02T20:30:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868154,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 9910,
+      "name": "Celta Vigo"
+     },
+     "status": {
+      "utcTime": "2026-12-05T20:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106262,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8456,
+      "name": "Man City"
+     },
+     "status": {
+      "utcTime": "2026-12-08T20:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868167,
+     "home": {
+      "id": 9864,
+      "name": "M\u00e1laga"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2026-12-12T17:30:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868175,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8560,
+      "name": "Real Sociedad"
+     },
+     "status": {
+      "utcTime": "2026-12-19T20:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868183,
+     "home": {
+      "id": 8558,
+      "name": "Espanyol"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-01-03T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868197,
+     "home": {
+      "id": 8371,
+      "name": "Osasuna"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-01-10T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868204,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 10268,
+      "name": "Elche"
+     },
+     "status": {
+      "utcTime": "2027-01-17T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106278,
+     "home": {
+      "id": 9768,
+      "name": "Sporting CP"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-01-20T20:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868211,
+     "home": {
+      "id": 9866,
+      "name": "Deportivo Alav\u00e9s"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-01-24T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6106265,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 10171,
+      "name": "Como"
+     },
+     "status": {
+      "utcTime": "2027-01-27T20:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868224,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 10267,
+      "name": "Valencia"
+     },
+     "status": {
+      "utcTime": "2027-01-31T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 6019525,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 9906,
+      "name": "Atl\u00e9tico Madrid"
+     },
+     "status": {
+      "utcTime": "2027-02-02T19:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868250,
+     "home": {
+      "id": 10205,
+      "name": "Villarreal"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-02-14T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868256,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8581,
+      "name": "Levante"
+     },
+     "status": {
+      "utcTime": "2027-02-21T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868261,
+     "home": {
+      "id": 8315,
+      "name": "Athletic Club"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-02-28T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868276,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8603,
+      "name": "Real Betis"
+     },
+     "status": {
+      "utcTime": "2027-03-07T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868285,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 9783,
+      "name": "Deportivo A Coru\u00f1a"
+     },
+     "status": {
+      "utcTime": "2027-03-14T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868296,
+     "home": {
+      "id": 8370,
+      "name": "Rayo Vallecano"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-03-21T14:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868305,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8302,
+      "name": "Sevilla"
+     },
+     "status": {
+      "utcTime": "2027-04-04T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868316,
+     "home": {
+      "id": 8696,
+      "name": "Racing Santander"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-04-11T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868326,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8558,
+      "name": "Espanyol"
+     },
+     "status": {
+      "utcTime": "2027-04-18T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868332,
+     "home": {
+      "id": 9910,
+      "name": "Celta Vigo"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-04-21T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868346,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 8371,
+      "name": "Osasuna"
+     },
+     "status": {
+      "utcTime": "2027-05-02T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868358,
+     "home": {
+      "id": 8633,
+      "name": "Real Madrid"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-05-09T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868369,
+     "home": {
+      "id": 8560,
+      "name": "Real Sociedad"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-05-16T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868375,
+     "home": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "away": {
+      "id": 9864,
+      "name": "M\u00e1laga"
+     },
+     "status": {
+      "utcTime": "2027-05-23T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    },
+    {
+     "id": 5868385,
+     "home": {
+      "id": 8305,
+      "name": "Getafe"
+     },
+     "away": {
+      "id": 8634,
+      "name": "Barcelona"
+     },
+     "status": {
+      "utcTime": "2027-05-30T13:00:00.000Z",
+      "finished": false,
+      "cancelled": false
+     }
+    }
+   ]
+  }
+ }
+}
