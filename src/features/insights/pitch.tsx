@@ -14,7 +14,7 @@ const L = 105;
 const X = (point: PitchPoint) => point.across * W;
 const Y = (point: PitchPoint) => (1 - point.along) * L;
 
-/** The lines of a ins-pitch, for the whole of it or only the half being attacked. */
+/** The lines of a pitch, for the whole of it or only the half being attacked. */
 function Markings({ half }: { half?: boolean }) {
   const box = (top: boolean) => {
     const y = top ? 0 : L;
@@ -41,16 +41,21 @@ function Markings({ half }: { half?: boolean }) {
   );
 }
 
-/** A ins-pitch with the team attacking upwards. `label` names the picture for screen readers. */
+/**
+ * A pitch with the team attacking upwards. Screen readers name it from `labelledBy` (the id of the
+ * figure's caption, already in the reader's language) or, failing that, from `label`.
+ */
 export function Pitch({
   children,
   half,
   label,
+  labelledBy,
   className,
 }: {
   children?: ReactNode;
   half?: boolean;
-  label: string;
+  label?: string;
+  labelledBy?: string;
   className?: string;
 }) {
   const height = half ? L / 2 : L;
@@ -59,7 +64,8 @@ export function Pitch({
       viewBox={`-3 -4 ${W + 6} ${height + (half ? 6 : 8)}`}
       className={`ins-pitch ${className ?? ""}`}
       role="img"
-      aria-label={label}
+      aria-label={labelledBy ? undefined : label}
+      aria-labelledby={labelledBy}
       preserveAspectRatio="xMidYMid meet"
     >
       <rect x={-3} y={-4} width={W + 6} height={height + (half ? 6 : 8)} className="ins-pitch-grass" />
@@ -105,12 +111,12 @@ function labelAbove(player: ShapePlayer, players: ShapePlayer[]): boolean {
  * joined by a dashed line when the two differ a lot), and the strongest passing links (lines,
  * thicker for more passes).
  */
-export function ShapeMap({ players, links, label }: { players: ShapePlayer[]; links: PassLink[]; label: string }) {
+export function ShapeMap({ players, links, labelledBy }: { players: ShapePlayer[]; links: PassLink[]; labelledBy: string }) {
   const names = shortNames(players.map((player) => player.name));
   const byName = new Map(players.map((player) => [player.name, player]));
   const strongest = Math.max(...links.map((link) => link.perMatch), 1);
   return (
-    <Pitch label={label} className="ins-pitch-shape">
+    <Pitch labelledBy={labelledBy} className="ins-pitch-shape">
       <g className="shape-links">
         {links.map((link) => {
           const a = byName.get(link.a);
@@ -167,10 +173,10 @@ export function ShapeMap({ players, links, label }: { players: ShapePlayer[]; li
 /* ---------- Shots ---------- */
 
 /** Shots seen from the shooting side, on the half they attack. Bigger = better chance (xG); filled = goal. */
-export function ShotMap({ shots, side, label }: { shots: Shot[]; side: "for" | "against"; label: string }) {
+export function ShotMap({ shots, side, labelledBy }: { shots: Shot[]; side: "for" | "against"; labelledBy: string }) {
   const sorted = [...shots].sort((a, b) => b.xg - a.xg);
   return (
-    <Pitch half label={label} className="ins-pitch-shots" >
+    <Pitch half labelledBy={labelledBy} className="ins-pitch-shots">
       <g data-side={side}>
         {sorted.map((shot, index) => (
           <circle
@@ -208,7 +214,7 @@ export function ShotLegend({ side }: { side: "for" | "against" }) {
 /* ---------- Lanes ---------- */
 
 /** The final third split into three lanes, each shaded by its share of the team's final-third passes. */
-export function LanesMap({ lanes, label }: { lanes: { left: number; centre: number; right: number }; label: string }) {
+export function LanesMap({ lanes, labelledBy }: { lanes: { left: number; centre: number; right: number }; labelledBy: string }) {
   const thirdTop = 0;
   const thirdHeight = L / 3;
   const parts = [
@@ -218,7 +224,7 @@ export function LanesMap({ lanes, label }: { lanes: { left: number; centre: numb
   ];
   const most = Math.max(lanes.left, lanes.centre, lanes.right, 1);
   return (
-    <Pitch half label={label} className="ins-pitch-lanes">
+    <Pitch half labelledBy={labelledBy} className="ins-pitch-lanes">
       {parts.map((part) => (
         <g key={part.key}>
           <rect
@@ -249,11 +255,11 @@ export function LanesMap({ lanes, label }: { lanes: { left: number; centre: numb
  * How high the team defends and how compact it is: the centre-backs' average height on the ball,
  * the front three's, and the block between them.
  */
-export function BlockMap({ lineHeight, length, label }: { lineHeight: number; length: number; label: string }) {
+export function BlockMap({ lineHeight, length, labelledBy }: { lineHeight: number; length: number; labelledBy: string }) {
   const lineY = L - lineHeight;
   const frontY = L - (lineHeight + length);
   return (
-    <Pitch label={label} className="ins-pitch-block">
+    <Pitch labelledBy={labelledBy} className="ins-pitch-block">
       <rect x={0} y={frontY} width={W} height={length} className="block-area" />
       <line x1={0} x2={W} y1={lineY} y2={lineY} className="block-line" />
       <line x1={0} x2={W} y1={frontY} y2={frontY} className="block-front" />
@@ -261,8 +267,12 @@ export function BlockMap({ lineHeight, length, label }: { lineHeight: number; le
       <text x={W - 7.5} y={(L + lineY) / 2} className="block-label" textAnchor="end">
         {lineHeight} m
       </text>
-      <text x={4} y={frontY + length / 2 + 1.5} className="block-label">
-        ↕ {length} m
+      <path
+        d={`M 3 ${frontY + 0.8} L 3 ${lineY - 0.8} M 1.8 ${frontY + 0.8} L 4.2 ${frontY + 0.8} M 1.8 ${lineY - 0.8} L 4.2 ${lineY - 0.8}`}
+        className="block-bracket"
+      />
+      <text x={6} y={frontY + length / 2 + 1.2} className="block-label">
+        {length} m
       </text>
     </Pitch>
   );
@@ -274,12 +284,15 @@ export function BlockMap({ lineHeight, length, label }: { lineHeight: number; le
 export function PressingPicture({ ppda, label }: { ppda: number; label: TextKey }) {
   const passes = Math.min(Math.round(ppda), 25);
   return (
-    <div className="explainer" role="img" aria-label={`PPDA ${ppda}`}>
+    <div className="explainer">
       <div className="explainer-row" dir="ltr" aria-hidden="true">
         {Array.from({ length: passes }, (_, index) => (
           <span key={index} className="explainer-pass" />
         ))}
-        <span className="explainer-win">✕</span>
+        <svg viewBox="0 0 20 20" className="explainer-win" aria-hidden="true">
+          <circle cx="10" cy="10" r="9.5" />
+          <path d="M6.5 10.5 L9 13 L13.5 7.5" />
+        </svg>
       </div>
       <p className="explainer-caption">
         <T k={label} vars={{ ppda }} />
@@ -291,14 +304,14 @@ export function PressingPicture({ ppda, label }: { ppda: number; label: TextKey 
 /** Field tilt as a picture: the opponent's half, and whose passes fill it. */
 export function TiltPicture({ share, label }: { share: number; label: TextKey }) {
   return (
-    <div className="explainer" role="img" aria-label={`${share}%`}>
+    <div className="explainer">
       <svg viewBox="0 0 105 40" className="tilt-pitch" aria-hidden="true">
         <rect x="0.5" y="0.5" width="104" height="39" className="tilt-outline" />
         <rect x="52.5" y="0.5" width={(52 * share) / 100} height="39" className="tilt-team" />
         <rect x={52.5 + (52 * share) / 100} y="0.5" width={52 - (52 * share) / 100} height="39" className="tilt-opponent" />
         <line x1="52.5" x2="52.5" y1="0" y2="40" className="tilt-outline" />
         <circle cx="52.5" cy="20" r="7" className="tilt-outline" />
-        <text x="26" y="23" className="tilt-text">→</text>
+        <path d="M 16 20 L 36 20 M 31 15 L 36 20 L 31 25" className="tilt-arrow" />
       </svg>
       <p className="explainer-caption">
         <T k={label} vars={{ share, other: 100 - share }} />

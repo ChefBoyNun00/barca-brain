@@ -564,7 +564,6 @@ const en = {
   "round.Final": "Final",
 
   "nav.insights": "Insights",
-  "insights.kicker": "Insights · {played} matches played",
   "insights.verdict.rising": "Barça are on the rise.",
   "insights.verdict.steady": "Barça are holding steady.",
   "insights.verdict.dipping": "Barça are dipping.",
@@ -827,6 +826,12 @@ const en = {
   "tac.scout.dangerNote": "Their biggest attacking threats, by xG plus xA per 90 minutes.",
   "tac.scout.shape": "Their shape",
   "tac.scout.h2h": "Head-to-head",
+  "tac.group.label": "Show players by position",
+  "tac.group.all": "All",
+  "tac.group.keeper": "Goalkeepers",
+  "tac.group.defence": "Defence",
+  "tac.group.midfield": "Midfield",
+  "tac.group.attack": "Attack",
 } as const;
 
 export type TextKey = keyof typeof en;
@@ -1381,10 +1386,9 @@ const he: Record<TextKey, string> = {
   "round.Final": "הגמר",
 
   "nav.insights": "תובנות",
-  "insights.kicker": "תובנות · {played} משחקים",
-  "insights.verdict.rising": "ברסה בעלייה.",
-  "insights.verdict.steady": "ברסה שומרת על יציבות.",
-  "insights.verdict.dipping": "ברסה בירידה.",
+  "insights.verdict.rising": "בארסה בעלייה.",
+  "insights.verdict.steady": "בארסה שומרת על יציבות.",
+  "insights.verdict.dipping": "בארסה בירידה.",
   "insights.verdict.early": "מוקדם מדי לקבוע.",
   "insights.reason.points": "{recent} נקודות למשחק ב־{window} המשחקים האחרונים, לעומת {before} ב־{count} המשחקים שלפניהם.",
   "insights.reason.xg": "התוצאות כמעט לא השתנו, אבל ההזדמנויות כן: הפרש xG של {recent} למשחק ב־{window} המשחקים האחרונים, לעומת {before} לפני כן.",
@@ -1420,9 +1424,9 @@ const he: Record<TextKey, string> = {
   "insights.state.noneDropped": "אף נקודה לא אבדה אחרי הובלה במחצית.",
   "insights.state.dropped": "{points} נקודות אבדו אחרי הובלה במחצית.",
   "insights.points.title": "נקודות לשיחה",
-  "insights.point.scoredEvery": "ברסה הבקיעה בכל אחד מ־{count} המשחקים שלה.",
-  "insights.point.scoringRun": "ברסה הבקיעה בכל אחד מ־{count} המשחקים האחרונים שלה.",
-  "insights.point.betterChances": "ברסה יצרה את ההזדמנויות הטובות יותר (יותר xG) ב־{count} מתוך {total} משחקים.",
+  "insights.point.scoredEvery": "בארסה הבקיעה בכל אחד מ־{count} המשחקים שלה.",
+  "insights.point.scoringRun": "בארסה הבקיעה בכל אחד מ־{count} המשחקים האחרונים שלה.",
+  "insights.point.betterChances": "בארסה יצרה את ההזדמנויות הטובות יותר (יותר xG) ב־{count} מתוך {total} משחקים.",
   "insights.point.mostBall": "הכי הרבה כדור: {possession}% נגד {opponent}.",
   "insights.point.biggestXg": "הערב המסוכן ביותר: {xg} xG נגד {opponent}.",
   "insights.point.secondHalfTeam": "קבוצה של מחצית שנייה: {share}% מהשערים מגיעים אחרי ההפסקה.",
@@ -1644,6 +1648,12 @@ const he: Record<TextKey, string> = {
   "tac.scout.dangerNote": "האיומים ההתקפיים הגדולים שלה, לפי xG ועוד xA ל־90 דקות.",
   "tac.scout.shape": "המבנה שלה",
   "tac.scout.h2h": "ראש בראש",
+  "tac.group.label": "הצגת שחקנים לפי עמדה",
+  "tac.group.all": "כולם",
+  "tac.group.keeper": "שוערים",
+  "tac.group.defence": "הגנה",
+  "tac.group.midfield": "קישור",
+  "tac.group.attack": "התקפה",
 };
 
 export const DICTIONARY: Record<Language, Record<TextKey, string>> = { en, he };

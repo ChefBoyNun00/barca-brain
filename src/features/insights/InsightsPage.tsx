@@ -37,7 +37,11 @@ import {
 const one = (value: number) => value.toFixed(1);
 const two = (value: number) => value.toFixed(2);
 const pct = (value: number | null) => (value === null ? null : `${value}%`);
-const num = (value: number | null, places = 1) => (value === null ? null : value.toFixed(places));
+/** Rounded to `places`, without a trailing ".0" on a whole number (21, not 21.0). */
+const num = (value: number | null, places = 1) =>
+  value === null ? null : Number.isInteger(Number(value.toFixed(places))) ? String(Math.round(value)) : value.toFixed(places);
+/** A signed figure with a true minus sign, not a hyphen. */
+const signed = (value: number) => formatSigned(value).replace("-", "−");
 
 /* ---------- Building blocks ---------- */
 
@@ -79,10 +83,11 @@ function Section({ title, note, children }: { title: TextKey; note?: ReactNode; 
   );
 }
 
-function Figure({ title, note, children }: { title: TextKey; note?: ReactNode; children: ReactNode }) {
+/** A picture with its caption. `id` names the caption, so the picture inside can point to it. */
+function Figure({ title, note, children, id }: { title: TextKey; note?: ReactNode; children: ReactNode; id?: string }) {
   return (
     <figure className="ins-figure">
-      <figcaption className="ins-chart-head">
+      <figcaption className="ins-chart-head" id={id}>
         <span className="ins-h3">
           <T k={title} />
         </span>
@@ -239,7 +244,7 @@ function XgVerdict({ kind, figure, body, tone }: { kind: "finishing" | "keeping"
       <h4 className="ins-h3">
         <T k={`tac.${kind}.title`} />
       </h4>
-      <p className="ins-verdict-figure">{formatSigned(Number(one(figure)))}</p>
+      <p className="ins-verdict-figure">{signed(Number(one(figure)))}</p>
       <p>
         {body} {tone}
       </p>
@@ -248,12 +253,15 @@ function XgVerdict({ kind, figure, body, tone }: { kind: "finishing" | "keeping"
 }
 
 function StylePanel({
+  id,
   style,
   shape,
   name,
   matches,
   points,
 }: {
+  /** Prefix for the panel's element ids: the page shows this panel for Barça and for the opponent. */
+  id: string;
   style: TeamStyle;
   shape: Shape;
   name: string;
@@ -266,7 +274,7 @@ function StylePanel({
   return (
     <div className="page-gutter">
       <p className="section-note">
-        <T k="tac.style.note" vars={{ count: style.matches, team: name }} />
+        <TextWithTeam k="tac.style.note" opponent={name} as="team" vars={{ count: style.matches }} />
       </p>
 
       <Section title="tac.inPossession" note={<T k="tac.inPossession.note" />}>
@@ -286,8 +294,8 @@ function StylePanel({
             </Figure>
           )}
           {style.lanes && (
-            <Figure title="tac.lanes.title" note={<T k="tac.lanes.note" />}>
-              <LanesMap lanes={style.lanes} label={`${style.lanes.left}% · ${style.lanes.centre}% · ${style.lanes.right}%`} />
+            <Figure id={`${id}-lanes`} title="tac.lanes.title" note={<T k="tac.lanes.note" />}>
+              <LanesMap lanes={style.lanes} labelledBy={`${id}-lanes`} />
             </Figure>
           )}
         </div>
@@ -309,8 +317,12 @@ function StylePanel({
             </Figure>
           )}
           {shape.lineHeight !== null && shape.length !== null && (
-            <Figure title="tac.block.title" note={<T k="tac.block.note" vars={{ height: shape.lineHeight, length: shape.length }} />}>
-              <BlockMap lineHeight={shape.lineHeight} length={shape.length} label={`${shape.lineHeight} m · ${shape.length} m`} />
+            <Figure
+              id={`${id}-block`}
+              title="tac.block.title"
+              note={<T k="tac.block.note" vars={{ height: shape.lineHeight, length: shape.length }} />}
+            >
+              <BlockMap lineHeight={shape.lineHeight} length={shape.length} labelledBy={`${id}-block`} />
             </Figure>
           )}
         </div>
@@ -328,15 +340,19 @@ function StylePanel({
         <ChanceMixBars attack={style.attack} defence={style.defence} />
         <div className="ins-visuals">
           {style.shotsFor.length > 0 && (
-            <Figure title="tac.shots.forTitle" note={<T k="tac.shots.forNote" vars={{ count: style.shotsFor.length }} />}>
+            <Figure id={`${id}-shots-for`} title="tac.shots.forTitle" note={<T k="tac.shots.forNote" vars={{ count: style.shotsFor.length }} />}>
               <ShotLegend side="for" />
-              <ShotMap shots={style.shotsFor} side="for" label={`${style.shotsFor.length}`} />
+              <ShotMap shots={style.shotsFor} side="for" labelledBy={`${id}-shots-for`} />
             </Figure>
           )}
           {style.shotsAgainstList.length > 0 && (
-            <Figure title="tac.shots.againstTitle" note={<T k="tac.shots.againstNote" vars={{ count: style.shotsAgainstList.length }} />}>
+            <Figure
+              id={`${id}-shots-against`}
+              title="tac.shots.againstTitle"
+              note={<T k="tac.shots.againstNote" vars={{ count: style.shotsAgainstList.length }} />}
+            >
               <ShotLegend side="against" />
-              <ShotMap shots={style.shotsAgainstList} side="against" label={`${style.shotsAgainstList.length}`} />
+              <ShotMap shots={style.shotsAgainstList} side="against" labelledBy={`${id}-shots-against`} />
             </Figure>
           )}
         </div>
@@ -431,15 +447,15 @@ function Formations({ formations, title }: { formations: { formation: string; co
   );
 }
 
-function ShapeBody({ shape, name, links }: { shape: Shape; name: string; links: boolean }) {
+function ShapeBody({ id, shape, links }: { id: string; shape: Shape; links: boolean }) {
   const shifted = shape.players.filter(
     (player): player is typeof player & { shift: NonNullable<typeof player.shift> } => player.shift !== null,
   );
   return (
     <div className="shape-layout">
       <figure className="ins-figure shape-figure">
-        <ShapeMap players={shape.players} links={shape.links} label={name} />
-        <figcaption className="ins-legend shape-legend">
+        <ShapeMap players={shape.players} links={shape.links} labelledBy={`${id}-shape`} />
+        <figcaption className="ins-legend shape-legend" id={`${id}-shape`}>
           <span className="shape-key-dot">
             <T k="tac.shape.keyDot" />
           </span>
@@ -480,8 +496,14 @@ function ShapeBody({ shape, name, links }: { shape: Shape; name: string; links: 
             <ol className="ins-links">
               {shape.links.slice(0, 6).map((link) => (
                 <li key={`${link.a}|${link.b}`}>
-                  <span>
-                    {link.a} ↔ {link.b}
+                  <span className="ins-link-names">
+                    <span>{link.a}</span>
+                    <svg viewBox="0 0 20 8" className="ins-link-icon" aria-hidden="true">
+                      <circle cx="3" cy="4" r="2.2" />
+                      <line x1="5" y1="4" x2="15" y2="4" />
+                      <circle cx="17" cy="4" r="2.2" />
+                    </svg>
+                    <span>{link.b}</span>
                   </span>
                   <span className="ins-chart-note">
                     <T k="tac.shape.perMatch" vars={{ count: link.perMatch }} />
@@ -501,12 +523,16 @@ function ShapePanel({ shape, name }: { shape: Shape; name: string }) {
   return (
     <div className="page-gutter">
       <p className="section-note">
-        {shape.matches === 0 ? <T k="tac.shape.empty" /> : <T k="tac.shape.note" vars={{ count: shape.matches, team: name }} />}
+        {shape.matches === 0 ? (
+          <T k="tac.shape.empty" />
+        ) : (
+          <TextWithTeam k="tac.shape.note" opponent={name} as="team" vars={{ count: shape.matches }} />
+        )}
       </p>
       {shape.matches === 0 ? (
         <Formations formations={shape.formations} title="tac.shape.formations" />
       ) : (
-        <ShapeBody shape={shape} name={name} links />
+        <ShapeBody id="barca" shape={shape} links />
       )}
     </div>
   );
@@ -719,7 +745,6 @@ export async function InsightsPage() {
   const state = buildGameState(matches);
   const points = buildTalkingPoints(matches, reports);
   const h2h = summariseHeadToHead(headToHead);
-  const played = momentum.rolling.length;
 
   const opponentName = next?.opponent?.name ?? "";
   const scouting =
@@ -783,6 +808,11 @@ export async function InsightsPage() {
           )}
         </div>
       )}
+      {h2h && (
+        <div className="page-gutter">
+          <HeadToHeadBlock h2h={h2h} />
+        </div>
+      )}
       {scouting ? (
         <>
           <div className="page-gutter">
@@ -790,12 +820,15 @@ export async function InsightsPage() {
               <PlayerCards players={scouting.players} />
             </Section>
             {scouting.shape.matches > 0 && (
-              <Section title="tac.scout.shape" note={<T k="tac.shape.note" vars={{ count: scouting.shape.matches, team: opponentName }} />}>
-                <ShapeBody shape={scouting.shape} name={opponentName} links={false} />
+              <Section
+                title="tac.scout.shape"
+                note={<TextWithTeam k="tac.shape.note" opponent={opponentName} as="team" vars={{ count: scouting.shape.matches }} />}
+              >
+                <ShapeBody id="opponent" shape={scouting.shape} links={false} />
               </Section>
             )}
           </div>
-          <StylePanel style={scouting.style} shape={scouting.shape} name={opponentName} />
+          <StylePanel id="opponent" style={scouting.style} shape={scouting.shape} name={opponentName} />
         </>
       ) : (
         <div className="page-gutter">
@@ -804,20 +837,12 @@ export async function InsightsPage() {
           </p>
         </div>
       )}
-      {h2h && (
-        <div className="page-gutter">
-          <HeadToHeadBlock h2h={h2h} />
-        </div>
-      )}
     </div>
   );
 
   return (
     <div className="insights">
       <section aria-labelledby="insights-title" className="page-gutter section ins-hero">
-        <p className="kicker">
-          <T k="insights.kicker" vars={{ played }} />
-        </p>
         <h1 id="insights-title" className="section-title ins-verdict" data-verdict={momentum.verdict}>
           <T k={`insights.verdict.${momentum.verdict}`} />
         </h1>
@@ -843,7 +868,7 @@ export async function InsightsPage() {
           {
             id: "style",
             label: "tac.tab.style",
-            panel: barca.length > 0 ? <StylePanel style={style} shape={shape} name="Barça" matches={barca} points={points} /> : empty,
+            panel: barca.length > 0 ? <StylePanel id="barca" style={style} shape={shape} name="Barça" matches={barca} points={points} /> : empty,
           },
           { id: "shape", label: "tac.tab.shape", panel: barca.length > 0 ? <ShapePanel shape={shape} name="Barça" /> : empty },
           {
@@ -855,7 +880,7 @@ export async function InsightsPage() {
                   <p className="section-note">
                     <T k="tac.players.note" />
                   </p>
-                  <PlayerCards players={players} />
+                  <PlayerCards players={players} filter />
                 </div>
               ) : (
                 empty

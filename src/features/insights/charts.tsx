@@ -175,7 +175,12 @@ export function MomentumChart({ momentum, buckets }: { momentum: number[]; bucke
           <T k="tac.momentum.note" />
         </span>
       </figcaption>
-      <div className="ins-momentum" style={{ "--count": momentum.length } as CSSProperties}>
+      {/* When the opponent was never on top, the lower half would only be empty space. */}
+      <div
+        className="ins-momentum"
+        data-two-sided={momentum.some((value) => value < 0) || undefined}
+        style={{ "--count": momentum.length } as CSSProperties}
+      >
         {momentum.map((value, index) => (
           <div key={index} className="ins-momentum-col" tabIndex={0}>
             <span className="ins-momentum-up">

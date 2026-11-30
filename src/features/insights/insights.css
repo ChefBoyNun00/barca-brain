@@ -3,9 +3,12 @@
    Colours, checked with the dataviz palette validator against the stone page (#f6f2ea):
    team / opponent = blue / garnet (colour-blind separation ΔE 19); chance types = blue, amber,
    garnet, teal (all pass; amber and teal sit under 3:1 contrast, so every bar also shows its
-   numbers as text and has a legend). Pitches are drawn in real metres; see ins-pitch.tsx. */
+   numbers as text and has a legend). Pitches are drawn in real metres; see pitch.tsx. */
 
 .insights {
+  /* Hidden tooltips still count as page width; clip (not scroll) so the page never shifts
+     sideways on a phone. Clip keeps the sticky tab bar working, unlike hidden. */
+  overflow-x: clip;
   --ins-for: #1f63b3;
   --ins-against: #a50044;
   --ins-amber: #c98200;
@@ -50,7 +53,6 @@
 
 .ins-run,
 .ins-chart-note,
-.ins-tile-hint,
 .ins-source,
 .ins-meeting-meta,
 .ins-formation-count,
@@ -77,6 +79,23 @@
 
 .ins-tabs {
   margin-top: clamp(2.5rem, 6vw, 4rem);
+  scroll-margin-top: var(--hdr-h);
+}
+
+@media (max-width: 719px) {
+  .ins-tablist {
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+  }
+
+  [dir="rtl"] .ins-tablist {
+    mask-image: linear-gradient(to left, #000 82%, transparent);
+  }
+
+  .ins-tablist::after {
+    content: "";
+    flex: none;
+    width: 2.5rem;
+  }
 }
 
 .ins-tablist {
@@ -223,7 +242,10 @@
 }
 
 .ins-tile-hint {
-  letter-spacing: 0.02em;
+  max-width: 30ch;
+  color: var(--ins-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .ins-verdicts {
@@ -390,10 +412,34 @@
 
 .ins-links li {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   padding: 0.5rem 0;
   border-top: 1px solid var(--line-warm);
+}
+
+.ins-link-names {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.ins-link-icon {
+  width: 1.25rem;
+  height: 0.5rem;
+  flex: none;
+}
+
+.ins-link-icon circle {
+  fill: var(--ins-for);
+}
+
+.ins-link-icon line {
+  stroke: var(--ins-for);
+  stroke-width: 1.4;
 }
 
 .ins-pitch-block {
@@ -501,6 +547,12 @@
   stroke-dasharray: 0.8 0.8;
 }
 
+.block-bracket {
+  fill: none;
+  stroke: var(--text-heading);
+  stroke-width: 0.4;
+}
+
 .block-label {
   fill: var(--text-heading);
   font-family: var(--font-caption);
@@ -537,14 +589,21 @@
 }
 
 .explainer-win {
-  display: grid;
-  place-items: center;
+  flex: none;
   width: 1.75rem;
   height: 1.75rem;
-  color: #ffffff;
-  font-weight: 800;
-  background: var(--ins-for);
-  border-radius: 50%;
+}
+
+.explainer-win circle {
+  fill: var(--ins-for);
+}
+
+.explainer-win path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .explainer-caption {
@@ -577,10 +636,12 @@
   fill-opacity: 0.7;
 }
 
-.tilt-text {
-  fill: var(--ins-muted);
-  font-size: 9px;
-  text-anchor: middle;
+.tilt-arrow {
+  fill: none;
+  stroke: var(--ins-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- Chance mix ---------- */
@@ -683,20 +744,23 @@
   transform: translate(-50%, 0);
 }
 
-/* Tooltips at either end of a chart open inwards, so they stay on screen in both directions. */
-:is(.ins-bar-group, .ins-momentum-col):first-child > .ins-tip {
+/* Tooltips near either end of a chart open inwards, so they stay on screen in both directions.
+   Three marks from each end, because on a phone even the third bar sits close to the edge. */
+:is(.ins-bar-group, .ins-momentum-col):nth-child(-n + 3) > .ins-tip {
   left: auto;
   inset-inline-start: 0;
   transform: translate(0, 4px);
 }
 
-:is(.ins-bar-group, .ins-momentum-col):last-child > .ins-tip {
+:is(.ins-bar-group, .ins-momentum-col):nth-last-child(-n + 3) > .ins-tip {
   left: auto;
+  inset-inline-start: auto;
   inset-inline-end: 0;
   transform: translate(0, 4px);
 }
 
-:is(.ins-bar-group, .ins-momentum-col):is(:first-child, :last-child):is(:hover, :focus-visible) > .ins-tip {
+:is(.ins-bar-group, .ins-momentum-col):is(:nth-child(-n + 3), :nth-last-child(-n + 3)):is(:hover, :focus-visible)
+  > .ins-tip {
   transform: translate(0, 0);
 }
 
@@ -826,6 +890,14 @@
   grid-template-rows: 5rem 5rem;
 }
 
+.ins-momentum:not([data-two-sided]) .ins-momentum-col {
+  grid-template-rows: 7rem 0;
+}
+
+.ins-momentum:not([data-two-sided]) .ins-momentum-down {
+  visibility: hidden;
+}
+
 .ins-momentum-up,
 .ins-momentum-down {
   display: flex;
@@ -936,16 +1008,22 @@
   color: var(--ins-for);
 }
 
-.ins-compare td[data-change="better"]::before {
-  content: "▲ ";
+.ins-compare td[data-change]:not([data-change="same"])::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.4375rem;
+  margin-inline-end: 0.375rem;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.ins-compare td[data-change="worse"]::before {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 .ins-compare td[data-change="worse"] {
   color: var(--ins-against);
-}
-
-.ins-compare td[data-change="worse"]::before {
-  content: "▼ ";
 }
 
 .ins-compare td[data-change="same"] {
@@ -1273,4 +1351,27 @@
 
 .ins-source {
   margin-top: 3rem;
+}
+
+/* ---------- Player filter ---------- */
+
+.ins-player-filter .chips {
+  margin-top: 1.25rem;
+}
+
+.ins-player-filter:is(
+    [data-filter="keeper"],
+    [data-filter="defence"],
+    [data-filter="midfield"],
+    [data-filter="attack"]
+  )
+  .ins-player {
+  display: none;
+}
+
+.ins-player-filter[data-filter="keeper"] .ins-player[data-group="keeper"],
+.ins-player-filter[data-filter="defence"] .ins-player[data-group="defence"],
+.ins-player-filter[data-filter="midfield"] .ins-player[data-group="midfield"],
+.ins-player-filter[data-filter="attack"] .ins-player[data-group="attack"] {
+  display: block;
 }

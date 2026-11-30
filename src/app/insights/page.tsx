@@ -7,7 +7,7 @@ import "@/features/insights/insights.css";
 
 export const metadata: Metadata = {
   title: "Insights · Barça Brain",
-  description: "Is Barça on the rise? Form, tactics and history in numbers.",
+  description: "How Barça play: form, tactics, players, the coach and the next opponent, in numbers.",
 };
 
 export default function InsightsRoute() {

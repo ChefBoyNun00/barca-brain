@@ -1,4 +1,4 @@
-// Player cards for the Players tab and the scouting report: where he plays (a small ins-pitch with his
+// Player cards for the Players tab and the scouting report: where he plays (a small pitch with his
 // average position), what he is for (traits), and the per-90 numbers that matter for his position,
 // each bar measured against the best in the squad.
 
@@ -6,11 +6,13 @@ import type { CSSProperties } from "react";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
 import { Pitch } from "./pitch";
+import { PLAYER_GROUPS, type PlayerGroup } from "./player-groups";
+import { PlayerFilter } from "./PlayerFilter";
 import type { PlayerProfile, Position } from "./tactics";
 
 type Measure = { key: TextKey; value: (p: PlayerProfile) => number | null; places: number; suffix?: string };
 
-const MEASURES: Record<"attack" | "midfield" | "defence" | "keeper", Measure[]> = {
+const MEASURES: Record<PlayerGroup, Measure[]> = {
   attack: [
     { key: "tac.p.xg", value: (p) => p.per90.xg, places: 2 },
     { key: "tac.p.xa", value: (p) => p.per90.xa, places: 2 },
@@ -35,7 +37,7 @@ const MEASURES: Record<"attack" | "midfield" | "defence" | "keeper", Measure[]> 
   ],
 };
 
-function groupOf(position: Position | null): keyof typeof MEASURES {
+function groupOf(position: Position | null): PlayerGroup {
   if (position === "GK") return "keeper";
   if (position === "LB" || position === "CB" || position === "RB") return "defence";
   if (position === "DM" || position === "CM" || position === "LM" || position === "RM") return "midfield";
@@ -57,7 +59,7 @@ function bests(players: PlayerProfile[]): Map<TextKey, number> {
 function PlayerCard({ player, best }: { player: PlayerProfile; best: Map<TextKey, number> }) {
   const measures = MEASURES[groupOf(player.position)];
   return (
-    <article className="ins-player">
+    <article className="ins-player" data-group={groupOf(player.position)}>
       <div className="ins-player-head">
         <div>
           <h4 className="ins-player-name">{player.name}</h4>
@@ -142,13 +144,16 @@ function PlayerCard({ player, best }: { player: PlayerProfile; best: Map<TextKey
   );
 }
 
-export function PlayerCards({ players }: { players: PlayerProfile[] }) {
+export function PlayerCards({ players, filter = false }: { players: PlayerProfile[]; filter?: boolean }) {
   const best = bests(players);
-  return (
+  const grid = (
     <div className="ins-player-grid">
       {players.map((player) => (
         <PlayerCard key={player.name} player={player} best={best} />
       ))}
     </div>
   );
+  if (!filter) return grid;
+  const groups = PLAYER_GROUPS.filter((group) => players.some((player) => groupOf(player.position) === group));
+  return <PlayerFilter groups={groups}>{grid}</PlayerFilter>;
 }

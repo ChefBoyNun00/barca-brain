@@ -28,15 +28,18 @@ export function Kickoff({ date }: { date: Date }) {
 export function TextWithTeam({
   k,
   opponent,
+  as = "opponent",
   vars = {},
 }: {
   k: Parameters<ReturnType<typeof useT>>[0];
   opponent: string;
+  /** The placeholder the club name fills: {opponent} unless the sentence says {team}. */
+  as?: "opponent" | "team";
   vars?: Record<string, string | number>;
 }) {
   const t = useT();
   const language = useLanguage();
-  return <>{t(k, { ...vars, opponent: displayTeam(opponent, language) })}</>;
+  return <>{t(k, { ...vars, [as]: displayTeam(opponent, language) })}</>;
 }
 
 /** The latest results as letters, oldest first. The letter carries the meaning, not the colour. */
