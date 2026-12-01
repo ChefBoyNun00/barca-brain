@@ -5,12 +5,10 @@
 import type { CSSProperties } from "react";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
-import { slug } from "./faces";
 import { Face } from "./Face";
-import { Pitch, shortNames } from "./pitch";
-import { PLAYER_GROUPS, type PlayerGroup } from "./player-groups";
-import { PlayerFilter } from "./PlayerFilter";
-import { Sheet, SheetButton } from "./Sheet";
+import { FocusRow } from "./MatchCentre";
+import { Pitch } from "./pitch";
+import type { PlayerGroup } from "./player-groups";
 import type { PlayerProfile, Position } from "./tactics";
 
 type Measure = { key: TextKey; value: (p: PlayerProfile) => number | null; places: number; suffix?: string };
@@ -145,119 +143,138 @@ function PlayerCard({ player, best }: { player: PlayerProfile; best: Map<TextKey
   );
 }
 
-/** The id of a player's sheet. `side` keeps Barça's players and the opponent's apart. */
-export const playerSheetId = (side: string, name: string) => `${side}-player-${slug(name)}`;
-
-/** The one number a tile shows: what the player is for, by position. */
-function headline(player: PlayerProfile): { key: TextKey; value: string } | null {
-  switch (groupOf(player.position)) {
-    case "attack":
-      return { key: "tac.tile.attack", value: (player.per90.xg + player.per90.xa).toFixed(2) };
-    case "midfield":
-      return { key: "tac.tile.midfield", value: player.per90.chancesCreated.toFixed(1) };
-    case "defence":
-      return { key: "tac.tile.defence", value: player.per90.ballWins.toFixed(1) };
-    case "keeper":
-      return player.passAccuracy === null ? null : { key: "tac.tile.keeper", value: `${player.passAccuracy}%` };
-  }
-}
-
-/** Every player's full card, each in its own sheet. Rendered once, opened from tiles and the pitch. */
-export function PlayerSheets({
-  players,
-  photos,
-  side,
+/** One player's profile: face, name and position over his full card. */
+function Profile({
+  player,
+  best,
+  photo,
   tone,
 }: {
-  players: PlayerProfile[];
-  photos: Map<string, string>;
-  side: string;
+  player: PlayerProfile;
+  best: Map<TextKey, number>;
+  photo: string | null;
   tone?: "opponent";
 }) {
-  const best = bests(players);
   return (
-    <>
-      {players.map((player) => (
-        <Sheet
-          key={player.name}
-          id={playerSheetId(side, player.name)}
-          title={player.name}
-          kicker={player.position ? <T k={`tac.pos.${player.position}`} /> : undefined}
-          picture={<Face name={player.name} photo={photos.get(player.name) ?? null} size={64} tone={tone} />}
-        >
-          <PlayerCard player={player} best={best} />
-        </Sheet>
-      ))}
-    </>
+    <section className="mc-profile">
+      <div className="mc-person">
+        <Face name={player.name} photo={photo} size={56} tone={tone} />
+        <div>
+          <h3 className="mc-person-name">{player.name}</h3>
+          {player.position && (
+            <p className="mc-person-meta">
+              <T k={`tac.pos.${player.position}`} />
+            </p>
+          )}
+        </div>
+      </div>
+      <PlayerCard player={player} best={best} />
+    </section>
   );
 }
 
-/** A compact grid of faces: name, position and one number each. Tap one for the full card. */
-export function PlayerTiles({
-  players,
-  photos,
-  side,
-  tone,
-  filter = false,
-}: {
-  players: PlayerProfile[];
-  photos: Map<string, string>;
-  side: string;
-  tone?: "opponent";
-  filter?: boolean;
-}) {
-  const names = shortNames(players.map((player) => player.name));
-  const grid = (
-    <ul className="ins-tiles-grid">
-      {players.map((player) => {
-        const main = headline(player);
-        return (
-          <li key={player.name} className="ins-player-tile" data-group={groupOf(player.position)}>
-            <SheetButton target={playerSheetId(side, player.name)} className="ins-player-tile-button">
-              <Face name={player.name} photo={photos.get(player.name) ?? null} size={56} tone={tone} />
-              <span className="ins-player-tile-name">{names.get(player.name) ?? player.name}</span>
-              {player.position && (
-                <span className="ins-player-tile-pos">
-                  <T k={`tac.pos.${player.position}`} />
-                </span>
-              )}
-              {main && (
-                <span className="ins-player-tile-stat">
-                  <T k={main.key} vars={{ value: main.value }} />
-                </span>
-              )}
-            </SheetButton>
-          </li>
-        );
-      })}
-    </ul>
-  );
-  if (!filter) return grid;
-  const groups = PLAYER_GROUPS.filter((group) => players.some((player) => groupOf(player.position) === group));
-  return <PlayerFilter groups={groups}>{grid}</PlayerFilter>;
+/** Every player's profile, for the focus panel to choose from. */
+export function playerProfiles(players: PlayerProfile[], photos: Map<string, string>) {
+  const best = bests(players);
+  return players.map((player) => ({
+    name: player.name,
+    node: <Profile player={player} best={best} photo={photos.get(player.name) ?? null} />,
+  }));
 }
 
-/** Full cards one after another, each under a face and a name: for the scouting report's sheet. */
+/** Full profiles one after another: the scouting report's players to watch. */
 export function PlayerCardList({ players, photos, tone }: { players: PlayerProfile[]; photos: Map<string, string>; tone?: "opponent" }) {
   const best = bests(players);
   return (
-    <div className="ins-card-list">
+    <div className="mc-profile-list">
       {players.map((player) => (
-        <section key={player.name} className="ins-card-list-item">
-          <div className="ins-card-list-head">
-            <Face name={player.name} photo={photos.get(player.name) ?? null} size={48} tone={tone} />
-            <div>
-              <h3 className="ins-player-name">{player.name}</h3>
-              {player.position && (
-                <p className="ins-chart-note">
-                  <T k={`tac.pos.${player.position}`} />
-                </p>
-              )}
-            </div>
-          </div>
-          <PlayerCard player={player} best={best} />
-        </section>
+        <Profile key={player.name} player={player} best={best} photo={photos.get(player.name) ?? null} tone={tone} />
       ))}
+    </div>
+  );
+}
+
+type Board = { key: TextKey; value: (p: PlayerProfile) => number | null; places: number; suffix?: string };
+
+/** Attacking threat: expected goals plus expected assists, per 90 minutes. */
+const XGXA_BOARD: Board = { key: "mc.board.xgxa", value: (p) => p.per90.xg + p.per90.xa, places: 2 };
+
+/** The leaderboards on the Players tab: what each kind of player is for. */
+export const BOARDS: Board[] = [
+  { key: "mc.board.goalsAssists", value: (p) => p.goals + p.assists, places: 0 },
+  XGXA_BOARD,
+  { key: "mc.board.chances", value: (p) => p.per90.chancesCreated, places: 1 },
+  { key: "mc.board.finalThird", value: (p) => p.per90.finalThirdPasses, places: 1 },
+  { key: "mc.board.dribbles", value: (p) => p.per90.dribbles, places: 1 },
+  { key: "mc.board.ballWins", value: (p) => p.per90.ballWins, places: 1 },
+];
+
+const SHOWN = 3;
+const LONGEST = 10;
+
+/**
+ * A top-three list with faces, the leader's number in a filled pill; the rest of the top ten one
+ * tap away. With `focus`, tapping a player shows his profile in the focus panel.
+ */
+export function Leaderboard({
+  board,
+  players,
+  photos,
+  tone,
+  focus = true,
+}: {
+  board: Board;
+  players: PlayerProfile[];
+  photos: Map<string, string>;
+  tone?: "opponent";
+  focus?: boolean;
+}) {
+  const ranked = players
+    .map((player) => ({ player, value: board.value(player) }))
+    .filter((row): row is { player: PlayerProfile; value: number } => row.value !== null && row.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, LONGEST);
+  if (ranked.length === 0) return null;
+  const row = ({ player, value }: (typeof ranked)[number], index: number) => {
+    const content = (
+      <>
+        <span className="mc-rank">{index + 1}</span>
+        <Face name={player.name} photo={photos.get(player.name) ?? null} size={32} tone={tone} />
+        <span className="mc-list-name">{player.name}</span>
+        <span className="mc-pill" data-lead={index === 0 ? "" : undefined}>
+          {value.toFixed(board.places)}
+          {board.suffix ?? ""}
+        </span>
+      </>
+    );
+    return (
+      <li key={player.name}>
+        {focus ? (
+          <FocusRow name={player.name} className="mc-list-row">
+            {content}
+          </FocusRow>
+        ) : (
+          <span className="mc-list-row">{content}</span>
+        )}
+      </li>
+    );
+  };
+  return (
+    <div className="mc-board">
+      <h3 className="mc-board-title">
+        <T k={board.key} />
+      </h3>
+      <ol className="mc-list">{ranked.slice(0, SHOWN).map(row)}</ol>
+      {ranked.length > SHOWN && (
+        <details className="mc-more">
+          <summary>
+            <T k="mc.board.more" vars={{ count: ranked.length }} />
+          </summary>
+          <ol className="mc-list" start={SHOWN + 1}>
+            {ranked.slice(SHOWN).map((entry, index) => row(entry, index + SHOWN))}
+          </ol>
+        </details>
+      )}
     </div>
   );
 }

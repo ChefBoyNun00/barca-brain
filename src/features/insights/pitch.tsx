@@ -122,7 +122,7 @@ export function ShapeMap({
   links: PassLink[];
   labelledBy?: string;
   label?: string;
-  /** Leave the dots and names off: faces are laid on top instead (see ShapeFaces). */
+  /** Leave the dots and names off: faces are laid on top instead (see ShapeExplorer). */
   bare?: boolean;
 }) {
   const names = shortNames(players.map((player) => player.name));

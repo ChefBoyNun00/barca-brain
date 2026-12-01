@@ -1,14 +1,14 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { connection } from "next/server";
-import { FORM_MIN_MATCHES, FORM_WINDOW, GOAL_TIME_BUCKETS } from "@/config/match-stats";
+import { FORM_MIN_MATCHES, FORM_WINDOW } from "@/config/match-stats";
 import { BARCA_CREST_URL } from "@/config/display";
 import { STADIUM_PHOTO } from "@/config/photos";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
 import { formatSigned } from "@/i18n/numbers";
 import type { Record3 } from "../stats/season-stats";
-import { GoalTimingChart, MomentumChart, SubstitutionTimeline, XgByMatchChart } from "./charts";
+import { SubstitutionTimeline, XgByMatchChart } from "./charts";
 import { Crest, Face } from "./Face";
 import { crestFinder, matchPhotos } from "./faces";
 import { getInsightsData } from "./get-insights-data";
@@ -23,20 +23,20 @@ import {
   type TalkingPoint,
 } from "./insights";
 import { InsightsTabs } from "./InsightsTabs";
-import { FormCrests, Kickoff, MeetingList, Score, Team, TextWithTeam, type CrestResult } from "./Localized";
+import { FormCrests, Kickoff, MeetingList, OutcomeLetter, Score, Team, TextWithTeam, type CrestResult } from "./Localized";
 import {
-  BlockMap,
-  FormationPicture,
-  LanesMap,
-  PressingPicture,
-  ShapeMap,
-  ShotLegend,
-  ShotMap,
-  TiltPicture,
-} from "./pitch";
-import { PlayerCardList, PlayerSheets, PlayerTiles } from "./players";
-import { ShapeFaces } from "./ShapeFaces";
-import { Sheet, SheetButton } from "./Sheet";
+  CompareRows,
+  FocusPanel,
+  FocusProvider,
+  FoldingPanel,
+  ShapeExplorer,
+  ShotExplorer,
+  type CompareRow,
+  type CompareSet,
+  type ShapeFace,
+} from "./MatchCentre";
+import { BlockMap, FormationPicture, LanesMap, pitchPercent, shortNames, ShapeMap, spreadPlayers } from "./pitch";
+import { BOARDS, Leaderboard, PlayerCardList, playerProfiles } from "./players";
 import {
   buildCoach,
   buildPlayers,
@@ -52,144 +52,94 @@ import {
 
 const one = (value: number) => value.toFixed(1);
 const two = (value: number) => value.toFixed(2);
-const pct = (value: number | null) => (value === null ? null : `${value}%`);
-/** Rounded to `places`, without a trailing ".0" on a whole number (21, not 21.0). */
-const num = (value: number | null, places = 1) =>
-  value === null ? null : Number.isInteger(Number(value.toFixed(places))) ? String(Math.round(value)) : value.toFixed(places);
-/** A signed figure with a true minus sign, not a hyphen. */
-const signed = (value: number) => formatSigned(value).replace("-", "−");
 
 /* ---------- Building blocks ---------- */
 
-/**
- * One card in a deck: a picture, a name, one figure and one plain line. The whole card is a
- * button (its title's button stretches over it); tapping opens a sheet with the full detail.
- */
-function Card({
-  id,
+/** A titled panel: the match centre's one container. `aside` sits right of the title (a control, a link). */
+function Panel({
   title,
   titleVars,
-  figure,
-  line,
-  picture,
-  wide,
+  note,
+  aside,
   children,
+  className,
+  fold = false,
 }: {
-  id: string;
   title: TextKey;
   titleVars?: Record<string, string | number>;
-  figure?: ReactNode;
-  line?: ReactNode;
-  picture?: ReactNode;
-  wide?: boolean;
-  /** The detail, shown in the sheet. */
+  note?: ReactNode;
+  aside?: ReactNode;
   children: ReactNode;
+  className?: string;
+  /** A secondary panel: folded to its title on phones until tapped. */
+  fold?: boolean;
 }) {
-  const sheet = `sheet-${id}`;
-  return (
-    <li className="ins-card" data-wide={wide ? "" : undefined}>
-      {picture && (
-        <div className="ins-card-picture" aria-hidden="true">
-          {picture}
-        </div>
-      )}
-      <div className="ins-card-text">
-        <h3 className="ins-card-title">
-          <SheetButton target={sheet} className="ins-card-open">
-            <T k={title} vars={titleVars} />
-          </SheetButton>
+  const head = (
+    <>
+      <header className="mc-panel-head">
+        <h3 className="mc-panel-title">
+          <T k={title} vars={titleVars} />
         </h3>
-        {figure && <p className="ins-card-figure">{figure}</p>}
-        {line && <p className="ins-card-line">{line}</p>}
-      </div>
-      <span className="ins-card-more" aria-hidden="true">
-        <svg viewBox="0 0 16 16">
-          <path d="M8 3 V13 M3 8 H13" />
-        </svg>
-      </span>
-      <Sheet id={sheet} title={<T k={title} vars={titleVars} />}>
+        {aside}
+      </header>
+      {note && <p className="mc-panel-note">{note}</p>}
+    </>
+  );
+  if (fold) {
+    return (
+      <FoldingPanel head={<div>{head}</div>} className={className}>
         {children}
-      </Sheet>
-    </li>
+      </FoldingPanel>
+    );
+  }
+  return (
+    <section className={`mc-panel ${className ?? ""}`}>
+      {head}
+      {children}
+    </section>
   );
 }
 
-function Deck({ children, className }: { children: ReactNode; className?: string }) {
-  return <ul className={`ins-deck ${className ?? ""}`}>{children}</ul>;
-}
-
-/** A figure, its proper name, and one plain line saying what it means. */
-function Metric({
-  label,
-  hint,
-  value,
-  vars,
-}: {
-  label: TextKey;
-  hint: TextKey;
-  value: string | null;
-  vars?: Record<string, string | number>;
-}) {
-  if (value === null) return null;
+/** Main column and side rail. On phones the rail follows the main column. */
+function Layout({ main, rail }: { main: ReactNode; rail: ReactNode }) {
   return (
-    <div className="num-tile ins-tile">
-      <span className="num-tile-value">{value}</span>
-      <span className="num-tile-label">
-        <T k={label} />
-      </span>
-      <span className="ins-tile-hint">
-        <T k={hint} vars={vars} />
-      </span>
+    <div className="page-gutter mc-layout">
+      <div className="mc-main">{main}</div>
+      <aside className="mc-rail">{rail}</aside>
     </div>
   );
 }
 
-function Tiles({ children }: { children: ReactNode }) {
-  return <div className="num-grid ins-tiles">{children}</div>;
-}
-
-function Note({ children }: { children: ReactNode }) {
-  return <p className="section-note ins-sheet-note">{children}</p>;
-}
-
-/** A picture with its caption. `id` names the caption, so the picture inside can point to it. */
-function Figure({ title, note, children, id }: { title: TextKey; note?: ReactNode; children: ReactNode; id?: string }) {
+/** Label on the left, figure on the right: Sofascore's plain stat list. */
+function StatList({ rows }: { rows: { key: TextKey; hint?: TextKey; value: string | null; vars?: Record<string, string | number> }[] }) {
   return (
-    <figure className="ins-figure">
-      <figcaption className="ins-chart-head" id={id}>
-        <span className="ins-h3">
-          <T k={title} />
-        </span>
-        {note && <span className="ins-chart-note">{note}</span>}
-      </figcaption>
-      {children}
-    </figure>
+    <dl className="mc-stats">
+      {rows
+        .filter((row) => row.value !== null)
+        .map((row) => (
+          <div key={row.key}>
+            <dt>
+              <T k={row.key} />
+              {row.hint && (
+                <span className="mc-stat-hint">
+                  <T k={row.hint} vars={row.vars} />
+                </span>
+              )}
+            </dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+    </dl>
   );
 }
 
-/** Small columns for a card's picture. `mark` picks out one column. */
-function MiniBars({ values, mark, labels }: { values: number[]; mark?: number; labels?: ReactNode[] }) {
-  const most = Math.max(...values, 0.0001);
+/** Barça's side of a comparison: crest and name. */
+function Side({ crest, name }: { crest: string | null; name: ReactNode }) {
   return (
-    <span className="ins-minibars" style={{ "--count": values.length } as CSSProperties}>
-      {values.map((value, index) => (
-        <span key={index} className="ins-minibar" data-mark={index === mark ? "" : undefined}>
-          <span className="ins-minibar-fill" style={{ "--h": `${(value / most) * 100}%` } as CSSProperties} />
-          {labels?.[index] !== undefined && <span className="ins-minibar-label">{labels[index]}</span>}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Faces in a row, overlapping: the picture on a card about several players. */
-function FaceStack({ names, photos, tone }: { names: string[]; photos: Map<string, string>; tone?: "opponent" }) {
-  return (
-    <span className="ins-face-stack">
-      {names.map((name) => (
-        <Face key={name} name={name} photo={photos.get(name) ?? null} size={44} tone={tone} />
-      ))}
-    </span>
+    <>
+      <Crest url={crest} size={24} />
+      <span>{name}</span>
+    </>
   );
 }
 
@@ -211,61 +161,6 @@ function reasonKey(momentum: Momentum): TextKey {
   return momentum.reason === "xg" ? "insights.reason.xg" : "insights.reason.points";
 }
 
-function CompareTable({ momentum }: { momentum: Momentum }) {
-  const { recent, before } = momentum;
-  if (!before) return null;
-  const rows: { label: TextKey; recent: number | null; before: number | null; higherIsBetter: boolean; places: number }[] = [
-    { label: "insights.compare.points", recent: recent.pointsPerMatch, before: before.pointsPerMatch, higherIsBetter: true, places: 1 },
-    { label: "insights.compare.goalsFor", recent: recent.goalsFor, before: before.goalsFor, higherIsBetter: true, places: 1 },
-    { label: "insights.compare.goalsAgainst", recent: recent.goalsAgainst, before: before.goalsAgainst, higherIsBetter: false, places: 1 },
-    { label: "insights.compare.xgFor", recent: recent.xgFor, before: before.xgFor, higherIsBetter: true, places: 2 },
-    { label: "insights.compare.xgAgainst", recent: recent.xgAgainst, before: before.xgAgainst, higherIsBetter: false, places: 2 },
-  ];
-  return (
-    <table className="ins-compare">
-      <thead>
-        <tr>
-          <th scope="col">
-            <T k="insights.compare.measure" />
-          </th>
-          <th scope="col">
-            <T k="insights.compare.recent" vars={{ window: FORM_WINDOW }} />
-          </th>
-          <th scope="col">
-            <T k="insights.compare.before" />
-          </th>
-          <th scope="col">
-            <span className="sr-only">
-              <T k="insights.change.same" />
-            </span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows
-          .filter((row) => row.recent !== null && row.before !== null)
-          .map((row) => {
-            const now = Number((row.recent ?? 0).toFixed(row.places));
-            const then = Number((row.before ?? 0).toFixed(row.places));
-            const change = now === then ? "same" : now > then === row.higherIsBetter ? "better" : "worse";
-            return (
-              <tr key={row.label}>
-                <th scope="row">
-                  <T k={row.label} />
-                </th>
-                <td>{now.toFixed(row.places)}</td>
-                <td>{then.toFixed(row.places)}</td>
-                <td data-change={change}>
-                  <T k={`insights.change.${change}`} />
-                </td>
-              </tr>
-            );
-          })}
-      </tbody>
-    </table>
-  );
-}
-
 function TableLine({ table }: { table: ReturnType<typeof getTableContext> }) {
   if (!table) return null;
   const key: TextKey =
@@ -283,7 +178,20 @@ function TableLine({ table }: { table: ReturnType<typeof getTableContext> }) {
   );
 }
 
-/* ---------- Team style: the same cards for Barça and for the next opponent ---------- */
+/* ---------- Team style ---------- */
+
+/** The rows comparing a team with the sides it faced, per match. */
+function styleRows(style: TeamStyle): CompareRow[] {
+  const rest = (share: number | null) => (share === null ? null : 100 - share);
+  return [
+    { key: "tac.m.possession", us: style.possession, them: rest(style.possession), places: 0, suffix: "%", split: true },
+    { key: "tac.m.tilt", hint: "tac.m.tiltHint", us: style.fieldTilt, them: rest(style.fieldTilt), places: 0, suffix: "%", split: true },
+    { key: "mc.row.xg", hint: "tac.m.xgForHint", us: style.xgFor, them: style.xgAgainst, places: 2 },
+    { key: "tac.m.shots", us: style.shots, them: style.shotsAgainst, places: 1 },
+    { key: "tac.m.bigChances", hint: "mc.hint.bigChances", us: style.bigChances, them: style.bigChancesAgainst, places: 1 },
+    { key: "tac.p.passAccuracy", us: style.passAccuracy, them: style.opponentPassAccuracy, places: 0, suffix: "%" },
+  ];
+}
 
 const SITUATIONS: SituationKey[] = ["open-play", "fast-break", "set-piece", "penalty"];
 
@@ -294,14 +202,10 @@ function ChanceMixBars({ attack, defence }: { attack: ChanceMix | null; defence:
   ].filter((row): row is { key: "tac.mix.attack" | "tac.mix.defence"; mix: ChanceMix } => row.mix !== null);
   if (rows.length === 0) return null;
   return (
-    <Figure title="tac.mix.title" note={<T k="tac.mix.note" />}>
-      <p className="ins-legend">
-        {SITUATIONS.map((situation) => (
-          <span key={situation} className="mix-key" data-situation={situation}>
-            <T k={`tac.situation.${situation}`} />
-          </span>
-        ))}
-      </p>
+    <div className="mc-mix">
+      <h4 className="mc-subhead">
+        <T k="tac.mix.title" />
+      </h4>
       {rows.map((row) => (
         <div key={row.key} className="mix-row">
           <p className="mix-label">
@@ -318,25 +222,18 @@ function ChanceMixBars({ attack, defence }: { attack: ChanceMix | null; defence:
                 style={{ flexGrow: row.mix.bySituation[situation] } as CSSProperties}
                 title={`${row.mix.bySituation[situation]}%`}
               >
-                {row.mix.bySituation[situation] >= 7 && <span>{row.mix.bySituation[situation]}%</span>}
+                {row.mix.bySituation[situation] >= 9 && <span>{row.mix.bySituation[situation]}%</span>}
               </span>
             ))}
           </div>
         </div>
       ))}
-    </Figure>
-  );
-}
-
-function XgVerdict({ kind, figure, body, tone }: { kind: "finishing" | "keeping"; figure: number; body: ReactNode; tone: ReactNode }) {
-  return (
-    <div>
-      <h4 className="ins-h3">
-        <T k={`tac.${kind}.title`} />
-      </h4>
-      <p className="ins-verdict-figure">{signed(Number(one(figure)))}</p>
-      <p>
-        {body} {tone}
+      <p className="ins-legend">
+        {SITUATIONS.map((situation) => (
+          <span key={situation} className="mix-key" data-situation={situation}>
+            <T k={`tac.situation.${situation}`} />
+          </span>
+        ))}
       </p>
     </div>
   );
@@ -363,431 +260,366 @@ function Point({ point }: { point: TalkingPoint }) {
 
 const tone = (difference: number) => (Math.abs(difference) < 2 ? "even" : difference > 0 ? "over" : "under");
 
-/** The style cards. `id` prefixes every sheet id: the page shows these for Barça and the opponent. */
-function StyleCards({
-  id,
-  style,
-  shape,
-  matches,
-  points,
-}: {
-  id: string;
-  style: TeamStyle;
-  shape: Shape;
-  matches?: ReportedMatch[];
-  points?: TalkingPoint[];
-}) {
-  const lanes = style.lanes;
-  const topLane = lanes
-    ? (["left", "centre", "right"] as const).reduce((best, lane) => (lanes[lane] > lanes[best] ? lane : best), "centre" as const)
-    : null;
-  const finishingDiff = style.finishing ? style.finishing.goals - style.finishing.xg : 0;
-  const keepingDiff = style.keeping ? style.keeping.xg - style.keeping.conceded : 0;
-  const timing = style.goalTiming;
-  const peak = timing?.reduce((best, bucket) => (bucket.scored > best.scored ? bucket : best)) ?? null;
-  const peakIndex = timing && peak ? timing.indexOf(peak) : -1;
-
+/** One-sentence findings, each led by the crest of the club it is about. */
+function InsightList({ items }: { items: { key: string; crest: string | null; text: ReactNode }[] }) {
   return (
-    <>
-      {style.possession !== null && (
-        <Card
-          id={`${id}-ball`}
-          title="tac.inPossession"
-          figure={pct(style.possession)}
-          line={style.fieldTilt !== null ? <T k="tac.card.withBall" vars={{ tilt: style.fieldTilt }} /> : <T k="tac.m.possessionHint" />}
-          picture={style.fieldTilt !== null ? <TiltPicture share={style.fieldTilt} /> : undefined}
-        >
-          <Note>
-            <T k="tac.inPossession.note" />
-          </Note>
-          <Tiles>
-            <Metric label="tac.m.possession" hint="tac.m.possessionHint" value={pct(style.possession)} />
-            <Metric label="tac.m.passes" hint="tac.m.passesHint" value={num(style.passes, 0)} vars={{ accuracy: style.passAccuracy ?? "–" }} />
-            <Metric label="tac.m.buildUp" hint="tac.m.buildUpHint" value={pct(style.ownHalfShare)} />
-            <Metric label="tac.m.direct" hint="tac.m.directHint" value={pct(style.longBallShare)} />
-            <Metric label="tac.m.tilt" hint="tac.m.tiltHint" value={pct(style.fieldTilt)} />
-          </Tiles>
-          {style.fieldTilt !== null && (
-            <Figure title="tac.tilt.title">
-              <TiltPicture share={style.fieldTilt} label="tac.tilt.caption" />
-            </Figure>
-          )}
-        </Card>
-      )}
-
-      {lanes && topLane && (
-        <Card
-          id={`${id}-lanes`}
-          title="tac.lanes.title"
-          figure={`${lanes[topLane]}%`}
-          line={<T k={`tac.card.lane.${topLane}`} />}
-          picture={<LanesMap lanes={lanes} />}
-        >
-          <Figure id={`${id}-lanes-fig`} title="tac.lanes.title" note={<T k="tac.lanes.note" />}>
-            <LanesMap lanes={lanes} labelledBy={`${id}-lanes-fig`} />
-          </Figure>
-          <Tiles>
-            <Metric label="tac.m.boxTouches" hint="tac.m.boxTouchesHint" value={num(style.boxTouches, 0)} />
-            <Metric label="tac.m.crosses" hint="tac.m.crossesHint" value={num(style.crosses)} />
-          </Tiles>
-        </Card>
-      )}
-
-      {style.ppda !== null && (
-        <Card
-          id={`${id}-press`}
-          title="tac.outOfPossession"
-          figure={num(style.ppda)}
-          line={<T k="tac.card.press" />}
-          picture={<PressingPicture ppda={style.ppda} />}
-        >
-          <Note>
-            <T k="tac.outOfPossession.note" />
-          </Note>
-          <Tiles>
-            <Metric label="tac.m.ppda" hint="tac.m.ppdaHint" value={num(style.ppda)} />
-            <Metric label="tac.m.oppAccuracy" hint="tac.m.oppAccuracyHint" value={pct(style.opponentPassAccuracy)} />
-            <Metric label="tac.m.ballWins" hint="tac.m.ballWinsHint" value={num(style.ballWins)} />
-            <Metric label="tac.m.recoveries" hint="tac.m.recoveriesHint" value={num(style.recoveries, 0)} />
-            <Metric label="tac.m.offsides" hint="tac.m.offsidesHint" value={num(style.offsidesWon)} />
-            <Metric label="tac.m.lineHeight" hint="tac.m.lineHeightHint" value={shape.lineHeight === null ? null : `${shape.lineHeight} m`} />
-          </Tiles>
-          <div className="ins-visuals">
-            <Figure title="tac.ppda.title">
-              <PressingPicture ppda={style.ppda} label="tac.ppda.caption" />
-            </Figure>
-            {shape.lineHeight !== null && shape.length !== null && (
-              <Figure
-                id={`${id}-block`}
-                title="tac.block.title"
-                note={<T k="tac.block.note" vars={{ height: shape.lineHeight, length: shape.length }} />}
-              >
-                <BlockMap lineHeight={shape.lineHeight} length={shape.length} labelledBy={`${id}-block`} />
-              </Figure>
-            )}
-          </div>
-        </Card>
-      )}
-
-      {style.xgFor !== null && (
-        <Card
-          id={`${id}-chances`}
-          title="tac.chances"
-          figure={
-            <>
-              {num(style.xgFor, 2)} <span className="ins-card-figure-unit">xG</span>
-            </>
-          }
-          line={<T k="tac.card.chances" vars={{ against: num(style.xgAgainst, 2) ?? "–", shots: num(style.shots) ?? "–" }} />}
-          picture={style.shotsFor.length > 0 ? <ShotMap shots={style.shotsFor} side="for" /> : undefined}
-        >
-          <Note>
-            <T k="tac.chances.note" />
-          </Note>
-          <Tiles>
-            <Metric label="tac.m.xgFor" hint="tac.m.xgForHint" value={num(style.xgFor, 2)} />
-            <Metric label="tac.m.xgAgainst" hint="tac.m.xgAgainstHint" value={num(style.xgAgainst, 2)} />
-            <Metric label="tac.m.shots" hint="tac.m.shotsHint" value={num(style.shots)} vars={{ against: num(style.shotsAgainst) ?? "–" }} />
-            <Metric label="tac.m.quality" hint="tac.m.qualityHint" value={num(style.attack?.xgPerShot ?? null, 2)} />
-            <Metric label="tac.m.inBox" hint="tac.m.inBoxHint" value={pct(style.attack?.insideBox ?? null)} />
-            <Metric label="tac.m.bigChances" hint="tac.m.bigChancesHint" value={num(style.bigChances)} vars={{ against: num(style.bigChancesAgainst) ?? "–" }} />
-          </Tiles>
-          <ChanceMixBars attack={style.attack} defence={style.defence} />
-          <div className="ins-visuals">
-            {style.shotsFor.length > 0 && (
-              <Figure id={`${id}-shots-for`} title="tac.shots.forTitle" note={<T k="tac.shots.forNote" vars={{ count: style.shotsFor.length }} />}>
-                <ShotLegend side="for" />
-                <ShotMap shots={style.shotsFor} side="for" labelledBy={`${id}-shots-for`} />
-              </Figure>
-            )}
-            {style.shotsAgainstList.length > 0 && (
-              <Figure
-                id={`${id}-shots-against`}
-                title="tac.shots.againstTitle"
-                note={<T k="tac.shots.againstNote" vars={{ count: style.shotsAgainstList.length }} />}
-              >
-                <ShotLegend side="against" />
-                <ShotMap shots={style.shotsAgainstList} side="against" labelledBy={`${id}-shots-against`} />
-              </Figure>
-            )}
-          </div>
-          {matches && <XgByMatchChart matches={matches} />}
-        </Card>
-      )}
-
-      {style.finishing && (
-        <Card
-          id={`${id}-finishing`}
-          title="tac.finishing.title"
-          figure={signed(Number(one(finishingDiff)))}
-          line={<T k="tac.finishing.body" vars={{ goals: style.finishing.goals, xg: one(style.finishing.xg) }} />}
-          picture={
-            <MiniBars
-              values={[style.finishing.goals, style.finishing.xg]}
-              mark={0}
-              labels={[<T key="g" k="tac.card.goals" />, "xG"]}
-            />
-          }
-        >
-          <div className="ins-verdicts">
-            <XgVerdict
-              kind="finishing"
-              figure={finishingDiff}
-              body={<T k="tac.finishing.body" vars={{ goals: style.finishing.goals, xg: one(style.finishing.xg) }} />}
-              tone={<T k={`tac.finishing.${tone(finishingDiff)}`} vars={{ diff: one(Math.abs(finishingDiff)) }} />}
-            />
-            {style.keeping && (
-              <XgVerdict
-                kind="keeping"
-                figure={keepingDiff}
-                body={<T k="tac.keeping.body" vars={{ conceded: style.keeping.conceded, xg: one(style.keeping.xg) }} />}
-                tone={<T k={`tac.keeping.${tone(keepingDiff)}`} vars={{ diff: one(Math.abs(keepingDiff)) }} />}
-              />
-            )}
-          </div>
-        </Card>
-      )}
-
-      {(style.momentum || timing) && (
-        <Card
-          id={`${id}-phases`}
-          title="tac.phases"
-          figure={peak && peak.scored > 0 ? `${peak.from}–${peak.to}′` : undefined}
-          line={
-            peak && peak.scored > 0 ? (
-              <T k="tac.card.phases" vars={{ scored: peak.scored, conceded: peak.conceded }} />
-            ) : (
-              <T k="tac.phases.note" />
-            )
-          }
-          picture={
-            timing ? (
-              <MiniBars values={timing.map((bucket) => bucket.scored)} mark={peakIndex} labels={timing.map((bucket) => `${bucket.to}′`)} />
-            ) : undefined
-          }
-        >
-          <Note>
-            <T k="tac.phases.note" />
-          </Note>
-          <div className="ins-stack">
-            {style.momentum && <MomentumChart momentum={style.momentum} buckets={GOAL_TIME_BUCKETS} />}
-            {timing && <GoalTimingChart timing={timing} matches={style.matches} />}
-          </div>
-        </Card>
-      )}
-
-      {points && points.length > 0 && (
-        <Card
-          id={`${id}-points`}
-          title="insights.points.title"
-          line={
-            <span className="ins-card-points">
-              {points.slice(0, 2).map((point) => (
-                <span key={point.kind}>
-                  <Point point={point} />
-                </span>
-              ))}
-            </span>
-          }
-          wide
-        >
-          <ul className="ins-points">
-            {points.map((point) => (
-              <li key={point.kind}>
-                <Point point={point} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-    </>
-  );
-}
-
-/* ---------- Shape and passing ---------- */
-
-function Formations({ formations, title }: { formations: { formation: string; count: number }[]; title: TextKey }) {
-  if (formations.length === 0) return null;
-  const most = formations[0]?.count ?? 1;
-  return (
-    <div className="ins-block">
-      <h4 className="ins-h3">
-        <T k={title} />
-      </h4>
-      <ul className="ins-formations">
-        {formations.map(({ formation, count }) => (
-          <li key={formation}>
-            <span className="ins-formation-name" dir="ltr">
-              {formation}
-            </span>
-            <span className="ins-formation-bar" aria-hidden="true">
-              <span style={{ width: `${(count / most) * 100}%` }} />
-            </span>
-            <span className="ins-formation-count">
-              <T k="tac.matchesCount" vars={{ count }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-type ShiftedPlayer = Shape["players"][number] & { shift: NonNullable<Shape["players"][number]["shift"]> };
-const shiftedOf = (shape: Shape) => shape.players.filter((player): player is ShiftedPlayer => player.shift !== null);
-
-function RolesList({ players }: { players: ShiftedPlayer[] }) {
-  return (
-    <ul className="ins-points">
-      {players.map((player) => (
-        <li key={player.name}>
-          <strong>{player.name}</strong>{" "}
-          {player.position && (
-            <span className="ins-chart-note">
-              (<T k={`tac.pos.${player.position}`} />)
-            </span>
-          )}{" "}
-          <T k={`tac.shift.${player.shift}`} />
+    <ul className="mc-insights">
+      {items.map((item) => (
+        <li key={item.key}>
+          <span className="mc-insight-mark" aria-hidden="true">
+            <Crest url={item.crest} size={20} />
+          </span>
+          <span>{item.text}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-function LinksList({ shape, photos }: { shape: Shape; photos: Map<string, string> }) {
+function styleInsights(style: TeamStyle, points: TalkingPoint[], crest: string | null) {
+  const items: { key: string; crest: string | null; text: ReactNode }[] = points.map((point) => ({
+    key: point.kind,
+    crest,
+    text: <Point point={point} />,
+  }));
+  if (style.finishing) {
+    const diff = style.finishing.goals - style.finishing.xg;
+    items.push({
+      key: "finishing",
+      crest,
+      text: (
+        <>
+          <T k="tac.finishing.body" vars={{ goals: style.finishing.goals, xg: one(style.finishing.xg) }} />{" "}
+          <T k={`tac.finishing.${tone(diff)}`} vars={{ diff: one(Math.abs(diff)) }} />
+        </>
+      ),
+    });
+  }
+  if (style.keeping) {
+    const diff = style.keeping.xg - style.keeping.conceded;
+    items.push({
+      key: "keeping",
+      crest,
+      text: (
+        <>
+          <T k="tac.keeping.body" vars={{ conceded: style.keeping.conceded, xg: one(style.keeping.xg) }} />{" "}
+          <T k={`tac.keeping.${tone(diff)}`} vars={{ diff: one(Math.abs(diff)) }} />
+        </>
+      ),
+    });
+  }
+  return items;
+}
+
+/** Goals scored and conceded in each 15-minute spell, as two bars per row. */
+function GoalSpells({ timing }: { timing: NonNullable<TeamStyle["goalTiming"]> }) {
+  const most = Math.max(...timing.flatMap((spell) => [spell.scored, spell.conceded]), 1);
   return (
-    <ol className="ins-links">
-      {shape.links.slice(0, 8).map((link) => (
-        <li key={`${link.a}|${link.b}`}>
-          <span className="ins-link-names">
-            <Face name={link.a} photo={photos.get(link.a) ?? null} size={32} />
-            <span>{link.a}</span>
-            <svg viewBox="0 0 20 8" className="ins-link-icon" aria-hidden="true">
-              <circle cx="3" cy="4" r="2.2" />
-              <line x1="5" y1="4" x2="15" y2="4" />
-              <circle cx="17" cy="4" r="2.2" />
-            </svg>
-            <Face name={link.b} photo={photos.get(link.b) ?? null} size={32} />
-            <span>{link.b}</span>
+    <>
+      <p className="ins-legend mc-spell-legend">
+        <span data-series="for">
+          <T k="tac.timing.scored" />
+        </span>
+        <span data-series="against">
+          <T k="tac.timing.conceded" />
+        </span>
+      </p>
+      <ul className="mc-spells">
+        {timing.map((spell) => (
+          <li key={spell.from}>
+            <span className="mc-spell-time" dir="ltr">
+              {spell.from}–{spell.to}′
+            </span>
+            <span className="mc-spell-bars">
+              <span data-series="for" style={{ "--w": `${(spell.scored / most) * 100}%` } as CSSProperties}>
+                <span className="mc-spell-value">{spell.scored}</span>
+              </span>
+              <span data-series="against" style={{ "--w": `${(spell.conceded / most) * 100}%` } as CSSProperties}>
+                <span className="mc-spell-value">{spell.conceded}</span>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function StyleTab({
+  style,
+  recent,
+  shape,
+  matches,
+  points,
+}: {
+  style: TeamStyle;
+  recent: TeamStyle;
+  shape: Shape;
+  matches: ReportedMatch[];
+  points: TalkingPoint[];
+}) {
+  const sets: CompareSet[] = [
+    { id: "season", label: "mc.compare.season", rows: styleRows(style) },
+    ...(recent.matches >= FORM_WINDOW ? [{ id: "recent", label: "mc.compare.recent" as const, rows: styleRows(recent) }] : []),
+  ];
+  const lanes = style.lanes;
+  return (
+    <Layout
+      main={
+        <>
+          <Panel title="mc.compare.title" note={<TextWithTeam k="tac.style.note" opponent="Barça" as="team" vars={{ count: style.matches }} />}>
+            <CompareRows
+              sets={sets}
+              us={<Side crest={BARCA_CREST_URL} name="Barça" />}
+              them={<Side crest={null} name={<T k="mc.compare.opponents" />} />}
+            />
+          </Panel>
+
+          {(style.shotsFor.length > 0 || style.shotsAgainstList.length > 0) && (
+            <Panel title="mc.shots.title" note={<T k="tac.shots.size" />}>
+              <ShotExplorer
+                sets={[
+                  ...(recent.matches >= FORM_WINDOW
+                    ? [{ id: "recent", label: "mc.compare.recent" as const, shotsFor: recent.shotsFor, shotsAgainst: recent.shotsAgainstList }]
+                    : []),
+                  { id: "season", label: "mc.compare.season", shotsFor: style.shotsFor, shotsAgainst: style.shotsAgainstList },
+                ]}
+              />
+            </Panel>
+          )}
+
+          <Panel fold title="tac.inPossession" note={<T k="tac.inPossession.note" />}>
+            <div className="mc-split-body">
+              {lanes && (
+                <figure className="mc-figure" id="barca-lanes">
+                  <figcaption className="mc-subhead">
+                    <T k="tac.lanes.title" />
+                  </figcaption>
+                  <LanesMap lanes={lanes} labelledBy="barca-lanes" />
+                </figure>
+              )}
+              <div>
+                <StatList
+                  rows={[
+                    { key: "tac.m.passes", hint: "tac.m.passesHint", vars: { accuracy: style.passAccuracy ?? "–" }, value: style.passes === null ? null : String(Math.round(style.passes)) },
+                    { key: "tac.m.buildUp", hint: "tac.m.buildUpHint", value: style.ownHalfShare === null ? null : `${style.ownHalfShare}%` },
+                    { key: "tac.m.direct", hint: "tac.m.directHint", value: style.longBallShare === null ? null : `${style.longBallShare}%` },
+                    { key: "tac.m.boxTouches", hint: "tac.m.boxTouchesHint", value: style.boxTouches === null ? null : String(Math.round(style.boxTouches)) },
+                    { key: "tac.m.crosses", hint: "tac.m.crossesHint", value: style.crosses === null ? null : one(style.crosses) },
+                  ]}
+                />
+                <ChanceMixBars attack={style.attack} defence={style.defence} />
+              </div>
+            </div>
+          </Panel>
+
+          <Panel fold title="tac.outOfPossession" note={<T k="tac.outOfPossession.note" />}>
+            <div className="mc-split-body">
+              {shape.lineHeight !== null && shape.length !== null && (
+                <figure className="mc-figure" id="barca-block">
+                  <figcaption className="mc-subhead">
+                    <T k="tac.block.title" />
+                  </figcaption>
+                  <BlockMap lineHeight={shape.lineHeight} length={shape.length} labelledBy="barca-block" />
+                </figure>
+              )}
+              <StatList
+                rows={[
+                  { key: "tac.m.ppda", hint: "tac.m.ppdaHint", value: style.ppda === null ? null : one(style.ppda) },
+                  { key: "tac.m.ballWins", hint: "tac.m.ballWinsHint", value: style.ballWins === null ? null : one(style.ballWins) },
+                  { key: "tac.m.recoveries", hint: "tac.m.recoveriesHint", value: style.recoveries === null ? null : String(Math.round(style.recoveries)) },
+                  { key: "tac.m.offsides", hint: "tac.m.offsidesHint", value: style.offsidesWon === null ? null : one(style.offsidesWon) },
+                  { key: "tac.m.lineHeight", hint: "tac.m.lineHeightHint", value: shape.lineHeight === null ? null : `${shape.lineHeight} m` },
+                ]}
+              />
+            </div>
+          </Panel>
+
+          <Panel fold title="tac.xgByMatch.title" className="mc-panel-chart">
+            <XgByMatchChart matches={matches} />
+          </Panel>
+        </>
+      }
+      rail={
+        <>
+          <Panel title="mc.insights">
+            <InsightList items={styleInsights(style, points, BARCA_CREST_URL)} />
+          </Panel>
+          {style.goalTiming && (
+            <Panel fold title="tac.timing.title" note={<T k="tac.timing.note" vars={{ count: style.matches }} />}>
+              <GoalSpells timing={style.goalTiming} />
+            </Panel>
+          )}
+        </>
+      }
+    />
+  );
+}
+
+/* ---------- Shape ---------- */
+
+function Formations({ formations }: { formations: { formation: string; count: number }[] }) {
+  if (formations.length === 0) return null;
+  const most = formations[0]?.count ?? 1;
+  return (
+    <ul className="ins-formations">
+      {formations.map(({ formation, count }) => (
+        <li key={formation}>
+          <span className="ins-formation-name" dir="ltr">
+            {formation}
           </span>
-          <span className="ins-chart-note">
-            <T k="tac.shape.perMatch" vars={{ count: link.perMatch }} />
+          <span className="ins-formation-bar" aria-hidden="true">
+            <span style={{ width: `${(count / most) * 100}%` }} />
+          </span>
+          <span className="ins-formation-count">
+            <T k="tac.matchesCount" vars={{ count }} />
           </span>
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }
 
-/** The opponent's shape in one sheet: their map, the roles that change, their formations. */
-function ShapeBody({ id, shape }: { id: string; shape: Shape }) {
-  const shifted = shiftedOf(shape);
+/** A formation drawn small beside its list of uses. */
+function SystemBlock({ formations }: { formations: { formation: string; count: number }[] }) {
+  const top = formations[0];
+  if (!top) return null;
   return (
-    <div className="shape-layout">
-      <figure className="ins-figure shape-figure">
-        <ShapeMap players={shape.players} links={shape.links} labelledBy={`${id}-shape`} />
-        <figcaption className="ins-legend shape-legend" id={`${id}-shape`}>
-          <span className="shape-key-dot">
-            <T k="tac.shape.keyDot" />
-          </span>
-          <span className="shape-key-slot">
-            <T k="tac.shape.keySlot" />
-          </span>
-          <span className="shape-key-line">
-            <T k="tac.shape.keyLine" />
-          </span>
-        </figcaption>
-      </figure>
+    <div className="mc-system">
+      <div className="mc-system-picture" aria-hidden="true">
+        <FormationPicture formation={top.formation} />
+      </div>
       <div>
-        {shifted.length > 0 && (
-          <div className="ins-block">
-            <h4 className="ins-h3">
-              <T k="tac.shape.rolesTitle" />
-            </h4>
-            <RolesList players={shifted} />
-          </div>
-        )}
-        <Formations formations={shape.formations} title="tac.shape.formations" />
+        <p className="mc-big" dir="ltr">
+          {top.formation}
+        </p>
+        <Formations formations={formations} />
       </div>
     </div>
   );
 }
 
-function ShapePanel({ shape, photos, hasSheet }: { shape: Shape; photos: Map<string, string>; hasSheet: Set<string> }) {
+function ShapeTab({ shape, photos, profiles }: { shape: Shape; photos: Map<string, string>; profiles: string[] }) {
   if (shape.matches === 0) {
     return (
-      <div className="page-gutter">
-        <p className="section-note">
-          <T k="tac.shape.empty" />
-        </p>
-        <Formations formations={shape.formations} title="tac.shape.formations" />
-      </div>
+      <Layout
+        main={
+          <Panel title="tac.tab.shape" note={<T k="tac.shape.empty" />}>
+            <Formations formations={shape.formations} />
+          </Panel>
+        }
+        rail={null}
+      />
     );
   }
-  const shifted = shiftedOf(shape);
-  const topLink = shape.links[0];
-  const formation = shape.formations[0];
+  const spread = spreadPlayers(shape.players);
+  const names = shortNames(shape.players.map((player) => player.name));
+  const faces: ShapeFace[] = spread.map((player) => ({
+    name: player.name,
+    short: names.get(player.name) ?? player.name,
+    ...pitchPercent(player.average),
+    photo: photos.get(player.name) ?? null,
+    position: player.position ? (`tac.pos.${player.position}` as const) : null,
+    shift: player.shift ? (`tac.shift.${player.shift}` as const) : null,
+  }));
+  const shifted = shape.players.filter((player) => player.shift !== null);
+  const short = (name: string) => names.get(name) ?? name;
   return (
-    <div className="page-gutter">
-      <p className="section-note ins-deck-note">
-        <TextWithTeam k="tac.shape.note" opponent="Barça" as="team" vars={{ count: shape.matches }} /> <T k="tac.shape.tapHint" />
-      </p>
-      <div className="ins-shape-grid">
-        <figure className="ins-figure ins-shape-main">
-          <ShapeFaces players={shape.players} links={shape.links} photos={photos} side="barca" hasSheet={hasSheet} labelledBy="barca-shape" />
-          <figcaption className="ins-legend shape-legend" id="barca-shape">
-            <span className="shape-key-face">
-              <T k="tac.shape.keyFace" />
-            </span>
-            <span className="shape-key-slot">
-              <T k="tac.shape.keySlot" />
-            </span>
-            <span className="shape-key-line">
-              <T k="tac.shape.keyLine" />
-            </span>
-          </figcaption>
-        </figure>
-        <Deck className="ins-deck-column">
+    <Layout
+      main={
+        <Panel
+          title="mc.shape.title"
+          note={
+            <>
+              <TextWithTeam k="tac.shape.note" opponent="Barça" as="team" vars={{ count: shape.matches }} /> <T k="tac.shape.keyLine" />.
+            </>
+          }
+        >
+          <ShapeExplorer
+            pitch={<ShapeMap players={spread} links={shape.links} labelledBy="barca-shape-title" bare />}
+            faces={faces}
+            links={shape.links}
+            profiles={profiles}
+          />
+        </Panel>
+      }
+      rail={
+        <>
+          <Panel title="tac.shape.formations">
+            <SystemBlock formations={shape.formations} />
+          </Panel>
           {shifted.length > 0 && (
-            <Card
-              id="barca-roles"
-              title="tac.shape.rolesTitle"
-              figure={String(shifted.length)}
-              line={<T k="tac.card.roles" />}
-              picture={<FaceStack names={shifted.slice(0, 4).map((player) => player.name)} photos={photos} />}
-            >
-              <RolesList players={shifted} />
-            </Card>
+            <Panel title="tac.shape.rolesTitle">
+              <ul className="mc-insights">
+                {shifted.map((player) => (
+                  <li key={player.name}>
+                    <Face name={player.name} photo={photos.get(player.name) ?? null} size={28} />
+                    <span>
+                      <strong>{player.name}</strong> {player.shift && <T k={`tac.shift.${player.shift}`} />}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
           )}
-          {topLink && (
-            <Card
-              id="barca-links"
-              title="tac.shape.linksTitle"
-              figure={String(topLink.perMatch)}
-              line={<T k="tac.card.links" vars={{ a: topLink.a, b: topLink.b }} />}
-              picture={<FaceStack names={[topLink.a, topLink.b]} photos={photos} />}
-            >
-              <LinksList shape={shape} photos={photos} />
-            </Card>
+          {shape.links.length > 0 && (
+            <Panel fold title="tac.shape.linksTitle" note={<T k="mc.shape.perMatch" />}>
+              <ol className="mc-list">
+                {shape.links.slice(0, 6).map((link) => (
+                  <li key={`${link.a}|${link.b}`} className="mc-list-row mc-link-row">
+                    <span className="mc-pair">
+                      <Face name={link.a} photo={photos.get(link.a) ?? null} size={28} />
+                      <Face name={link.b} photo={photos.get(link.b) ?? null} size={28} />
+                    </span>
+                    <span className="mc-list-name">
+                      {short(link.a)} – {short(link.b)}
+                    </span>
+                    <span className="mc-pill">{link.perMatch}</span>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
           )}
-          {formation && (
-            <Card
-              id="barca-formations"
-              title="tac.shape.formations"
-              figure={<span dir="ltr">{formation.formation}</span>}
-              line={<T k="tac.card.formation" vars={{ count: formation.count, total: shape.formations.reduce((sum, f) => sum + f.count, 0) }} />}
-              picture={<FormationPicture formation={formation.formation} />}
-            >
-              <Formations formations={shape.formations} title="tac.shape.formations" />
-            </Card>
-          )}
-        </Deck>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
 
-/* ---------- The coach ---------- */
+/* ---------- Players ---------- */
+
+function PlayersTab({
+  players,
+  photos,
+  profiles,
+  lead,
+}: {
+  players: ReturnType<typeof buildPlayers>;
+  photos: Map<string, string>;
+  profiles: { name: string; node: ReactNode }[];
+  lead: string;
+}) {
+  return (
+    <Layout
+      main={
+        <Panel title="mc.players.title" note={<T k="mc.players.note" />}>
+          <div className="mc-boards">
+            {BOARDS.map((board) => (
+              <Leaderboard key={board.key} board={board} players={players} photos={photos} />
+            ))}
+          </div>
+        </Panel>
+      }
+      rail={
+        <Panel title="mc.players.profile" className="mc-sticky">
+          <FocusPanel profiles={profiles} fallback={lead} />
+        </Panel>
+      }
+    />
+  );
+}
+
+/* ---------- Coach ---------- */
 
 function StateRow({ label, record }: { label: TextKey; record: Record3 }) {
   const total = Math.max(record.played, 1);
@@ -827,38 +659,7 @@ function StateRow({ label, record }: { label: TextKey; record: Record3 }) {
   );
 }
 
-/** Wins, draws and defeats as one small split bar, for a card's picture. */
-function MiniSplit({ record }: { record: Record3 }) {
-  return (
-    <span className="ins-minisplit">
-      {(
-        [
-          ["W", record.wins],
-          ["D", record.draws],
-          ["L", record.losses],
-        ] as const
-      ).map(([key, count]) => (count > 0 ? <span key={key} data-part={key} style={{ flexGrow: count }} /> : null))}
-    </span>
-  );
-}
-
-/** Minute 0 to 90 as a line, with a marker at `minute`. */
-function MinuteLine({ minute }: { minute: number }) {
-  const at = Math.min(Math.max(minute / 90, 0), 1) * 100;
-  return (
-    <span className="ins-minute-line" dir="ltr">
-      <span className="ins-minute-half" />
-      <span className="ins-minute-mark" style={{ left: `${at}%` }} />
-      <span className="ins-minute-ends">
-        <span>0′</span>
-        <span>45′</span>
-        <span>90′</span>
-      </span>
-    </span>
-  );
-}
-
-function CoachPanel({
+function CoachTab({
   coach,
   style,
   state,
@@ -870,51 +671,23 @@ function CoachPanel({
   photos: Map<string, string>;
 }) {
   const most = coach.mostStarted[0]?.starts ?? 1;
-  const formation = coach.formations[0];
   const halves = style.halves;
   return (
-    <div className="page-gutter">
-      {coach.coach && (
-        <p className="section-note ins-deck-note">
-          <T k="tac.coach.name" vars={{ name: coach.coach, count: coach.matches }} />
-        </p>
-      )}
-      <Deck>
-        {formation && (
-          <Card
-            id="coach-system"
-            title="tac.coach.system"
-            figure={<span dir="ltr">{formation.formation}</span>}
-            line={<T k="tac.card.formation" vars={{ count: formation.count, total: coach.matches }} />}
-            picture={<FormationPicture formation={formation.formation} />}
+    <Layout
+      main={
+        <>
+          <Panel
+            title="tac.coach.rotation"
+            note={coach.coach ? <T k="tac.coach.name" vars={{ name: coach.coach, count: coach.matches }} /> : <T k="tac.coach.rotationNote" />}
           >
-            <Note>
-              <T k="tac.coach.systemNote" />
-            </Note>
-            <div className="ins-two">
-              <Formations formations={coach.formations} title="tac.coach.ours" />
-              <Formations formations={coach.opponentFormations} title="tac.coach.faced" />
-            </div>
-          </Card>
-        )}
-
-        <Card
-          id="coach-rotation"
-          title="tac.coach.rotation"
-          figure={String(coach.distinctElevens)}
-          line={<T k="tac.card.rotation" vars={{ count: coach.matches }} />}
-          picture={<FaceStack names={coach.mostStarted.slice(0, 5).map((player) => player.name)} photos={photos} />}
-        >
-          <Note>
-            <T k="tac.coach.rotationNote" />
-          </Note>
-          <Tiles>
-            <Metric label="tac.m.elevens" hint="tac.m.elevensHint" value={String(coach.distinctElevens)} vars={{ count: coach.matches }} />
-            <Metric label="tac.m.playersUsed" hint="tac.m.playersUsedHint" value={String(coach.playersUsed)} />
-            <Metric label="tac.m.changes" hint="tac.m.changesHint" value={num(coach.changesPerMatch)} />
-          </Tiles>
-          <div className="ins-block">
-            <h4 className="ins-h3">
+            <StatList
+              rows={[
+                { key: "tac.m.elevens", hint: "tac.m.elevensHint", vars: { count: coach.matches }, value: String(coach.distinctElevens) },
+                { key: "tac.m.playersUsed", hint: "tac.m.playersUsedHint", value: String(coach.playersUsed) },
+                { key: "tac.m.changes", hint: "tac.m.changesHint", value: coach.changesPerMatch === null ? null : one(coach.changesPerMatch) },
+              ]}
+            />
+            <h4 className="mc-subhead">
               <T k="tac.coach.core" />
             </h4>
             <ul className="ins-formations ins-core">
@@ -933,172 +706,101 @@ function CoachPanel({
                 </li>
               ))}
             </ul>
-          </div>
-        </Card>
+          </Panel>
 
-        {coach.firstSubMinute !== null && (
-          <Card
-            id="coach-subs"
-            title="tac.coach.subs"
-            figure={`${coach.firstSubMinute}′`}
-            line={<T k="tac.card.subs" />}
-            picture={<MinuteLine minute={coach.firstSubMinute} />}
-          >
-            <Note>
-              <T k="tac.coach.subsNote" />
-            </Note>
-            <Tiles>
-              <Metric label="tac.m.firstSub" hint="tac.m.firstSubHint" value={`${coach.firstSubMinute}′`} />
-              <Metric label="tac.m.htChanges" hint="tac.m.htChangesHint" value={pct(coach.halfTimeChanges)} />
-              <Metric label="tac.m.subsUsed" hint="tac.m.subsUsedHint" value={num(coach.subsPerMatch)} />
-              <Metric label="tac.m.doubles" hint="tac.m.doublesHint" value={pct(coach.multipleChanges)} />
-              <Metric label="tac.m.bench" hint="tac.m.benchHint" value={`${coach.benchGoals} + ${coach.benchAssists}`} />
-            </Tiles>
-            <ul className="ins-points">
-              {(["leading", "level", "trailing"] as const).map((key) =>
-                coach.firstSubByState[key] === null ? null : (
-                  <li key={key}>
-                    <T k={`tac.coach.firstWhen.${key}`} vars={{ minute: coach.firstSubByState[key] ?? 0 }} />
-                  </li>
-                ),
-              )}
-              {coach.injuryChanges > 0 && (
-                <li>
-                  <T k="tac.coach.injuries" vars={{ count: coach.injuryChanges }} />
-                </li>
-              )}
-            </ul>
+          <Panel fold title="tac.coach.subs" note={<T k="tac.coach.subsNote" />}>
+            <StatList
+              rows={[
+                { key: "tac.m.firstSub", hint: "tac.m.firstSubHint", value: coach.firstSubMinute === null ? null : `${coach.firstSubMinute}′` },
+                { key: "tac.m.htChanges", hint: "tac.m.htChangesHint", value: coach.halfTimeChanges === null ? null : `${coach.halfTimeChanges}%` },
+                { key: "tac.m.subsUsed", hint: "tac.m.subsUsedHint", value: coach.subsPerMatch === null ? null : one(coach.subsPerMatch) },
+                { key: "tac.m.doubles", hint: "tac.m.doublesHint", value: coach.multipleChanges === null ? null : `${coach.multipleChanges}%` },
+                { key: "tac.m.bench", hint: "tac.m.benchHint", value: `${coach.benchGoals} + ${coach.benchAssists}` },
+              ]}
+            />
             <SubstitutionTimeline timeline={coach.timeline} />
-          </Card>
-        )}
-
-        {halves && (
-          <Card
-            id="coach-halves"
-            title="tac.coach.adjust"
-            figure={
+          </Panel>
+        </>
+      }
+      rail={
+        <>
+          <Panel title="tac.coach.system" note={<T k="tac.coach.systemNote" />}>
+            <SystemBlock formations={coach.formations} />
+            {coach.opponentFormations.length > 0 && (
               <>
-                {two(halves.second.xg)} <span className="ins-card-figure-unit">xG</span>
+                <h4 className="mc-subhead">
+                  <T k="tac.coach.faced" />
+                </h4>
+                <Formations formations={coach.opponentFormations.slice(0, 4)} />
               </>
-            }
-            line={<T k="tac.card.halves" vars={{ first: two(halves.first.xg) }} />}
-            picture={
-              <MiniBars
-                values={[halves.first.xg, halves.second.xg]}
-                mark={1}
-                labels={[<T key="1" k="tac.card.firstHalf" />, <T key="2" k="tac.card.secondHalf" />]}
+            )}
+          </Panel>
+          {halves && (
+            <Panel fold title="tac.coach.adjust" note={<T k="tac.coach.adjustNote" />}>
+              <CompareRows
+                sets={[
+                  {
+                    id: "halves",
+                    label: "tac.coach.adjust",
+                    rows: [
+                      { key: "mc.row.xg", us: halves.first.xg, them: halves.second.xg, places: 2 },
+                      { key: "tac.m.possession", us: halves.first.possession, them: halves.second.possession, places: 0, suffix: "%" },
+                    ],
+                  },
+                ]}
+                us={<T k="tac.card.firstHalf" />}
+                them={<T k="tac.card.secondHalf" />}
+                same
               />
-            }
-          >
-            <Note>
-              <T k="tac.coach.adjustNote" />
-            </Note>
-            <div className="halves-compare">
-              {(["first", "second"] as const).map((key) => (
-                <div key={key}>
-                  <p className="ins-h3">
-                    <T k={`tac.half.${key}`} />
-                  </p>
-                  <p className="ins-verdict-figure">{two(halves[key].xg)}</p>
-                  <p className="ins-chart-note">
-                    <T k="tac.half.detail" vars={{ possession: halves[key].possession }} />
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
-
-        {state.known > 0 && (
-          <Card
-            id="coach-state"
-            title="insights.state.title"
-            figure={state.trailing.played > 0 ? String(state.pointsFromBehind) : undefined}
-            line={
-              state.trailing.played > 0 ? (
-                <T k="tac.card.fromBehind" />
-              ) : state.pointsDroppedFromAhead === 0 ? (
-                <T k="insights.state.noneDropped" />
-              ) : (
-                <T k="insights.state.dropped" vars={{ points: state.pointsDroppedFromAhead }} />
-              )
-            }
-            picture={
-              <span className="ins-minisplits">
-                {(["leading", "level", "trailing"] as const).map((key) => (
-                  <span key={key} className="ins-minisplit-row">
-                    <span className="ins-minisplit-label">
-                      <T k={`tac.card.state.${key}`} />
-                    </span>
-                    <MiniSplit record={state[key]} />
-                  </span>
-                ))}
-              </span>
-            }
-          >
-            <Note>
-              <T k="insights.state.note" vars={{ count: state.known }} />
-            </Note>
-            <StateRow label="insights.state.leading" record={state.leading} />
-            <StateRow label="insights.state.level" record={state.level} />
-            <StateRow label="insights.state.trailing" record={state.trailing} />
-            <p className="ins-state-summary">
-              {state.trailing.played > 0 && (
-                <>
-                  <T k="insights.state.fromBehind" vars={{ points: state.pointsFromBehind }} />{" "}
-                </>
-              )}
-              {state.leading.played > 0 &&
-                (state.pointsDroppedFromAhead === 0 ? (
-                  <T k="insights.state.noneDropped" />
-                ) : (
-                  <T k="insights.state.dropped" vars={{ points: state.pointsDroppedFromAhead }} />
-                ))}
-            </p>
-          </Card>
-        )}
-      </Deck>
-    </div>
+            </Panel>
+          )}
+          {state.known > 0 && (
+            <Panel fold title="insights.state.title" note={<T k="insights.state.note" vars={{ count: state.known }} />}>
+              <StateRow label="insights.state.leading" record={state.leading} />
+              <StateRow label="insights.state.level" record={state.level} />
+              <StateRow label="insights.state.trailing" record={state.trailing} />
+              <p className="ins-state-summary">
+                {state.trailing.played > 0 && (
+                  <>
+                    <T k="insights.state.fromBehind" vars={{ points: state.pointsFromBehind }} />{" "}
+                  </>
+                )}
+                {state.leading.played > 0 &&
+                  (state.pointsDroppedFromAhead === 0 ? (
+                    <T k="insights.state.noneDropped" />
+                  ) : (
+                    <T k="insights.state.dropped" vars={{ points: state.pointsDroppedFromAhead }} />
+                  ))}
+              </p>
+            </Panel>
+          )}
+        </>
+      }
+    />
   );
 }
 
-/* ---------- The next opponent ---------- */
+/* ---------- Next opponent ---------- */
 
-function HeadToHeadBlock({ h2h }: { h2h: NonNullable<ReturnType<typeof summariseHeadToHead>> }) {
+/** Results as FotMob lists them: the score in a pill coloured by the result, then who it was against. */
+function ResultList({ results }: { results: CrestResult[] }) {
   return (
-    <>
-      <Note>
-        <T k="insights.h2h.note" vars={{ total: h2h.total, since: h2h.since }} />
-      </Note>
-      <div className="num-grid ins-h2h-tiles">
-        {(
-          [
-            ["stats.wins", h2h.wins],
-            ["stats.draws", h2h.draws],
-            ["stats.defeats", h2h.losses],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="num-tile">
-            <span className="num-tile-value">{value}</span>
-            <span className="num-tile-label">
-              <T k={label} />
+    <ol className="mc-results">
+      {[...results].reverse().map((result) => (
+        <li key={result.key}>
+          <span className="mc-result-pill" data-outcome={result.outcome}>
+            <span className="sr-only">
+              <OutcomeLetter outcome={result.outcome} />{" "}
             </span>
-          </div>
-        ))}
-        <div className="num-tile">
-          <span className="num-tile-value">
-            <Score goalsFor={h2h.goalsFor} goalsAgainst={h2h.goalsAgainst} />
+            <Score goalsFor={result.goalsFor} goalsAgainst={result.goalsAgainst} />
           </span>
-          <span className="num-tile-label">
-            <T k="insights.h2h.goals" />
+          <Crest url={result.logoUrl} size={20} />
+          <span className="mc-list-name">
+            <Team name={result.opponent} />
           </span>
-        </div>
-      </div>
-      <h4 className="ins-subheading">
-        <T k="insights.h2h.recent" />
-      </h4>
-      <MeetingList meetings={h2h.latest} />
-    </>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1113,6 +815,7 @@ export async function InsightsPage() {
   const { matches, table, reports, squad, crests, barca, next, headToHead, opponentMatches } = await getInsightsData(now);
   const momentum = buildMomentum(matches, reports);
   const style = buildStyle(barca);
+  const recentStyle = buildStyle(barca.slice(-FORM_WINDOW));
   const shape = buildShape(barca);
   const players = buildPlayers(barca);
   const coach = buildCoach(barca);
@@ -1122,13 +825,21 @@ export async function InsightsPage() {
 
   // Pictures: squad photos for FotMob's player names, crests for FotMob's club names.
   const photos = matchPhotos(
-    [...players.map((p) => p.name), ...shape.players.map((p) => p.name), ...shape.links.flatMap((l) => [l.a, l.b]), ...coach.mostStarted.map((p) => p.name)],
+    [
+      ...players.map((p) => p.name),
+      ...shape.players.map((p) => p.name),
+      ...shape.links.flatMap((l) => [l.a, l.b]),
+      ...coach.mostStarted.map((p) => p.name),
+    ],
     squad,
   );
   const crestOf = crestFinder(crests);
-  const hasSheet = new Set(players.map((player) => player.name));
+  const profiles = playerProfiles(players, photos);
+  // The player the profile panel opens on: the biggest attacking threat.
+  const lead = [...players].sort((a, b) => b.per90.xg + b.per90.xa - (a.per90.xg + a.per90.xa))[0]?.name ?? "";
 
   const opponentName = next?.opponent?.name ?? "";
+  const opponentCrest = next?.opponent?.logoUrl ?? crestOf(opponentName);
   const scouting =
     opponentMatches.length > 0
       ? {
@@ -1168,206 +879,180 @@ export async function InsightsPage() {
     </div>
   );
 
-  const opponentPanel = (
-    <div className="page-gutter">
+  const vsRows = (us: TeamStyle, them: TeamStyle): CompareRow[] => [
+    { key: "tac.m.possession", us: us.possession, them: them.possession, places: 0, suffix: "%" },
+    { key: "tac.m.xgFor", hint: "tac.m.xgForHint", us: us.xgFor, them: them.xgFor, places: 2 },
+    { key: "tac.m.xgAgainst", hint: "tac.m.xgAgainstHint", us: us.xgAgainst, them: them.xgAgainst, places: 2, lowerIsBetter: true },
+    { key: "tac.m.shots", us: us.shots, them: them.shots, places: 1 },
+    { key: "tac.m.bigChances", hint: "mc.hint.bigChances", us: us.bigChances, them: them.bigChances, places: 1 },
+    { key: "tac.m.tilt", hint: "tac.m.tiltHint", us: us.fieldTilt, them: them.fieldTilt, places: 0, suffix: "%" },
+    { key: "tac.m.ppda", hint: "tac.m.ppdaHint", us: us.ppda, them: them.ppda, places: 1, lowerIsBetter: true },
+    { key: "tac.p.passAccuracy", us: us.passAccuracy, them: them.passAccuracy, places: 0, suffix: "%" },
+  ];
+
+  const opponentTab = (
+    <>
       {next?.opponent && (
-        <div className="ins-matchup">
-          <span className="ins-matchup-crests" aria-hidden="true">
-            <Crest url={BARCA_CREST_URL} size={44} />
-            <span className="ins-matchup-vs">v</span>
-            <Crest url={next.opponent.logoUrl} size={44} />
-          </span>
-          <div>
-            <h3 className="ins-h2 ins-scout-title">
-              <TextWithTeam k="insights.h2h.title" opponent={next.opponent.name} />
-            </h3>
-            <p className="ins-chart-note">
-              <Kickoff date={next.kickoffAt} /> · <T k={next.isHome ? "insights.h2h.home" : "insights.h2h.away"} />
-              {scouting?.coach.coach && (
-                <>
-                  {" · "}
-                  <T k="tac.scout.coach" vars={{ name: scouting.coach.coach }} />
-                </>
-              )}
-            </p>
+        <div className="page-gutter">
+          <div className="ins-matchup">
+            <span className="ins-matchup-crests" aria-hidden="true">
+              <Crest url={BARCA_CREST_URL} size={44} />
+              <span className="ins-matchup-vs">v</span>
+              <Crest url={opponentCrest} size={44} />
+            </span>
+            <div>
+              <h3 className="ins-h2 ins-scout-title">
+                <TextWithTeam k="insights.h2h.title" opponent={next.opponent.name} />
+              </h3>
+              <p className="ins-chart-note">
+                <Kickoff date={next.kickoffAt} /> · <T k={next.isHome ? "insights.h2h.home" : "insights.h2h.away"} />
+                {scouting?.coach.coach && (
+                  <>
+                    {" · "}
+                    <T k="tac.scout.coach" vars={{ name: scouting.coach.coach }} />
+                  </>
+                )}
+              </p>
+            </div>
           </div>
         </div>
       )}
-      {!scouting && (
-        <p className="section-note">
-          <T k="tac.scout.empty" />
-        </p>
-      )}
-      <Deck>
-        {h2h && (
-          <Card
-            id="opp-h2h"
-            title="tac.scout.h2h"
-            figure={
-              <span dir="ltr">
-                {h2h.wins}–{h2h.draws}–{h2h.losses}
-              </span>
-            }
-            line={<T k="tac.card.h2h" vars={{ total: h2h.total }} />}
-            picture={<MiniSplit record={{ played: h2h.total, wins: h2h.wins, draws: h2h.draws, losses: h2h.losses }} />}
-          >
-            <HeadToHeadBlock h2h={h2h} />
-          </Card>
-        )}
-        {scouting && theirForm.length > 0 && (
-          <Card
-            id="opp-form"
-            title="tac.scout.form"
-            titleVars={{ count: theirForm.length }}
-            line={<T k="tac.scout.note" vars={{ count: opponentMatches.length }} />}
-            picture={<FormCrests results={theirForm} compact />}
-            wide
-          >
-            <ol className="ins-meetings ins-scout-results">
-              {[...opponentMatches].reverse().map((m) => (
-                <li key={m.id}>
-                  <span className="ins-meeting-score">
-                    <Score goalsFor={m.goalsFor} goalsAgainst={m.goalsAgainst} />
-                  </span>
-                  <span className="ins-scout-opponent">
-                    <Crest url={crestOf(m.opponent)} size={22} />
-                    <Team name={m.opponent} />
-                  </span>
-                  <span className="ins-meeting-meta" dir="ltr">
-                    {m.report.formation ?? ""}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        )}
-        {scouting && scouting.players.length > 0 && (
-          <Card
-            id="opp-danger"
-            title="tac.scout.danger"
-            line={scouting.players.map((player) => player.name).join(", ")}
-            picture={<FaceStack names={scouting.players.map((player) => player.name)} photos={noPhotos} tone="opponent" />}
-          >
-            <Note>
-              <T k="tac.scout.dangerNote" />
-            </Note>
-            <PlayerCardList players={scouting.players} photos={noPhotos} tone="opponent" />
-          </Card>
-        )}
-        {scouting && scouting.shape.matches > 0 && (
-          <Card
-            id="opp-shape"
-            title="tac.scout.shape"
-            figure={scouting.shape.formations[0] ? <span dir="ltr">{scouting.shape.formations[0].formation}</span> : undefined}
-            line={<TextWithTeam k="tac.card.theirShape" opponent={opponentName} as="team" />}
-            picture={<ShapeMap players={scouting.shape.players} links={scouting.shape.links} label="" />}
-          >
-            <Note>
-              <TextWithTeam k="tac.shape.note" opponent={opponentName} as="team" vars={{ count: scouting.shape.matches }} />
-            </Note>
-            <ShapeBody id="opponent" shape={scouting.shape} />
-          </Card>
-        )}
-        {scouting && <StyleCards id="opp" style={scouting.style} shape={scouting.shape} />}
-      </Deck>
-    </div>
+      <Layout
+        main={
+          <>
+            {scouting ? (
+              <Panel title="mc.vs.title" note={<T k="mc.vs.note" vars={{ ours: style.matches, theirs: opponentMatches.length }} />}>
+                <CompareRows
+                  sets={[{ id: "vs", label: "mc.vs.title", rows: vsRows(style, scouting.style) }]}
+                  us={<Side crest={BARCA_CREST_URL} name="Barça" />}
+                  them={<Side crest={opponentCrest} name={<Team name={opponentName} />} />}
+                />
+              </Panel>
+            ) : (
+              <Panel title="mc.vs.title">
+                <p className="mc-panel-note">
+                  <T k="tac.scout.empty" />
+                </p>
+              </Panel>
+            )}
+            <Panel title="mc.form.title">
+              <div className="mc-two">
+                <div>
+                  <h4 className="mc-subhead mc-team-head">
+                    <Crest url={BARCA_CREST_URL} size={20} /> Barça
+                  </h4>
+                  <ResultList results={recent.slice(-FORM_WINDOW)} />
+                </div>
+                {theirForm.length > 0 && (
+                  <div>
+                    <h4 className="mc-subhead mc-team-head">
+                      <Crest url={opponentCrest} size={20} /> <Team name={opponentName} />
+                    </h4>
+                    <ResultList results={theirForm} />
+                  </div>
+                )}
+              </div>
+            </Panel>
+            {scouting && scouting.players.length > 0 && (
+              <Panel fold title="tac.scout.danger" note={<T k="tac.scout.dangerNote" />}>
+                <PlayerCardList players={scouting.players} photos={noPhotos} tone="opponent" />
+              </Panel>
+            )}
+          </>
+        }
+        rail={
+          <>
+            {h2h && (
+              <Panel title="tac.scout.h2h" note={<T k="insights.h2h.note" vars={{ total: h2h.total, since: h2h.since }} />}>
+                <div className="mc-h2h">
+                  {(
+                    [
+                      ["W", h2h.wins, "stats.wins"],
+                      ["D", h2h.draws, "stats.draws"],
+                      ["L", h2h.losses, "stats.defeats"],
+                    ] as const
+                  ).map(([part, count, label]) => (
+                    <div key={part} data-part={part} style={{ flexGrow: Math.max(count, 1) } as CSSProperties}>
+                      <span className="mc-h2h-count">{count}</span>
+                      <span className="mc-h2h-label">
+                        <T k={label} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <h4 className="mc-subhead">
+                  <T k="insights.h2h.recent" />
+                </h4>
+                <MeetingList meetings={h2h.latest} />
+              </Panel>
+            )}
+            {scouting && scouting.shape.formations.length > 0 && (
+              <Panel fold title="tac.scout.shape">
+                <SystemBlock formations={scouting.shape.formations} />
+              </Panel>
+            )}
+          </>
+        }
+      />
+    </>
   );
 
   return (
-    <div className="insights">
-      <section aria-labelledby="insights-title" className="ins-hero">
-        <Image src={STADIUM_PHOTO.src} alt="" fill priority sizes="100vw" className="ins-hero-photo" />
-        <div className="page-gutter ins-hero-inner">
-          <h1 id="insights-title" className="section-title ins-verdict" data-verdict={momentum.verdict}>
-            <T k={`insights.verdict.${momentum.verdict}`} />
-          </h1>
-          <p className="ins-reason">
-            <T k={reasonKey(momentum)} vars={{ ...reasonVars(momentum), min: FORM_MIN_MATCHES, window: FORM_WINDOW }} />
-          </p>
-          {recent.length > 0 && (
-            <div className="ins-form">
-              <FormCrests results={recent} />
-              {momentum.run && (
-                <span className="ins-run">
-                  <T k={`insights.run.${momentum.run.kind}`} vars={{ count: momentum.run.length }} />
-                </span>
-              )}
-            </div>
-          )}
-          <div className="ins-hero-foot">
-            <TableLine table={getTableContext(table)} />
-            {momentum.before && (
-              <SheetButton target="sheet-compare" className="ins-hero-link">
-                <T k="insights.compare.title" vars={{ window: FORM_WINDOW }} />
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 3 V13 M3 8 H13" />
-                </svg>
-              </SheetButton>
+    <FocusProvider initial={lead || null}>
+      <div className="insights">
+        <section aria-labelledby="insights-title" className="ins-hero">
+          <Image src={STADIUM_PHOTO.src} alt="" fill priority sizes="100vw" className="ins-hero-photo" />
+          <div className="page-gutter ins-hero-inner">
+            <h1 id="insights-title" className="section-title ins-verdict" data-verdict={momentum.verdict}>
+              <T k={`insights.verdict.${momentum.verdict}`} />
+            </h1>
+            <p className="ins-reason">
+              <T k={reasonKey(momentum)} vars={{ ...reasonVars(momentum), min: FORM_MIN_MATCHES, window: FORM_WINDOW }} />
+            </p>
+            {recent.length > 0 && (
+              <div className="ins-form">
+                <FormCrests results={recent} />
+                {momentum.run && (
+                  <span className="ins-run">
+                    <T k={`insights.run.${momentum.run.kind}`} vars={{ count: momentum.run.length }} />
+                  </span>
+                )}
+              </div>
             )}
+            <TableLine table={getTableContext(table)} />
           </div>
-        </div>
-      </section>
-      {momentum.before && (
-        <Sheet id="sheet-compare" title={<T k="insights.compare.title" vars={{ window: FORM_WINDOW }} />}>
-          <CompareTable momentum={momentum} />
-        </Sheet>
-      )}
+        </section>
 
-      <InsightsTabs
-        tabs={[
-          {
-            id: "style",
-            label: "tac.tab.style",
-            panel:
-              barca.length > 0 ? (
-                <div className="page-gutter">
-                  <p className="section-note ins-deck-note">
-                    <TextWithTeam k="tac.style.note" opponent="Barça" as="team" vars={{ count: style.matches }} /> <T k="tac.cards.hint" />
-                  </p>
-                  <Deck>
-                    <StyleCards id="barca" style={style} shape={shape} matches={barca} points={points} />
-                  </Deck>
-                </div>
-              ) : (
-                empty
-              ),
-          },
-          {
-            id: "shape",
-            label: "tac.tab.shape",
-            panel: barca.length > 0 ? <ShapePanel shape={shape} photos={photos} hasSheet={hasSheet} /> : empty,
-          },
-          {
-            id: "players",
-            label: "tac.tab.players",
-            panel:
-              players.length > 0 ? (
-                <div className="page-gutter">
-                  <p className="section-note ins-deck-note">
-                    <T k="tac.players.note" /> <T k="tac.players.tapHint" />
-                  </p>
-                  <PlayerTiles players={players} photos={photos} side="barca" filter />
-                </div>
-              ) : (
-                empty
-              ),
-          },
-          {
-            id: "coach",
-            label: "tac.tab.coach",
-            panel: barca.length > 0 ? <CoachPanel coach={coach} style={style} state={state} photos={photos} /> : empty,
-          },
-          { id: "opponent", label: "tac.tab.opponent", panel: opponentPanel },
-        ]}
-      />
+        <InsightsTabs
+          tabs={[
+            {
+              id: "style",
+              label: "tac.tab.style",
+              panel: barca.length > 0 ? <StyleTab style={style} recent={recentStyle} shape={shape} matches={barca} points={points} /> : empty,
+            },
+            {
+              id: "shape",
+              label: "tac.tab.shape",
+              panel: barca.length > 0 ? <ShapeTab shape={shape} photos={photos} profiles={players.map((p) => p.name)} /> : empty,
+            },
+            {
+              id: "players",
+              label: "tac.tab.players",
+              panel: players.length > 0 ? <PlayersTab players={players} photos={photos} profiles={profiles} lead={lead} /> : empty,
+            },
+            {
+              id: "coach",
+              label: "tac.tab.coach",
+              panel: barca.length > 0 ? <CoachTab coach={coach} style={style} state={state} photos={photos} /> : empty,
+            },
+            { id: "opponent", label: "tac.tab.opponent", panel: opponentTab },
+          ]}
+        />
 
-      {/* Player cards open from the Players tab and from faces on the pitch, so they live outside
-          the tabs: a sheet inside a hidden tab could not be shown. */}
-      <PlayerSheets players={players} photos={photos} side="barca" />
-
-      <p className="page-gutter ins-source">
-        <T k="insights.source" />
-      </p>
-    </div>
+        <p className="page-gutter ins-source">
+          <T k="insights.source" />
+        </p>
+      </div>
+    </FocusProvider>
   );
 }
