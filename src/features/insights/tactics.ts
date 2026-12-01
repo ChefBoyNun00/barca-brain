@@ -66,7 +66,7 @@ export type ChanceMix = {
   headers: number | null;
 };
 
-const SITUATION_GROUP: Record<ShotSituation, SituationKey> = {
+export const SITUATION_GROUP: Record<ShotSituation, SituationKey> = {
   "open-play": "open-play",
   "fast-break": "fast-break",
   corner: "set-piece",

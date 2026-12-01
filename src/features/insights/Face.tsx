@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { getInitials } from "../squad/squad-stats";
+import { useLanguage } from "@/i18n/language";
+import { initialsOf, personName } from "./Person";
 
 /**
  * A round player photo, or his initials when there is no free photo (or it fails to load).
@@ -10,6 +11,7 @@ import { getInitials } from "../squad/squad-stats";
  */
 export function Face({ name, photo, size, tone }: { name: string; photo: string | null; size: number; tone?: "opponent" }) {
   const [failed, setFailed] = useState(false);
+  const language = useLanguage();
   if (!photo || failed) {
     return (
       <span
@@ -18,7 +20,7 @@ export function Face({ name, photo, size, tone }: { name: string; photo: string 
         data-tone={tone}
         style={{ width: size, height: size, fontSize: size * 0.36 }}
       >
-        {getInitials(name)}
+        {initialsOf(personName(name, language))}
       </span>
     );
   }

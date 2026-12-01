@@ -63,3 +63,24 @@ export const PASS_LINKS_SHOWN = 12;
  */
 export const ROLE_SHIFT_ALONG = 0.12;
 export const ROLE_SHIFT_ACROSS = 0.12;
+
+/* ---------- The broadcast page ---------- */
+
+/** "Who's hot": a player's form counts only from matches where he played at least this long. */
+export const FORM_RATING_MIN_MINUTES = 30;
+/** …and needs this many such matches in the last FORM_WINDOW, and before them. */
+export const FORM_RECENT_MIN_APPS = 3;
+export const FORM_BEFORE_MIN_APPS = 4;
+/** An average FotMob rating up or down by this much (last 5 vs before) makes a player hot or cold. */
+export const FORM_RATING_SWING = 0.3;
+/** "On fire" also needs a recent average of at least this; "cooling off" a recent average below this. */
+export const FORM_HOT_MIN_RATING = 7.3;
+export const FORM_COLD_MAX_RATING = 7.0;
+/** At most this many hot, and this many cold, players. */
+export const FORM_PLAYERS_SHOWN = 3;
+
+/** Finishing above or below the chances: only players with this many shots… */
+export const FINISHING_MIN_SHOTS = 12;
+/** …and goals this far from their xG. */
+export const FINISHING_MIN_GAP = 2;
+export const FINISHING_SHOWN = 2;

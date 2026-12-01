@@ -16,6 +16,11 @@ export function Team({ name }: { name: string }) {
   return <bdi>{displayTeam(name, useLanguage())}</bdi>;
 }
 
+/** A competition as fans in the visitor's language name it. */
+export function Competition({ name }: { name: string }) {
+  return <bdi>{displayCompetition(name, useLanguage())}</bdi>;
+}
+
 /** Barça's goals first, in the order the visitor reads a score. */
 export function Score({ goalsFor, goalsAgainst }: { goalsFor: number; goalsAgainst: number }) {
   return <>{formatScore(useLanguage(), goalsFor, goalsAgainst)}</>;
