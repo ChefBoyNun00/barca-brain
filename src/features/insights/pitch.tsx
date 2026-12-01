@@ -111,12 +111,25 @@ function labelAbove(player: ShapePlayer, players: ShapePlayer[]): boolean {
  * joined by a dashed line when the two differ a lot), and the strongest passing links (lines,
  * thicker for more passes).
  */
-export function ShapeMap({ players, links, labelledBy }: { players: ShapePlayer[]; links: PassLink[]; labelledBy: string }) {
+export function ShapeMap({
+  players,
+  links,
+  labelledBy,
+  label,
+  bare = false,
+}: {
+  players: ShapePlayer[];
+  links: PassLink[];
+  labelledBy?: string;
+  label?: string;
+  /** Leave the dots and names off: faces are laid on top instead (see ShapeFaces). */
+  bare?: boolean;
+}) {
   const names = shortNames(players.map((player) => player.name));
   const byName = new Map(players.map((player) => [player.name, player]));
   const strongest = Math.max(...links.map((link) => link.perMatch), 1);
   return (
-    <Pitch labelledBy={labelledBy} className="ins-pitch-shape">
+    <Pitch labelledBy={labelledBy} label={label} className="ins-pitch-shape">
       <g className="shape-links">
         {links.map((link) => {
           const a = byName.get(link.a);
@@ -155,14 +168,14 @@ export function ShapeMap({ players, links, labelledBy }: { players: ShapePlayer[
                 <circle cx={X(player.slot)} cy={Y(player.slot)} r={1.3} className="shape-slot" />
               </>
             )}
-            <circle cx={X(player.average)} cy={Y(player.average)} r={2.5} className="shape-dot" />
-            <text
+            {!bare && <circle cx={X(player.average)} cy={Y(player.average)} r={2.5} className="shape-dot" />}
+            {!bare && <text
               x={X(player.average)}
               y={Y(player.average) + (labelAbove(player, players) ? -3.6 : 5.4)}
               className="shape-name"
             >
               {names.get(player.name)}
-            </text>
+            </text>}
           </g>
         );
       })}
@@ -170,10 +183,84 @@ export function ShapeMap({ players, links, labelledBy }: { players: ShapePlayer[
   );
 }
 
+/**
+ * Average positions moved apart just enough that faces laid on them don't cover each other
+ * (two midfielders can stand a few metres apart). Distances are in metres, sideways and
+ * up-and-down measured separately because a face has its name under it. Display only: the
+ * numbers on the page always come from the true averages.
+ */
+export function spreadPlayers<P extends { average: PitchPoint }>(players: P[], gap = { across: 7, along: 9.5 }): P[] {
+  const spots = players.map((player) => ({ x: X(player.average), y: Y(player.average) }));
+  for (let round = 0; round < 40; round += 1) {
+    let moved = false;
+    for (let i = 0; i < spots.length; i += 1) {
+      for (let j = i + 1; j < spots.length; j += 1) {
+        const a = spots[i];
+        const b = spots[j];
+        if (!a || !b) continue;
+        // In "gap units", where touching faces are exactly 1 apart.
+        let dx = (b.x - a.x) / gap.across;
+        let dy = (b.y - a.y) / gap.along;
+        const distance = Math.hypot(dx, dy);
+        if (distance >= 1) continue;
+        if (distance < 1e-6) {
+          dx = 1;
+          dy = 0;
+        }
+        const push = (1 - distance) / 2 / Math.max(distance, 1e-6);
+        const px = (distance < 1e-6 ? 0.5 : dx * push) * gap.across;
+        const py = (distance < 1e-6 ? 0 : dy * push) * gap.along;
+        a.x -= px;
+        a.y -= py;
+        b.x += px;
+        b.y += py;
+        moved = true;
+      }
+    }
+    for (const spot of spots) {
+      spot.x = Math.min(Math.max(spot.x, 3), W - 3);
+      spot.y = Math.min(Math.max(spot.y, 3), L - 3);
+    }
+    if (!moved) break;
+  }
+  return players.map((player, index) => {
+    const spot = spots[index];
+    return spot ? { ...player, average: { across: spot.x / W, along: 1 - spot.y / L } } : player;
+  });
+}
+
+/** Where a pitch point sits inside a full <Pitch>, as percentages, to lay HTML on top of it. */
+export function pitchPercent(point: PitchPoint): { left: number; top: number } {
+  return { left: ((X(point) + 3) / (W + 6)) * 100, top: ((Y(point) + 4) / (L + 8)) * 100 };
+}
+
+/**
+ * A formation ("4-2-3-1") drawn as dots on a pitch: the keeper, then each line from the back.
+ * Only a picture of the numbers, not where the players really stand (ShapeMap shows that).
+ */
+export function FormationPicture({ formation, label }: { formation: string; label?: string }) {
+  const lines = formation
+    .split(/[^0-9]+/)
+    .map(Number)
+    .filter((count) => count > 0 && count <= 6);
+  if (lines.length === 0) return null;
+  const rowY = (index: number) => L * 0.86 - (index / Math.max(lines.length - 1, 1)) * L * 0.62;
+  return (
+    <Pitch label={label} className="ins-pitch-formation">
+      <circle cx={W / 2} cy={L - 6} r={2.6} className="formation-dot formation-keeper" />
+      {lines.map((count, row) =>
+        Array.from({ length: count }, (_, index) => (
+          <circle key={`${row}-${index}`} cx={(W * (index + 1)) / (count + 1)} cy={rowY(row)} r={2.6} className="formation-dot" />
+        )),
+      )}
+    </Pitch>
+  );
+}
+
 /* ---------- Shots ---------- */
 
 /** Shots seen from the shooting side, on the half they attack. Bigger = better chance (xG); filled = goal. */
-export function ShotMap({ shots, side, labelledBy }: { shots: Shot[]; side: "for" | "against"; labelledBy: string }) {
+export function ShotMap({ shots, side, labelledBy }: { shots: Shot[]; side: "for" | "against"; labelledBy?: string }) {
   const sorted = [...shots].sort((a, b) => b.xg - a.xg);
   return (
     <Pitch half labelledBy={labelledBy} className="ins-pitch-shots">
@@ -214,7 +301,7 @@ export function ShotLegend({ side }: { side: "for" | "against" }) {
 /* ---------- Lanes ---------- */
 
 /** The final third split into three lanes, each shaded by its share of the team's final-third passes. */
-export function LanesMap({ lanes, labelledBy }: { lanes: { left: number; centre: number; right: number }; labelledBy: string }) {
+export function LanesMap({ lanes, labelledBy }: { lanes: { left: number; centre: number; right: number }; labelledBy?: string }) {
   const thirdTop = 0;
   const thirdHeight = L / 3;
   const parts = [
@@ -281,7 +368,7 @@ export function BlockMap({ lineHeight, length, labelledBy }: { lineHeight: numbe
 /* ---------- Explainers ---------- */
 
 /** PPDA as a picture: this many opponent passes, then one Barça defensive action. */
-export function PressingPicture({ ppda, label }: { ppda: number; label: TextKey }) {
+export function PressingPicture({ ppda, label }: { ppda: number; label?: TextKey }) {
   const passes = Math.min(Math.round(ppda), 25);
   return (
     <div className="explainer">
@@ -294,15 +381,17 @@ export function PressingPicture({ ppda, label }: { ppda: number; label: TextKey 
           <path d="M6.5 10.5 L9 13 L13.5 7.5" />
         </svg>
       </div>
-      <p className="explainer-caption">
-        <T k={label} vars={{ ppda }} />
-      </p>
+      {label && (
+        <p className="explainer-caption">
+          <T k={label} vars={{ ppda }} />
+        </p>
+      )}
     </div>
   );
 }
 
 /** Field tilt as a picture: the opponent's half, and whose passes fill it. */
-export function TiltPicture({ share, label }: { share: number; label: TextKey }) {
+export function TiltPicture({ share, label }: { share: number; label?: TextKey }) {
   return (
     <div className="explainer">
       <svg viewBox="0 0 105 40" className="tilt-pitch" aria-hidden="true">
@@ -313,9 +402,11 @@ export function TiltPicture({ share, label }: { share: number; label: TextKey })
         <circle cx="52.5" cy="20" r="7" className="tilt-outline" />
         <path d="M 16 20 L 36 20 M 31 15 L 36 20 L 31 25" className="tilt-arrow" />
       </svg>
-      <p className="explainer-caption">
-        <T k={label} vars={{ share, other: 100 - share }} />
-      </p>
+      {label && (
+        <p className="explainer-caption">
+          <T k={label} vars={{ share, other: 100 - share }} />
+        </p>
+      )}
     </div>
   );
 }

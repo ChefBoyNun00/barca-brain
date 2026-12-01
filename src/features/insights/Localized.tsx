@@ -9,6 +9,7 @@ import { useLanguage, useT } from "@/i18n/language";
 import { formatScore } from "@/i18n/numbers";
 import { displayCompetition, displayTeam, formatKickoff, formatMatchDate } from "../home/format";
 import { describeOutcome, outcomeLetter, type MatchOutcome } from "../home/season-story";
+import { Crest } from "./Face";
 
 /** A club name in the visitor's language, kept whole inside Hebrew text. */
 export function Team({ name }: { name: string }) {
@@ -91,6 +92,49 @@ export function MeetingList({ meetings }: { meetings: Meeting[] }) {
           </li>
         );
       })}
+    </ol>
+  );
+}
+
+export type CrestResult = {
+  key: string;
+  outcome: MatchOutcome;
+  opponent: string;
+  logoUrl: string | null;
+  goalsFor: number;
+  goalsAgainst: number;
+};
+
+/**
+ * Recent results as the opponents' crests, oldest first, each with its result letter and score.
+ * The letter carries the meaning; the crest says who it was against.
+ */
+export function FormCrests({ results, compact = false }: { results: CrestResult[]; compact?: boolean }) {
+  const t = useT();
+  const language = useLanguage();
+  const summary = results
+    .map(
+      (result) =>
+        `${describeOutcome(result.outcome, language)} ${formatScore(language, result.goalsFor, result.goalsAgainst)} ${displayTeam(result.opponent, language)}`,
+    )
+    .join(", ");
+  return (
+    <ol className="ins-crests" data-compact={compact ? "" : undefined} role="img" aria-label={t("form.aria", { summary })}>
+      {results.map((result, index) => (
+        <li key={result.key} className="ins-crest-result" style={{ "--i": index } as CSSProperties}>
+          <span className="ins-crest-frame">
+            {result.logoUrl ? (
+              <Crest url={result.logoUrl} size={28} fit />
+            ) : (
+              <span className="ins-crest-initial">{displayTeam(result.opponent, language).slice(0, 1)}</span>
+            )}
+          </span>
+          <span className="form-pip" data-outcome={result.outcome}>
+            {outcomeLetter(result.outcome, language)}
+          </span>
+          <span className="ins-crest-score">{formatScore(language, result.goalsFor, result.goalsAgainst)}</span>
+        </li>
+      ))}
     </ol>
   );
 }

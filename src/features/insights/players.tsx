@@ -5,9 +5,12 @@
 import type { CSSProperties } from "react";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
-import { Pitch } from "./pitch";
+import { slug } from "./faces";
+import { Face } from "./Face";
+import { Pitch, shortNames } from "./pitch";
 import { PLAYER_GROUPS, type PlayerGroup } from "./player-groups";
 import { PlayerFilter } from "./PlayerFilter";
+import { Sheet, SheetButton } from "./Sheet";
 import type { PlayerProfile, Position } from "./tactics";
 
 type Measure = { key: TextKey; value: (p: PlayerProfile) => number | null; places: number; suffix?: string };
@@ -37,7 +40,7 @@ const MEASURES: Record<PlayerGroup, Measure[]> = {
   ],
 };
 
-function groupOf(position: Position | null): PlayerGroup {
+export function groupOf(position: Position | null): PlayerGroup {
   if (position === "GK") return "keeper";
   if (position === "LB" || position === "CB" || position === "RB") return "defence";
   if (position === "DM" || position === "CM" || position === "LM" || position === "RM") return "midfield";
@@ -62,11 +65,18 @@ function PlayerCard({ player, best }: { player: PlayerProfile; best: Map<TextKey
     <article className="ins-player" data-group={groupOf(player.position)}>
       <div className="ins-player-head">
         <div>
-          <h4 className="ins-player-name">{player.name}</h4>
           <p className="ins-chart-note">
-            {player.position && <T k={`tac.pos.${player.position}`} />} ·{" "}
             <T k="tac.p.minutes" vars={{ minutes: player.minutes, starts: player.starts }} />
           </p>
+          {player.traits.length > 0 && (
+            <ul className="ins-player-traits">
+              {player.traits.map((trait) => (
+                <li key={trait}>
+                  <T k={`tac.trait.${trait}`} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         {player.average && (
           <Pitch label={player.name} className="ins-pitch-mini">
@@ -74,15 +84,6 @@ function PlayerCard({ player, best }: { player: PlayerProfile; best: Map<TextKey
           </Pitch>
         )}
       </div>
-      {player.traits.length > 0 && (
-        <ul className="ins-player-traits">
-          {player.traits.map((trait) => (
-            <li key={trait}>
-              <T k={`tac.trait.${trait}`} />
-            </li>
-          ))}
-        </ul>
-      )}
       <dl className="ins-player-measures">
         {measures.map((measure) => {
           const value = measure.value(player);
@@ -144,16 +145,119 @@ function PlayerCard({ player, best }: { player: PlayerProfile; best: Map<TextKey
   );
 }
 
-export function PlayerCards({ players, filter = false }: { players: PlayerProfile[]; filter?: boolean }) {
+/** The id of a player's sheet. `side` keeps Barça's players and the opponent's apart. */
+export const playerSheetId = (side: string, name: string) => `${side}-player-${slug(name)}`;
+
+/** The one number a tile shows: what the player is for, by position. */
+function headline(player: PlayerProfile): { key: TextKey; value: string } | null {
+  switch (groupOf(player.position)) {
+    case "attack":
+      return { key: "tac.tile.attack", value: (player.per90.xg + player.per90.xa).toFixed(2) };
+    case "midfield":
+      return { key: "tac.tile.midfield", value: player.per90.chancesCreated.toFixed(1) };
+    case "defence":
+      return { key: "tac.tile.defence", value: player.per90.ballWins.toFixed(1) };
+    case "keeper":
+      return player.passAccuracy === null ? null : { key: "tac.tile.keeper", value: `${player.passAccuracy}%` };
+  }
+}
+
+/** Every player's full card, each in its own sheet. Rendered once, opened from tiles and the pitch. */
+export function PlayerSheets({
+  players,
+  photos,
+  side,
+  tone,
+}: {
+  players: PlayerProfile[];
+  photos: Map<string, string>;
+  side: string;
+  tone?: "opponent";
+}) {
   const best = bests(players);
-  const grid = (
-    <div className="ins-player-grid">
+  return (
+    <>
       {players.map((player) => (
-        <PlayerCard key={player.name} player={player} best={best} />
+        <Sheet
+          key={player.name}
+          id={playerSheetId(side, player.name)}
+          title={player.name}
+          kicker={player.position ? <T k={`tac.pos.${player.position}`} /> : undefined}
+          picture={<Face name={player.name} photo={photos.get(player.name) ?? null} size={64} tone={tone} />}
+        >
+          <PlayerCard player={player} best={best} />
+        </Sheet>
       ))}
-    </div>
+    </>
+  );
+}
+
+/** A compact grid of faces: name, position and one number each. Tap one for the full card. */
+export function PlayerTiles({
+  players,
+  photos,
+  side,
+  tone,
+  filter = false,
+}: {
+  players: PlayerProfile[];
+  photos: Map<string, string>;
+  side: string;
+  tone?: "opponent";
+  filter?: boolean;
+}) {
+  const names = shortNames(players.map((player) => player.name));
+  const grid = (
+    <ul className="ins-tiles-grid">
+      {players.map((player) => {
+        const main = headline(player);
+        return (
+          <li key={player.name} className="ins-player-tile" data-group={groupOf(player.position)}>
+            <SheetButton target={playerSheetId(side, player.name)} className="ins-player-tile-button">
+              <Face name={player.name} photo={photos.get(player.name) ?? null} size={56} tone={tone} />
+              <span className="ins-player-tile-name">{names.get(player.name) ?? player.name}</span>
+              {player.position && (
+                <span className="ins-player-tile-pos">
+                  <T k={`tac.pos.${player.position}`} />
+                </span>
+              )}
+              {main && (
+                <span className="ins-player-tile-stat">
+                  <T k={main.key} vars={{ value: main.value }} />
+                </span>
+              )}
+            </SheetButton>
+          </li>
+        );
+      })}
+    </ul>
   );
   if (!filter) return grid;
   const groups = PLAYER_GROUPS.filter((group) => players.some((player) => groupOf(player.position) === group));
   return <PlayerFilter groups={groups}>{grid}</PlayerFilter>;
+}
+
+/** Full cards one after another, each under a face and a name: for the scouting report's sheet. */
+export function PlayerCardList({ players, photos, tone }: { players: PlayerProfile[]; photos: Map<string, string>; tone?: "opponent" }) {
+  const best = bests(players);
+  return (
+    <div className="ins-card-list">
+      {players.map((player) => (
+        <section key={player.name} className="ins-card-list-item">
+          <div className="ins-card-list-head">
+            <Face name={player.name} photo={photos.get(player.name) ?? null} size={48} tone={tone} />
+            <div>
+              <h3 className="ins-player-name">{player.name}</h3>
+              {player.position && (
+                <p className="ins-chart-note">
+                  <T k={`tac.pos.${player.position}`} />
+                </p>
+              )}
+            </div>
+          </div>
+          <PlayerCard player={player} best={best} />
+        </section>
+      ))}
+    </div>
+  );
 }

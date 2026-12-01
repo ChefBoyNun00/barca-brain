@@ -259,3 +259,20 @@ export async function getScoutedMatches(db: Db, teamExternalId: string, limit: n
       ];
     });
 }
+
+const CrestRowSchema = z.object({ name: z.string(), short_name: z.string().nullable(), logo_url: z.string() });
+
+/**
+ * Every club we hold a crest for, under its full and short names, so the Insights page can put a
+ * crest beside a club FotMob names (the next opponent's recent opponents, for one).
+ */
+export async function getTeamCrests(db: Db): Promise<{ name: string; logoUrl: string }[]> {
+  const { rows } = await db.query(`select name, short_name, logo_url from teams where logo_url is not null`);
+  return z
+    .array(CrestRowSchema)
+    .parse(rows)
+    .flatMap((row) => [
+      { name: row.name, logoUrl: row.logo_url },
+      ...(row.short_name && row.short_name !== row.name ? [{ name: row.short_name, logoUrl: row.logo_url }] : []),
+    ]);
+}
