@@ -213,21 +213,33 @@ body:has(.bc) {
 }
 
 .bc-stakes-list li {
+  --tone: var(--bc-blue);
+  position: relative;
   display: grid;
   gap: 0.25rem;
   padding: 0.75rem 0.5rem;
   border-radius: var(--radius-sm);
   background: rgba(6, 11, 31, 0.6);
-  border-top: 3px solid var(--bc-blue);
   backdrop-filter: blur(6px);
 }
 
+/* The result's colour as a tab inside the top edge, the same accent the cards use. */
+.bc-stakes-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline: 1rem;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone);
+}
+
 .bc-stakes-list li[data-outcome="D"] {
-  border-top-color: var(--bc-gold);
+  --tone: var(--bc-gold);
 }
 
 .bc-stakes-list li[data-outcome="L"] {
-  border-top-color: var(--bc-garnet);
+  --tone: var(--bc-garnet);
 }
 
 .bc-stakes-result {
