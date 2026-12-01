@@ -20,6 +20,7 @@ const SECTIONS: Section[] = [
   { href: "/matches", label: "nav.matches", inBar: true },
   { href: "/table", label: "nav.table", also: ["/season"], inBar: true },
   { href: "/squad", label: "nav.squad", inBar: true },
+  { href: "/insights", label: "nav.insights", inBar: true },
   { href: "/club", label: "nav.club", inBar: true },
   { href: "/ask", label: "nav.ask" },
 ];

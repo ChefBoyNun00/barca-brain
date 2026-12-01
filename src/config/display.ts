@@ -12,6 +12,8 @@ export const RACE_TEAMS_LIMIT = 4;
 export const COMPETITION_DISPLAY_NAMES: Record<string, string> = {
   "Primera Division": "La Liga",
   "UEFA Champions League": "Champions League",
+  // FotMob's spelling (head-to-head lists, scouted matches).
+  LaLiga: "La Liga",
 };
 
 /** The same competitions as Israeli fans and press name them. Anything not listed falls back to English. */
@@ -20,6 +22,12 @@ export const COMPETITION_DISPLAY_NAMES_HE: Record<string, string> = {
   "UEFA Champions League": "ליגת האלופות",
   "Copa del Rey": "גביע המלך",
   "Supercopa de España": "הסופרקופה",
+  // FotMob's spellings (head-to-head lists, scouted matches).
+  LaLiga: "לה ליגה",
+  "Champions League": "ליגת האלופות",
+  "Europa League": "הליגה האירופית",
+  "Super Cup": "הסופרקופה",
+  Supercopa: "הסופרקופה",
   "UEFA Europa League": "הליגה האירופית",
   "FIFA Club World Cup": "מונדיאל המועדונים",
 };
@@ -61,6 +69,8 @@ export const TEAM_DISPLAY_NAMES_HE: Record<string, string> = {
   Lille: "ליל",
   "RC Lens": "לאנס",
   Bayern: "באיירן מינכן",
+  "Bayern München": "באיירן מינכן",
+  Barcelona: "ברצלונה",
   Dortmund: "דורטמונד",
   "RB Leipzig": "לייפציג",
   Stuttgart: "שטוטגרט",

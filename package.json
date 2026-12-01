@@ -12,7 +12,8 @@
     "verify:provider": "node --env-file-if-exists=.env.local --import tsx scripts/verify-provider.ts",
     "ingest": "node --env-file-if-exists=.env.local --import tsx scripts/ingest.ts",
     "news": "node --env-file-if-exists=.env.local --import tsx scripts/news.ts",
-    "matchday": "node --env-file-if-exists=.env.local --import tsx scripts/match-room.ts"
+    "matchday": "node --env-file-if-exists=.env.local --import tsx scripts/match-room.ts",
+    "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
