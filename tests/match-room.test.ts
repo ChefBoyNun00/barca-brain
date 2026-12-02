@@ -169,6 +169,21 @@ describe("FotMob provider", () => {
     expect(room.details.playerOfTheMatch).toEqual({ name: "Fermín López", rating: 9.1, forBarca: true });
     expect(room.details.stadium).toBe("Riyadh Air Metropolitano");
     expect(room.details.referee).toBe("Javier Alberola Rojas");
+    expect(room.details.lineupKind).toBe("confirmed");
+  });
+
+  it("marks FotMob's guessed team sheets as predicted", async () => {
+    const { byId } = await fetchRooms({
+      edit: (matchId, body) => {
+        if (matchId !== "5868121") return body;
+        const copy = structuredClone(body) as { content: { lineup: { lineupType: string } } };
+        copy.content.lineup.lineupType = "predicted";
+        return copy;
+      },
+    });
+    const room = byId("5868121");
+    expect(room.details.lineupKind).toBe("predicted");
+    expect(room.details.barca?.starters).toHaveLength(11);
   });
 
   it("reads absences before a match, when there is no lineup yet", async () => {
@@ -191,6 +206,8 @@ describe("FotMob provider", () => {
     // FotMob sends an empty referee before one is named.
     expect(room.details.referee).toBeNull();
     expect(room.details.stadium).toBe("Spotify Camp Nou");
+    // FotMob says "unavailable" here: no team sheets, so nothing to call predicted or confirmed.
+    expect(room.details.lineupKind).toBeNull();
   });
 
   it("credits own goals to the side that benefits, and marks penalties", async () => {
@@ -335,11 +352,23 @@ describe("runMatchRoom", () => {
 
     const finished = await getMatchRoom(database, atletico.id);
     expect(finished?.barca?.formation).toBe("4-1-2-3");
+    expect(finished?.lineupKind).toBe("confirmed");
     expect(finished?.playerOfTheMatch?.name).toBe("Fermín López");
     expect(finished?.updatedAt).toBeInstanceOf(Date);
 
     const upcoming = await getMatchRoom(database, villarreal.id);
     expect(upcoming?.barca?.absences.map((absence) => absence.name)).toContain("Frenkie de Jong");
+  });
+
+  it("reads a room saved before lineupKind existed as not said", async () => {
+    await runMatchRoom({ database, provider: createFotmobProvider(recordedFotmob()), scope });
+    const atletico = await fixtureAt("2026-11-08T20:00:00.000Z");
+    await pg.query(`update match_rooms set details = details - 'lineupKind' where fixture_id = $1`, [
+      atletico.id,
+    ]);
+    const room = await getMatchRoom(database, atletico.id);
+    expect(room?.barca?.starters).toHaveLength(11);
+    expect(room?.lineupKind).toBeNull();
   });
 
   it("replaces a room on the next run instead of adding a second one", async () => {

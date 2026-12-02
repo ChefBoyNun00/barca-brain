@@ -244,7 +244,12 @@ function Fighter({ player, photo, side }: { player: PlayerProfile; photo: string
       ? [
           { label: "bc.stat.dribbles", value: player.per90.dribbles.toFixed(1) },
           { label: "bc.stat.threat", value: (player.per90.xg + player.per90.xa).toFixed(2) },
-          { label: "bc.stat.ga", value: String(player.goals + player.assists) },
+          // Per 90 like the rest of the card, so it sits next to xG + xA as "what he did" against
+          // "what his chances were worth". A season total here read as if it were per 90 too.
+          {
+            label: "bc.stat.ga",
+            value: player.minutes > 0 ? (((player.goals + player.assists) / player.minutes) * 90).toFixed(2) : "–",
+          },
         ]
       : [
           { label: "bc.stat.ballWins", value: player.per90.ballWins.toFixed(1) },

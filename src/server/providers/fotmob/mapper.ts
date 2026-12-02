@@ -82,6 +82,13 @@ function mapAbsence(raw: NonNullable<RawLineupSide["unavailable"]>[number]): Abs
   };
 }
 
+/** FotMob's own word for its team sheets, in ours. Anything else is left unsaid. */
+function mapLineupKind(lineupType: string | null | undefined): "predicted" | "confirmed" | null {
+  if (lineupType === "predicted") return "predicted";
+  if (lineupType === "standard") return "confirmed";
+  return null;
+}
+
 function mapSide(raw: RawLineupSide): TeamSheet {
   return {
     formation: raw.formation?.trim() || null,
@@ -161,9 +168,13 @@ export function mapMatchDetails(raw: RawMatchDetails, warnings: string[]): Fetch
     readSection(name, value, reader, warnings, general.matchId);
 
   const lineup = read("lineup", content.lineup, (value) => {
-    const { homeTeam, awayTeam } = LineupSchema.parse(value);
+    const { lineupType, homeTeam, awayTeam } = LineupSchema.parse(value);
     const [barca, opponent] = barcaIsHome ? [homeTeam, awayTeam] : [awayTeam, homeTeam];
-    return { barca: mapSide(barca), opponent: mapSide(opponent) };
+    return {
+      barca: mapSide(barca),
+      opponent: mapSide(opponent),
+      kind: mapLineupKind(lineupType),
+    };
   });
 
   const events = read("events", facts?.events, (value) =>
@@ -184,6 +195,7 @@ export function mapMatchDetails(raw: RawMatchDetails, warnings: string[]): Fetch
     details: {
       barca: lineup?.barca ?? null,
       opponent: lineup?.opponent ?? null,
+      lineupKind: lineup?.kind ?? null,
       events,
       playerOfTheMatch: best.success
         ? {
