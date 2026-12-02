@@ -55,6 +55,9 @@ export type HeadlineToTranslate = { id: string; title: string; summary: string |
 
 export type HebrewHeadline = { id: string; titleHe: string; summaryHe: string | null };
 
+/** One topic label in recent use, as the model sees it when looking for repeats. */
+export type TopicToCheck = { topic: string; articles: number; headlines: string[] };
+
 export type GeneratedBriefing = { headline: string; bullets: BriefingBullet[] };
 
 /** What the news job needs from a language model. Faked in tests. */
@@ -63,6 +66,11 @@ export interface NewsAi {
     articles: ArticleToTranslate[],
     context: { squad: string[]; topics: string[] },
   ): Promise<Translation[]>;
+  /**
+   * Labels are given one article at a time, so one story can end up under two. Returns groups of
+   * labels that are the same story; labels that stand alone are left out.
+   */
+  sameStories(topics: TopicToCheck[]): Promise<string[][]>;
   writeBriefing(stories: StoryForBriefing[]): Promise<GeneratedBriefing>;
   writeStory(topic: string, sources: StorySource[]): Promise<WrittenStory>;
   /** Hebrew for readers in Israel: our own English text, put into Israeli sports-press Hebrew. */
