@@ -467,6 +467,17 @@ describe("the news job", () => {
     );
   });
 
+  it("rewrites a story when some of its coverage is removed", async () => {
+    const written: string[] = [];
+    const ai = fakeAi({ writeStory: async (topic) => (written.push(topic), writtenStory) });
+    await run(providerOf(three), ai);
+    await created.pg.query(`update news_articles set outlet = 'cwibc.co.id' where url = 'https://a.test/1'`);
+    await run(providerOf([]), ai);
+    expect(written).toEqual(["barca-win", "barca-win"]);
+    const { writeup } = await getStoryPage(created.database, "barca-win", 10);
+    expect(writeup?.articleCount).toBe(2);
+  });
+
   it("writes one full story per topic, and rewrites it only when more coverage arrives", async () => {
     const topics: string[] = [];
     const ai = fakeAi({ writeStory: async (topic) => (topics.push(topic), writtenStory) });

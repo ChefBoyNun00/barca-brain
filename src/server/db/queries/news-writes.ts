@@ -241,7 +241,8 @@ const TopicToWriteSchema = z.array(
 );
 
 /**
- * Stories with no write-up yet, or with more coverage than they were written from.
+ * Stories with no write-up yet, or whose coverage changed since they were written: more arrived,
+ * or some was removed (an untrusted outlet), so the write-up may quote a source that is gone.
  * The biggest go first, so a capped run spends its budget where most outlets are.
  */
 export async function getTopicsToWrite(db: Db, days: number, limit: number) {
@@ -253,7 +254,7 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number) {
        and a.topic <> all($3::text[])
        and a.published_at > now() - make_interval(days => $1)
      group by a.topic, s.article_count
-     having s.article_count is null or s.article_count < count(*)
+     having s.article_count is null or s.article_count <> count(*)
      order by count(*) desc, max(a.published_at) desc
      limit $2`,
     [days, limit, NEWS_CATCH_ALL_TOPICS],
