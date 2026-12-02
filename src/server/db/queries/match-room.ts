@@ -49,6 +49,11 @@ const TeamSheetSchema = z.object({
 const DetailsSchema = z.object({
   barca: TeamSheetSchema.nullable(),
   opponent: TeamSheetSchema.nullable(),
+  // Rooms saved before this was recorded have no lineupKind: read as "not said".
+  lineupKind: z
+    .enum(["predicted", "confirmed"])
+    .nullish()
+    .transform((kind) => kind ?? null),
   events: z
     .array(
       z.object({

@@ -211,14 +211,17 @@ function Lineups({
   opponentName: string;
 }) {
   const t = useT();
-  const { barca, opponent } = room;
-  const confirmed =
+  const { barca, opponent, lineupKind } = room;
+  const hasTeams =
     barca !== null && opponent !== null && barca.starters.length > 0 && opponent.starters.length > 0;
   const showPitch =
-    confirmed && barca.starters.length === 11 && barca.starters.every((player) => player.pitch !== null);
+    hasTeams && barca.starters.length === 11 && barca.starters.every((player) => player.pitch !== null);
+
+  // FotMob fills the team sheets with its own guess days before the teams are named.
+  const predicted = hasTeams && lineupKind === "predicted";
 
   let body: React.ReactNode;
-  if (confirmed) {
+  if (hasTeams) {
     body = (
       <>
         {showPitch && (
@@ -239,8 +242,9 @@ function Lineups({
   return (
     <section className="room-section" aria-labelledby="room-lineups-title">
       <h2 id="room-lineups-title" className="nw-section-title">
-        {t("room.lineups")}
+        {t(predicted ? "room.lineupsPredicted" : "room.lineups")}
       </h2>
+      {predicted && <p className="section-note">{t("room.lineupsPredictedNote")}</p>}
       {body}
     </section>
   );

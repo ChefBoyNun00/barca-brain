@@ -26,14 +26,16 @@ type HomeHeroProps = {
 
 /** The first thing you see: where Barça stand, in big numbers that count up. */
 export function HomeHero({ season, summary, total, standing, matchday, now }: HomeHeroProps) {
+  // League position and points come from the league table; wins, draws, defeats and goals count
+  // every competition. They sit in two labelled groups so "17 wins" never seems to sit beside
+  // "39 points" as if they came from the same games.
   const leagueTiles: Tile[] = standing
     ? [
         { label: "hero.position", value: standing.rank, ordinalSuffix: true },
         { label: "hero.points", value: standing.points },
       ]
     : [];
-  const tiles: Tile[] = [
-    ...leagueTiles,
+  const allTiles: Tile[] = [
     { label: "hero.wins", value: summary.wins },
     { label: "hero.draws", value: summary.draws },
     { label: "hero.defeats", value: summary.losses },
@@ -70,27 +72,48 @@ export function HomeHero({ season, summary, total, standing, matchday, now }: Ho
             </span>
           ))}
         </h1>
-        <dl className="hero-stats">
-          {tiles.map(({ label, value, suffix, ordinalSuffix }, index) => (
-            <div
-              key={label}
-              className="hero-stat"
-              style={{ animationDelay: `${0.25 + index * 0.08}s` }}
-            >
-              <dd className="hero-stat-number">
-                <CountUp value={value} suffix={suffix} ordinalSuffix={ordinalSuffix} />
-              </dd>
-              <dt className="hero-stat-label">
-                <T k={label} />
-              </dt>
-            </div>
-          ))}
-        </dl>
+        <div className="hero-stat-groups">
+          {standing && leagueTiles.length > 0 && (
+            <section className="hero-stat-group">
+              <h2 className="hero-stat-group-label">
+                <HeadlineLine k="hero.group.league" vars={{}} competition={standing.competition} />
+              </h2>
+              <StatTiles tiles={leagueTiles} delayFrom={0} />
+            </section>
+          )}
+          <section className="hero-stat-group">
+            <h2 className="hero-stat-group-label">
+              <T k="hero.group.all" />
+            </h2>
+            <StatTiles tiles={allTiles} delayFrom={leagueTiles.length} />
+          </section>
+        </div>
         <Link href="/club" className="hero-story">
           <T k="hero.story" />
           <Icon name="arrow" className="icon icon-flip" />
         </Link>
       </div>
     </header>
+  );
+}
+
+function StatTiles({ tiles, delayFrom }: { tiles: Tile[]; delayFrom: number }) {
+  return (
+    <dl className="hero-stats">
+      {tiles.map(({ label, value, suffix, ordinalSuffix }, index) => (
+        <div
+          key={label}
+          className="hero-stat"
+          style={{ animationDelay: `${0.25 + (delayFrom + index) * 0.08}s` }}
+        >
+          <dd className="hero-stat-number">
+            <CountUp value={value} suffix={suffix} ordinalSuffix={ordinalSuffix} />
+          </dd>
+          <dt className="hero-stat-label">
+            <T k={label} />
+          </dt>
+        </div>
+      ))}
+    </dl>
   );
 }

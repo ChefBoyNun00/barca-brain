@@ -778,11 +778,55 @@ body {
   color: var(--gold-soft);
 }
 
-/* Stats: big numbers on a hairline, no boxes. */
+/* Stats: big numbers on a hairline, no boxes. Two groups, each named, so league numbers
+   and all-competition numbers are never read as one row. */
+.hero-stat-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  margin-top: 3rem;
+}
+
+.hero-stat-group {
+  flex: 1 1 auto;
+}
+
+.hero-stat-group:first-child:not(:last-child) {
+  flex: 0 1 auto;
+}
+
+.hero-stat-group-label {
+  margin: 0 0 0.75rem;
+  color: rgba(244, 239, 230, 0.72);
+  font-family: var(--font-caption);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
 .hero-stats {
   gap: 0;
-  margin-top: 3rem;
+  margin-top: 0;
   border-top: 1px solid rgba(244, 239, 230, 0.18);
+}
+
+/* Inside a group the tiles sit in one row and wrap only when the screen runs out of room, so
+   the two league tiles never stack while there is space beside them. */
+.hero-stat-group .hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.hero-stat-group .hero-stat {
+  flex: 1 0 7rem;
+}
+
+/* On a phone the four all-competition numbers make a 2 × 2 block instead of 3 and 1. */
+@media (max-width: 480px) {
+  .hero-stat-group .hero-stat {
+    flex-basis: 40%;
+  }
 }
 
 .hero-stat,

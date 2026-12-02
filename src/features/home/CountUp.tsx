@@ -24,6 +24,8 @@ export function CountUp({
   const [shown, setShown] = useState(value);
 
   useEffect(() => {
+    // A league position doesn't count up: "0th" and "0st" aren't places anyone can finish.
+    if (ordinalSuffix) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const start = performance.now();
@@ -35,7 +37,7 @@ export function CountUp({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [value, durationMs]);
+  }, [value, durationMs, ordinalSuffix]);
 
   // Screen readers get the final number as plain text; the ticking digits are hidden from them.
   // (aria-label on a bare span is ignored by some screen readers, which then read the count mid-way.)
