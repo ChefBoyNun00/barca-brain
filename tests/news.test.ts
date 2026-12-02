@@ -23,8 +23,9 @@ import {
   getStoryWriteups,
   searchArticles,
 } from "@/server/db/queries/news";
-import { makeDedupeKey, prepareArticles } from "@/server/news/prepare";
+import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
 import { runNews } from "@/server/news/run-news";
+import { planMerges } from "@/server/news/same-stories";
 import type { NewsAi, Translation } from "@/server/news/types";
 import { mapFeedItems, toPlainText } from "@/server/providers/rss/mapper";
 import { createRssProvider } from "@/server/providers/rss/provider";
@@ -251,8 +252,8 @@ describe("choosing articles", () => {
     const kept = prepareArticles(
       [
         feedArticle({ outlet: "The Athletic", title: "Barcelona agree deal, says Ornstein" }),
-        feedArticle({ outlet: "Some Blog", title: "Here we go! Barça sign a striker" }),
-        feedArticle({ outlet: "Some Blog", title: "Barça train ahead of Sunday" }),
+        feedArticle({ outlet: "Get Spanish Football News", title: "Here we go! Barça sign a striker" }),
+        feedArticle({ outlet: "Get Spanish Football News", title: "Barça train ahead of Sunday" }),
       ],
       englishFeed,
       now,
@@ -263,6 +264,23 @@ describe("choosing articles", () => {
     const romanoSearch = { ...englishFeed, scoopBy: "romano" } as const;
     const credited = prepareArticles([feedArticle({ title: "Barça close in" })], romanoSearch, now);
     expect(credited[0]?.scoopBy).toBe("romano");
+  });
+
+  it("keeps only trusted outlets from a search, and names the ones it dropped", () => {
+    const found = [
+      feedArticle({ url: "https://a.test/1", outlet: "cwibc.co.id" }),
+      feedArticle({ url: "https://a.test/2", outlet: "La Vanguardia" }),
+      feedArticle({ url: "https://a.test/3", outlet: "懂球帝" }),
+    ];
+    expect(prepareArticles(found, googleFeed, now).map((a) => a.outlet)).toEqual(["La Vanguardia"]);
+    expect(untrustedOutlets(found)).toEqual(["cwibc.co.id", "懂球帝"]);
+    // However Google spells a trusted outlet.
+    const spelt = ["Barca Universal", "EL PAÍS", "20 Minutos"].map((outlet, n) =>
+      feedArticle({ url: `https://b.test/${n}`, title: `Barça ${n}`, outlet }),
+    );
+    expect(prepareArticles(spelt, googleFeed, now)).toHaveLength(3);
+    // A feed of our own is trusted as itself.
+    expect(prepareArticles([feedArticle()], directFeed, now)).toHaveLength(1);
   });
 
   it("drops the pinned fan threads that never change", async () => {
@@ -301,6 +319,7 @@ const writtenStory = {
 
 const fakeAi = (changes: Partial<NewsAi> = {}): NewsAi => ({
   translate: async (articles) => articles.map((article) => translation(article.id)),
+  sameStories: async () => [],
   writeBriefing: async () => ({
     headline: "A big day",
     bullets: [{ text: "Barça won.", topic: null }],
@@ -406,6 +425,46 @@ describe("the news job", () => {
     expect(partly.status).toBe("success");
     expect(partly.feeds[0]?.error).toBe("HTTP 500");
     expect((await run(shaky, null, [directFeed])).status).toBe("failed");
+  });
+
+  it("folds one story told under two labels into the bigger label, before writing it up", async () => {
+    const labels = ["atleti-preview", "atleti-preview", "atleti-table-race"];
+    const written: string[] = [];
+    const ai = fakeAi({
+      translate: async (articles) =>
+        articles.map((article, index) => translation(article.id, { topic: labels[index] })),
+      sameStories: async () => [["atleti-table-race", "atleti-preview", "made-up-label"]],
+      writeStory: async (topic) => (written.push(topic), writtenStory),
+    });
+    const result = await run(providerOf(three), ai);
+    expect(result).toMatchObject({ status: "success", topicsMerged: 1, topicMergeError: null });
+    const topics = (await getRecentArticles(created.database, 10)).map((article) => article.topic);
+    expect(topics).toEqual(["atleti-preview", "atleti-preview", "atleti-preview"]);
+    expect(written).toEqual(["atleti-preview"]);
+  });
+
+  it("keeps the labels apart, and the run green, when the merge check fails", async () => {
+    const ai = fakeAi({
+      translate: async (articles) =>
+        articles.map((article, index) => translation(article.id, { topic: `story-${index}` })),
+      sameStories: async () => {
+        throw new Error("overloaded");
+      },
+    });
+    const result = await run(providerOf(three), ai);
+    expect(result).toMatchObject({ status: "success", topicsMerged: 0, topicMergeError: "overloaded" });
+  });
+
+  it("removes stored articles from outlets that are not trusted", async () => {
+    await created.pg.query(
+      `insert into news_articles (url, dedupe_key, outlet, press_side, title_original, published_at)
+       values ('https://spam.test/1', 'spam', 'cwibc.co.id', 'english', 'Barça', now())`,
+    );
+    const result = await run(providerOf(three), null);
+    expect(result.untrustedRemoved).toBe(1);
+    expect((await getRecentArticles(created.database, 10)).map((a) => a.outlet)).not.toContain(
+      "cwibc.co.id",
+    );
   });
 
   it("writes one full story per topic, and rewrites it only when more coverage arrives", async () => {
@@ -585,6 +644,15 @@ describe("grouping stories", () => {
     expect(story?.outlets).toEqual(["SPORT", "MARCA"]);
   });
 
+  it("names the best-known outlet first in the byline, whoever ran it first", () => {
+    const [story] = groupStories([
+      article("a", { outlet: "BeSoccer Livescore" }),
+      article("b", { outlet: "Barça Universal" }),
+      article("c", { outlet: "The Athletic" }),
+    ]);
+    expect(story?.outlets).toEqual(["The Athletic", "BeSoccer Livescore", "Barça Universal"]);
+  });
+
   it("keeps untranslated articles apart", () => {
     const pending = [article("x", { topic: null }), article("y", { topic: null })];
     expect(groupStories(pending)).toHaveLength(2);
@@ -666,5 +734,27 @@ describe("grouping stories", () => {
     expect(formatStoryAge(hoursAgo(0), now)).toBe("1m ago");
     expect(formatStoryAge(hoursAgo(3), now)).toBe("3h ago");
     expect(formatStoryAge(hoursAgo(50), now)).toBe("2d ago");
+  });
+});
+
+describe("merging labels of one story", () => {
+  const topic = (name: string, articles: number) => ({ topic: name, articles, headlines: [] });
+  // Newest first, as the job reads them.
+  const topics = [topic("atleti-table-race", 4), topic("atleti-preview", 28), topic("atleti-tv", 2), topic("neymar", 13)];
+
+  it("keeps the label most articles carry, and moves the rest onto it", () => {
+    expect(planMerges([["atleti-tv", "atleti-table-race", "atleti-preview"]], topics)).toEqual([
+      { into: "atleti-preview", from: ["atleti-table-race", "atleti-tv"] },
+    ]);
+  });
+
+  it("ignores invented labels, groups of one, and a label claimed twice", () => {
+    const groups = [["neymar", "neymar-interview"], ["atleti-preview", "atleti-tv"], ["atleti-tv", "neymar"]];
+    expect(planMerges(groups, topics)).toEqual([{ into: "atleti-preview", from: ["atleti-tv"] }]);
+  });
+
+  it("breaks a tie towards the newest label", () => {
+    const tied = [topic("new", 3), topic("old", 3)];
+    expect(planMerges([["old", "new"]], tied)).toEqual([{ into: "new", from: ["old"] }]);
   });
 });

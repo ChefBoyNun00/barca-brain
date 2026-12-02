@@ -2,7 +2,14 @@ import { z } from "zod";
 import type { FeedKind, NewsLanguage, PressSide, ScoopJournalist } from "@/config/news";
 import { NEWS_CATCH_ALL_TOPICS, PRESS_SIDES, SCOOP_JOURNALISTS } from "@/config/news";
 import type { BriefingBullet, BriefingText, WriteupText } from "@/domain/news";
-import type { HebrewHeadline, HeadlineToTranslate, StorySource, Translation, WrittenStory } from "@/server/news/types";
+import type {
+  HebrewHeadline,
+  HeadlineToTranslate,
+  StorySource,
+  TopicToCheck,
+  Translation,
+  WrittenStory,
+} from "@/server/news/types";
 import type { FeedArticle } from "@/server/providers/types";
 import type { Db } from "../client";
 
@@ -111,6 +118,61 @@ export async function getRecentTopics(db: Db, days: number, limit: number): Prom
     .array(z.object({ topic: z.string() }))
     .parse(rows)
     .map((row) => row.topic);
+}
+
+const TopicToCheckSchema = z.array(
+  z.object({ topic: z.string(), articles: z.number(), headlines: z.array(z.string()) }),
+);
+
+/** The newest story labels, with a few headlines each, to look for one story under two labels. */
+export async function getTopicsToCheck(
+  db: Db,
+  days: number,
+  limit: number,
+  headlines: number,
+): Promise<TopicToCheck[]> {
+  const { rows } = await db.query(
+    `select topic, count(*)::int as articles,
+            (array_agg(title_en order by published_at desc))[1:$3] as headlines
+     from news_articles
+     where kind = 'article' and is_relevant and topic is not null and title_en is not null
+       and topic <> all($4::text[])
+       and published_at > now() - make_interval(days => $1)
+     group by topic
+     order by max(published_at) desc
+     limit $2`,
+    [days, limit, headlines, NEWS_CATCH_ALL_TOPICS],
+  );
+  return TopicToCheckSchema.parse(rows);
+}
+
+/**
+ * Moves every article from the repeat labels onto the one kept, in one go. The repeats' write-ups
+ * go too: they described part of the story, and the kept label is rewritten with all of it.
+ */
+export async function mergeTopics(db: Db, into: string, from: string[]): Promise<void> {
+  await db.query(`update news_articles set topic = $1 where topic = any($2::text[])`, [into, from]);
+  await db.query(`delete from news_stories where topic = any($1::text[])`, [from]);
+}
+
+/** Every outlet with an article stored, so the job can check each one against the trusted list. */
+export async function getStoredOutlets(db: Db): Promise<string[]> {
+  const { rows } = await db.query(`select distinct outlet from news_articles`);
+  return z
+    .array(z.object({ outlet: z.string() }))
+    .parse(rows)
+    .map((row) => row.outlet);
+}
+
+/** Removes every article from these outlets. Returns how many went. */
+export async function deleteNewsFrom(db: Db, outlets: string[]): Promise<number> {
+  if (outlets.length === 0) return 0;
+  const { rows } = await db.query(
+    `with gone as (delete from news_articles where outlet = any($1::text[]) returning 1)
+     select count(*)::int as count from gone`,
+    [outlets],
+  );
+  return z.array(z.object({ count: z.number() })).parse(rows)[0]?.count ?? 0;
 }
 
 export async function getSquadNames(db: Db, season: number): Promise<string[]> {

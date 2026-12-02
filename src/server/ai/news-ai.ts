@@ -11,6 +11,7 @@ import {
   STORY_TO_HEBREW_PROMPT,
 } from "./prompts/hebrew.v1";
 import { WRITE_STORY_PROMPT } from "./prompts/stories.v1";
+import { SAME_STORIES_PROMPT } from "./prompts/topics.v1";
 
 const TranslationsSchema = z.object({
   articles: z.array(
@@ -26,6 +27,8 @@ const TranslationsSchema = z.object({
     }),
   ),
 });
+
+const SameStoriesSchema = z.object({ groups: z.array(z.array(z.string())) });
 
 const BriefingSchema = z.object({
   headline: z.string(),
@@ -89,6 +92,17 @@ export function createNewsAi(client: Anthropic): NewsAi {
         ...item,
         players: item.players.filter((name) => known.has(name)),
       }));
+    },
+
+    async sameStories(topics) {
+      const response = await client.messages.parse({
+        model: NEWS_MODEL,
+        max_tokens: NEWS_MAX_OUTPUT_TOKENS,
+        system: SAME_STORIES_PROMPT,
+        output_config: { effort: "low", format: zodOutputFormat(SameStoriesSchema) },
+        messages: [{ role: "user", content: JSON.stringify({ topics }) }],
+      });
+      return requireParsed(response.parsed_output, response.stop_reason).groups;
     },
 
     async writeBriefing(stories) {
