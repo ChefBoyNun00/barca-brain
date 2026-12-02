@@ -33,8 +33,9 @@ export function getAge(birthDate: string | null, now: Date): number | null {
   return now.getUTCFullYear() - born.getUTCFullYear() - (hadBirthday ? 0 : 1);
 }
 
+/** Null with no matches, or no goals: "0.00 per match" under a defender says nothing. */
 export function formatGoalsPerMatch({ goals, matches }: PlayerTotals): string | null {
-  if (!matches) return null;
+  if (!matches || goals === 0) return null;
   return (goals / matches).toFixed(2);
 }
 
