@@ -4,6 +4,7 @@ import type { SquadPlayer } from "@/domain/home";
 import { T } from "@/i18n/language";
 import type { TextKey } from "@/i18n/dictionary";
 import { getJersey } from "../squad/jersey-data";
+import type { AssistSource } from "../squad/fotmob-assists";
 import { getPlayerTotals } from "../squad/squad-stats";
 
 const TOP_PLAYERS = 5;
@@ -56,7 +57,7 @@ function Leaders({
 }
 
 /** Top scorers and assists, under the squad (they used to sit on the /stats page). */
-export function SquadLeaders({ squad }: { squad: SquadPlayer[] }) {
+export function SquadLeaders({ squad, assistSource }: { squad: SquadPlayer[]; assistSource: AssistSource }) {
   if (squad.length === 0) return null;
   return (
     <section className="page-gutter section stats-columns">
@@ -67,7 +68,8 @@ export function SquadLeaders({ squad }: { squad: SquadPlayer[] }) {
       />
       <Leaders
         title="stats.assists"
-        note="stats.assistsNote"
+        // Says where the count comes from; the old source misses assists by players who never scored.
+        note={assistSource === "fotmob" ? "stats.assistsFotmob" : "stats.assistsNote"}
         players={squad}
         pick={(player) => getPlayerTotals(player).assists ?? 0}
       />

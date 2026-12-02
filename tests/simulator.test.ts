@@ -254,6 +254,7 @@ describe("squad stats", () => {
   it("guards against dividing by zero", () => {
     expect(formatGoalsPerMatch({ goals: 3, assists: null, matches: 0 })).toBeNull();
     expect(formatGoalsPerMatch({ goals: 3, assists: null, matches: 4 })).toBe("0.75");
+    expect(formatGoalsPerMatch({ goals: 0, assists: 2, matches: 14 })).toBeNull();
     expect(formatShareOfGoals(3, 0)).toBeNull();
     expect(formatShareOfGoals(15, 60)).toBe("25%");
   });

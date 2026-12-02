@@ -193,6 +193,7 @@ const en = {
   "stats.scorers": "Top scorers",
   "stats.assists": "Most assists",
   "stats.assistsNote": "Assists are only recorded for players who have also scored.",
+  "stats.assistsFotmob": "Every assist this season, counted from FotMob's match reports.",
 
   "ask.launch": "Ask Blaugrana",
   "ask.title": "Ask Blaugrana",
@@ -1222,6 +1223,7 @@ const he: Record<TextKey, string> = {
   "stats.scorers": "מלכי השערים",
   "stats.assists": "מלכי הבישולים",
   "stats.assistsNote": "בישולים נרשמים רק לשחקנים שגם כבשו.",
+  "stats.assistsFotmob": "כל הבישולים של העונה, לפי דוחות המשחק של FotMob.",
 
   "ask.launch": "שאלו את בלאוגרנה",
   "ask.title": "שאלו את בלאוגרנה",
