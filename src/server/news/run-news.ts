@@ -11,6 +11,7 @@ import {
   NEWS_MAX_AGE_DAYS,
   NEWS_RECENT_TOPICS_LIMIT,
   NEWS_STORIES_PER_RUN,
+  NEWS_STYLE_SINCE,
   NEWS_STORY_SOURCES_LIMIT,
   NEWS_TRANSLATE_BATCH_SIZE,
   NEWS_TOPIC_CHECK_HEADLINES,
@@ -150,7 +151,12 @@ async function mergeSameStories(db: Db, ai: NewsAi) {
 
 /** Each story is written on its own, so one failure leaves the rest, and it is retried next run. */
 async function writeStories(db: Db, ai: NewsAi) {
-  const topics = await getTopicsToWrite(db, NEWS_MAX_AGE_DAYS, NEWS_STORIES_PER_RUN);
+  const topics = await getTopicsToWrite(
+    db,
+    NEWS_MAX_AGE_DAYS,
+    NEWS_STORIES_PER_RUN,
+    NEWS_STYLE_SINCE,
+  );
   const errors: string[] = [];
   let written = 0;
   for (const { topic, coverage, latest } of topics) {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { NewsFeed } from "@/config/news";
+import { NEWS_STYLE_SINCE, type NewsFeed } from "@/config/news";
 import type { NewsArticle } from "@/domain/news";
 import {
   attachWriteups,
@@ -26,6 +26,7 @@ import {
   getStoryWriteups,
   searchArticles,
 } from "@/server/db/queries/news";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v4";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
 import { runNews } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";
@@ -470,6 +471,13 @@ describe("the news job", () => {
     );
   });
 
+  it("rewrites a story from before the writing style changed, once", async () => {
+    await run(providerOf(three), fakeAi());
+    await created.pg.exec("update news_stories set written_at = '2026-01-01'");
+    expect((await run(providerOf(three), fakeAi())).storiesWritten).toBeGreaterThan(0);
+    expect((await run(providerOf(three), fakeAi())).storiesWritten).toBe(0);
+  });
+
   it("rewrites a story when some of its coverage is removed", async () => {
     const written: string[] = [];
     const ai = fakeAi({ writeStory: async (topic) => (written.push(topic), writtenStory) });
@@ -806,6 +814,19 @@ describe("grouping stories", () => {
     expect(formatStoryAge(hoursAgo(0), now)).toBe("1m ago");
     expect(formatStoryAge(hoursAgo(3), now)).toBe("3h ago");
     expect(formatStoryAge(hoursAgo(50), now)).toBe("2d ago");
+  });
+});
+
+describe("the writing style", () => {
+  it("starts in the past, or every run would rewrite every story", () => {
+    expect(NEWS_STYLE_SINCE.getTime()).toBeLessThan(Date.now());
+  });
+
+  it("really replaces the rules that asked for an outlet's name in the text", () => {
+    // news.v4 edits v3 by replacing phrases: if v3's words ever differ, the replace does nothing.
+    expect(TRANSLATE_NEWS_PROMPT).toContain('Never write "according to"');
+    expect(TRANSLATE_NEWS_PROMPT).not.toContain("according to a report");
+    expect(WRITE_BRIEFING_PROMPT).not.toContain("name that outlet");
   });
 });
 

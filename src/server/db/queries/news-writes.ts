@@ -245,7 +245,7 @@ const TopicToWriteSchema = z.array(
  * or some was removed (an untrusted outlet), so the write-up may quote a source that is gone.
  * The biggest go first, so a capped run spends its budget where most outlets are.
  */
-export async function getTopicsToWrite(db: Db, days: number, limit: number) {
+export async function getTopicsToWrite(db: Db, days: number, limit: number, styleSince: Date) {
   const { rows } = await db.query(
     `select a.topic, count(*)::int as coverage, max(a.published_at) as latest
      from news_articles a
@@ -253,11 +253,11 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number) {
      where a.kind = 'article' and a.is_relevant and a.topic is not null
        and a.topic <> all($3::text[])
        and a.published_at > now() - make_interval(days => $1)
-     group by a.topic, s.article_count
-     having s.article_count is null or s.article_count <> count(*)
+     group by a.topic, s.article_count, s.written_at
+     having s.article_count is null or s.article_count <> count(*) or s.written_at < $4
      order by count(*) desc, max(a.published_at) desc
      limit $2`,
-    [days, limit, NEWS_CATCH_ALL_TOPICS],
+    [days, limit, NEWS_CATCH_ALL_TOPICS, styleSince],
   );
   return TopicToWriteSchema.parse(rows);
 }

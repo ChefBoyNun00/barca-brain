@@ -488,10 +488,16 @@ export const NEWS_BRIEFING_FRESH_HOURS = 24;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */
 export const NEWS_LEAD_CANDIDATES = 5;
 /** The news page opens with this many stories; the rest wait behind "More stories".
- *  The lead and the two beside it, then a row of three, one wide story, another row of three. */
-export const NEWS_FIRST_STORIES = 10;
-/** How many stories sit beside the lead in the top block, before the grid starts. */
-export const NEWS_TOP_SIDE_STORIES = 2;
+ *  The lead and the three under it on the night stage, then rows of three and one feature. */
+export const NEWS_FIRST_STORIES = 12;
+/** How many stories sit under the lead on the night stage, before the white page starts. */
+export const NEWS_TOP_SIDE_STORIES = 3;
+/**
+ * Stories written before this moment are written again by the news job while they are still on the
+ * page, so a change to the writing style reaches them too. Move it to the moment new story prompts go
+ * live. Never a future time: every run until then would rewrite, and pay for, the same stories.
+ */
+export const NEWS_STYLE_SINCE = new Date("2026-12-06T17:00:00Z");
 /** Today's top stories shown on the home page, before "All the news". */
 export const HOME_NEWS_STORIES = 3;
 /** How many stories the page holds at most, counting the ones behind "More stories". */
