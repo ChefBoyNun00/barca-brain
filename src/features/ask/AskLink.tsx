@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { TextKey, TextVars } from "@/i18n/dictionary";
+import { ASK_IS_OPEN } from "@/config/ai";
 import { useT } from "@/i18n/language";
 
 type AskLinkProps = {
@@ -13,9 +14,11 @@ type AskLinkProps = {
   children: ReactNode;
 };
 
-/** Opens /ask with a question already typed, so a Hebrew reader asks in Hebrew. */
+/** Opens /ask with a question already typed, so a Hebrew reader asks in Hebrew. Hidden while ASK_IS_OPEN is false. */
 export function AskLink({ question, vars, className, children }: AskLinkProps) {
   const t = useT();
+  // While Ask is "coming soon", the "ask about this" links are not shown at all.
+  if (!ASK_IS_OPEN) return null;
   return (
     <Link href={{ pathname: "/ask", query: { q: t(question, vars) } }} className={className}>
       {children}

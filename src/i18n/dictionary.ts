@@ -198,6 +198,10 @@ const en = {
   "ask.launch": "Ask Blaugrana",
   "ask.title": "Ask Blaugrana",
   "ask.close": "Close",
+  "ask.soon.badge": "Soon",
+  "ask.soon.title": "Ask Blaugrana – coming soon",
+  "ask.soon.body": "An AI helper for questions about the season, and a translator for the Spanish press. We are opening it to everyone soon.",
+  "ask.soon.cta": "Meanwhile, today's news",
 
   "lost.kicker": "404 · Page not found",
   "lost.title": "Offside!",
@@ -1228,6 +1232,10 @@ const he: Record<TextKey, string> = {
   "ask.launch": "שאלו את בלאוגרנה",
   "ask.title": "שאלו את בלאוגרנה",
   "ask.close": "סגירה",
+  "ask.soon.badge": "בקרוב",
+  "ask.soon.title": "שאלו את בלאוגרנה – בקרוב",
+  "ask.soon.body": "עוזר AI לשאלות על העונה, ומתרגם לעיתונות הספרדית. אנחנו פותחים אותו לכולם בקרוב.",
+  "ask.soon.cta": "בינתיים, החדשות של היום",
 
   "lost.kicker": "404 · הדף לא נמצא",
   "lost.title": "נבדל!",

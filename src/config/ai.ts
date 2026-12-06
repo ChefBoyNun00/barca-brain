@@ -1,5 +1,13 @@
 // Models and limits for everything that calls Claude. Change these here, never in logic.
 
+/**
+ * Is Ask Blaugrana open to every visitor? While false, the site shows it as "coming soon": the
+ * corner button and /ask show a short note instead of the chat, and the "ask about this" links
+ * are hidden. The API keeps its access code either way. Before turning this on: remove the
+ * ASK_ACCESS_CODE requirement in production and check DAILY_REQUEST_BUDGET / ASK_REQUESTS_PER_HOUR.
+ */
+export const ASK_IS_OPEN = false;
+
 /** Ask Blaugrana: per docs/05_ASK_BARCA_AI.md, Sonnet by default. */
 export const ASK_MODEL = "claude-sonnet-5-5";
 
