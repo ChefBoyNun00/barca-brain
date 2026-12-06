@@ -123,6 +123,14 @@ export const INTRO_STORAGE_KEY = "barca-brain:intro";
 export const LANGUAGE_STORAGE_KEY = "barca-brain:language";
 
 /**
+ * The language a first-time visitor gets, before they choose one. Hebrew, because the app is
+ * launched in Israel: a fan arriving from the Hebrew ad must land in Hebrew. Anyone who picks
+ * English keeps English, since their choice is saved under LANGUAGE_STORAGE_KEY.
+ * Must be one of LANGUAGES in src/i18n/dictionary.ts (a test checks this).
+ */
+export const DEFAULT_LANGUAGE = "he";
+
+/**
  * The official club, linked from the foot of every page so the app sits inside the wider Barça
  * world. Checked on 2026-11-09; the club has no Hebrew site, so every language gets English.
  */
