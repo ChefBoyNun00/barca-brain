@@ -955,6 +955,40 @@ body {
   margin-bottom: 2rem;
 }
 
+/* Ask Blaugrana while it is "coming soon" (ASK_IS_OPEN = false). */
+.ask-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 34rem;
+  padding: 1.5rem 0;
+}
+
+.ask-soon-body {
+  margin: 0;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.ask-soon-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius-pill);
+  color: var(--gold-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Inside the night-coloured corner button the badge needs the light gold. */
+.ask-soon-badge-inline {
+  margin-inline-start: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  color: var(--gold-soft);
+}
+
 /* The floating Ask button: a night pill with a gold edge instead of a yellow slab. */
 .ask-launch {
   color: var(--ivory);
