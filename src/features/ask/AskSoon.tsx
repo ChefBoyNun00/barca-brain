@@ -13,7 +13,6 @@ export function AskSoon() {
   return (
     <div className="ask-soon">
       <span className="ask-soon-badge">{t("ask.soon.badge")}</span>
-      <h2 className="ask-soon-title">{t("ask.soon.title")}</h2>
       <p className="ask-soon-body">{t("ask.soon.body")}</p>
       <Link href="/news" className="btn-primary">
         {t("ask.soon.cta")}
