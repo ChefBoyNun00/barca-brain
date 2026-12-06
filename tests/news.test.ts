@@ -19,6 +19,7 @@ import {
   getLatestBriefing,
   getRecentArticles,
   getRecentMedia,
+  getSitemapStories,
   getStoryPage,
   getStoryWriteups,
   searchArticles,
@@ -494,6 +495,24 @@ describe("the news job", () => {
     const fourth = feedArticle({ url: "https://a.test/4", title: "Barça noticia 4" });
     expect((await run(providerOf([...three, fourth]), ai)).storiesWritten).toBe(1);
     expect((await getStoryPage(created.database, "barca-win", 10)).writeup?.articleCount).toBe(4);
+  });
+
+  it("lists a story in the sitemap only while its page works", async () => {
+    await run(providerOf(three), fakeAi());
+    expect(await getSitemapStories(created.database, 10)).toEqual([
+      { topic: "barca-win", writtenAt: expect.any(Date) },
+    ]);
+    expect(await getSitemapStories(created.database, 0)).toEqual([]);
+
+    // A label that cannot be an address, though it has coverage.
+    await created.pg.exec("update news_stories set topic = 'Barça win'; update news_articles set topic = 'Barça win'");
+    expect(await getSitemapStories(created.database, 10)).toEqual([]);
+
+    // Written up, but every article about it was judged off-topic.
+    await created.pg.exec(
+      "update news_stories set topic = 'barca-win'; update news_articles set topic = 'barca-win', is_relevant = false",
+    );
+    expect(await getSitemapStories(created.database, 10)).toEqual([]);
   });
 
   it("never writes a story for a catch-all topic", async () => {

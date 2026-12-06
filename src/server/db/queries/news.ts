@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PRESS_SIDES, SCOOP_JOURNALISTS, type FeedKind, type PressSide } from "@/config/news";
+import { STORY_TOPIC_PATTERN } from "@/config/site";
 import {
   NEWS_CATEGORIES,
   NEWS_CERTAINTIES,
@@ -239,4 +240,30 @@ export async function getStoryPage(db: Db, topic: string, limit: number) {
     ),
   ]);
   return { writeup: toWriteups(stories.rows)[0] ?? null, articles: toArticles(articles.rows) };
+}
+
+const SitemapStoryRowSchema = z.object({ topic: z.string(), written_at: z.coerce.date() });
+
+/**
+ * Stories worth a search engine's visit, newest first: written up, and with coverage left, since
+ * a story page without any is "not found".
+ */
+export async function getSitemapStories(
+  db: Db,
+  limit: number,
+): Promise<{ topic: string; writtenAt: Date }[]> {
+  const { rows } = await db.query(
+    `select topic, written_at from news_stories story
+     where topic ~ $2 and exists (
+       select 1 from news_articles article
+       where article.topic = story.topic and article.kind = 'article'
+         and article.is_relevant is not false)
+     order by latest_article_at desc
+     limit $1`,
+    [limit, STORY_TOPIC_PATTERN],
+  );
+  return z
+    .array(SitemapStoryRowSchema)
+    .parse(rows)
+    .map((row) => ({ topic: row.topic, writtenAt: row.written_at }));
 }
