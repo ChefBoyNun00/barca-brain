@@ -497,7 +497,7 @@ export const NEWS_TOP_SIDE_STORIES = 3;
  * page, so a change to the writing style reaches them too. Move it to the moment new story prompts go
  * live. Never a future time: every run until then would rewrite, and pay for, the same stories.
  */
-export const NEWS_STYLE_SINCE = new Date("2026-12-06T17:00:00Z");
+export const NEWS_STYLE_SINCE = new Date("2026-12-06T17:28:00Z");
 /** Today's top stories shown on the home page, before "All the news". */
 export const HOME_NEWS_STORIES = 3;
 /** How many stories the page holds at most, counting the ones behind "More stories". */

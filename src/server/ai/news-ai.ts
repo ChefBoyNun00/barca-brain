@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { NEWS_MAX_OUTPUT_TOKENS, NEWS_MODEL } from "@/config/ai";
+import { HEBREW_MODEL, NEWS_MAX_OUTPUT_TOKENS, NEWS_MODEL } from "@/config/ai";
 import { NEWS_CATEGORIES, NEWS_CERTAINTIES } from "@/domain/news";
 import type { NewsAi } from "@/server/news/types";
 import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "./prompts/news.v4";
@@ -131,7 +131,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
 
     async headlinesToHebrew(headlines) {
       const response = await client.messages.parse({
-        model: NEWS_MODEL,
+        model: HEBREW_MODEL,
         max_tokens: NEWS_MAX_OUTPUT_TOKENS,
         system: HEADLINES_TO_HEBREW_PROMPT,
         output_config: { effort: "low", format: zodOutputFormat(HebrewHeadlinesSchema) },
@@ -150,7 +150,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
 
     async storyToHebrew(story) {
       const response = await client.messages.parse({
-        model: NEWS_MODEL,
+        model: HEBREW_MODEL,
         max_tokens: NEWS_MAX_OUTPUT_TOKENS,
         system: STORY_TO_HEBREW_PROMPT,
         output_config: { effort: "low", format: zodOutputFormat(WriteupTextSchema) },
@@ -167,7 +167,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
 
     async briefingToHebrew(briefing) {
       const response = await client.messages.parse({
-        model: NEWS_MODEL,
+        model: HEBREW_MODEL,
         max_tokens: NEWS_MAX_OUTPUT_TOKENS,
         system: BRIEFING_TO_HEBREW_PROMPT,
         output_config: { effort: "low", format: zodOutputFormat(BriefingSchema) },
