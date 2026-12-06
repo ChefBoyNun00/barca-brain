@@ -4,9 +4,11 @@ import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { ASK_IS_OPEN } from "@/config/ai";
 import { BARCA_CREST_URL } from "@/config/display";
 import { useT } from "@/i18n/language";
 import { AskChat } from "./AskChat";
+import { AskSoon } from "./AskSoon";
 import { suggestionsFor } from "./page-suggestions";
 
 function Drawer() {
@@ -37,7 +39,10 @@ function Drawer() {
     <>
       <button type="button" className="ask-launch" onClick={open}>
         <Image src={BARCA_CREST_URL} alt="" width={28} height={28} unoptimized />
-        <span>{t("ask.launch")}</span>
+        <span>
+          {t("ask.launch")}
+          {!ASK_IS_OPEN && <span className="ask-soon-badge ask-soon-badge-inline">{t("ask.soon.badge")}</span>}
+        </span>
       </button>
 
       <dialog
@@ -58,11 +63,14 @@ function Drawer() {
           </button>
         </div>
         <div className="ask-drawer-body">
-          {everOpened && (
-            <Suspense fallback={null}>
-              <AskChat suggestions={suggestionsFor(pathname)} readQuestionFromUrl={false} />
-            </Suspense>
-          )}
+          {everOpened &&
+            (ASK_IS_OPEN ? (
+              <Suspense fallback={null}>
+                <AskChat suggestions={suggestionsFor(pathname)} readQuestionFromUrl={false} />
+              </Suspense>
+            ) : (
+              <AskSoon />
+            ))}
         </div>
       </dialog>
     </>

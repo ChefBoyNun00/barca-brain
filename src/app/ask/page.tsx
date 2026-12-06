@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
+import { ASK_IS_OPEN } from "@/config/ai";
 import { AskChat } from "@/features/ask/AskChat";
+import { AskSoon } from "@/features/ask/AskSoon";
 import { T } from "@/i18n/language";
 
 export const metadata: Metadata = {
@@ -23,9 +25,13 @@ export default function Ask() {
           <p className="section-note">
             <T k="ask.kicker" />
           </p>
-          <Suspense fallback={<PageLoader />}>
-            <AskChat />
-          </Suspense>
+          {ASK_IS_OPEN ? (
+            <Suspense fallback={<PageLoader />}>
+              <AskChat />
+            </Suspense>
+          ) : (
+            <AskSoon />
+          )}
         </section>
       </main>
     </>

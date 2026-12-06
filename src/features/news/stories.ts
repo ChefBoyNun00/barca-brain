@@ -1,6 +1,7 @@
 import {
   NEWS_CATCH_ALL_TOPICS,
   NEWS_HEAT_HALF_LIFE_HOURS,
+  NEWS_BYLINE_ORDER,
   NEWS_LEAD_CANDIDATES,
   NEWS_PHOTO_MIN_WIDTH,
   NEWS_PHOTO_PLACEHOLDERS,
@@ -60,6 +61,13 @@ const CATCH_ALL_TOPICS = new Set(NEWS_CATCH_ALL_TOPICS);
 
 const unique = <T>(items: T[]) => [...new Set(items)];
 
+const BYLINE_RANK = new Map(NEWS_BYLINE_ORDER.map((outlet, index) => [outlet, index]));
+
+/** Best-known outlets first, so a byline never leads with an aggregator; the rest keep their order. */
+const bylineRank = (outlet: string) => BYLINE_RANK.get(outlet) ?? BYLINE_RANK.size;
+const inBylineOrder = (outlets: string[]) =>
+  [...outlets].sort((a, b) => bylineRank(a) - bylineRank(b));
+
 /** Articles arrive newest first. Untranslated ones have no topic, so each stands alone. */
 export function groupStories(articles: NewsArticle[]): Story[] {
   const groups = new Map<string, NewsArticle[]>();
@@ -80,7 +88,7 @@ export function groupStories(articles: NewsArticle[]): Story[] {
         id,
         lead: pickLead(coverage),
         coverage,
-        outlets: unique(coverage.map((article) => article.outlet)),
+        outlets: inBylineOrder(unique(coverage.map((article) => article.outlet))),
         sides: unique(coverage.map((article) => article.pressSide)),
         players: unique(coverage.flatMap((article) => article.playerNames)),
         latestAt,

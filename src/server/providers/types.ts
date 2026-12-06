@@ -7,6 +7,7 @@ import type {
   DomainStanding,
 } from "@/domain/football";
 import type { FetchedMatchRoom } from "@/domain/match-room";
+import type { FetchedMatchFacts, ListedMatch } from "@/domain/match-stats";
 
 /** The contract between ingest and any football API. Only domain types cross it. */
 export interface FootballProvider {
@@ -60,6 +61,23 @@ export interface MatchRoomProvider {
   name: string;
   /** `warnings` names sections that could not be read; those come back as null. */
   getBarcaMatchRooms(): Promise<{ rooms: FetchedMatchRoom[]; warnings: string[] }>;
+}
+
+/** Match reports (team and player numbers, shots, passing) and head-to-heads, for any team. */
+export interface MatchStatsProvider {
+  name: string;
+  /** The provider's own id for Barça. */
+  barcaExternalId: string;
+  /** Every match of a team's season the source lists, played or not, told from that team. */
+  listTeamMatches(teamExternalId: string): Promise<ListedMatch[]>;
+  /**
+   * `played` asks for the full report as well. Sections that could not be read come back as
+   * null and are named in `warnings`.
+   */
+  getMatchFacts(
+    match: { matchExternalId: string; teamExternalId: string; played: boolean },
+    warnings: string[],
+  ): Promise<FetchedMatchFacts>;
 }
 
 export type FeedArticle = {

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { LANGUAGE_STORAGE_KEY as STORAGE_KEY } from "@/config/display";
+import { FIRST_VISIT_LANGUAGE } from "./first-visit";
 import {
   LANGUAGES,
   RTL_LANGUAGES,
@@ -16,9 +17,10 @@ const CHANGE_EVENT = "barca-brain:language-change";
 function read(): Language {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return LANGUAGES.find((language) => language === stored) ?? "en";
+    return LANGUAGES.find((language) => language === stored) ?? FIRST_VISIT_LANGUAGE;
   } catch {
-    return "en";
+    // Storage blocked (some private modes): no saved choice, so the first-visit language.
+    return FIRST_VISIT_LANGUAGE;
   }
 }
 
@@ -31,7 +33,10 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** The chosen language. The server and the first paint are English, then it switches. */
+/**
+ * The chosen language, or FIRST_VISIT_LANGUAGE if none was chosen. The server always renders
+ * English; the layout script hides the page until the switch, so a Hebrew reader never sees English.
+ */
 export function useLanguage(): Language {
   return useSyncExternalStore(subscribe, read, () => "en");
 }

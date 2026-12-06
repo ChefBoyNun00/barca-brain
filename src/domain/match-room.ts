@@ -63,6 +63,11 @@ export type MatchRoomEvent = {
 export type MatchRoomDetails = {
   barca: TeamSheet | null;
   opponent: TeamSheet | null;
+  /**
+   * Whether the team sheets are the source's guess or the announced teams.
+   * Null when the source did not say (and for rooms saved before this was recorded).
+   */
+  lineupKind: "predicted" | "confirmed" | null;
   events: MatchRoomEvent[] | null;
   playerOfTheMatch: { name: string; rating: number | null; forBarca: boolean } | null;
   stadium: string | null;

@@ -332,14 +332,74 @@ export type ScoopJournalist = (typeof SCOOP_JOURNALISTS)[number]["id"];
 /** Pinned fan threads that are always there and say nothing new. */
 export const FAN_THREAD_SKIP = /open thread|daily discussion|weekly|megathread|rules/i;
 
-/** Sites built on recycled transfer gossip, which add noise and no reporting. */
-export const BLOCKED_OUTLETS = new Set([
-  "Fichajes.com",
-  "Fichajes.net",
-  "Todofichajes.com",
-  // Machine-translated copies of other outlets' stories, found in the Hebrew results.
-  "Vietnam.vn",
-]);
+/**
+ * Outlets a Google News search may bring in. Searches also return spam sites, machine-translated
+ * copies and gossip mills (cwibc.co.id, Vietnam.vn, Fichajes.com), and a new one appears every
+ * week, so a list of what to block could never keep up: anything not named here is dropped. A
+ * feed of our own (an outlet set on the feed) is always trusted. Names match whatever the accents,
+ * capitals or spaces ("Barca Universal" is "Barça Universal"). The news job reports each outlet it
+ * dropped, so one that deserves a place can be added here.
+ */
+const SEARCH_OUTLETS = [
+  // Spain and Catalonia
+  "Mundo Deportivo", "SPORT", "Diario AS", "AS", "MARCA", "El País", "EL PAÍS", "El Mundo",
+  "La Vanguardia", "El Periódico", "El Nacional.cat", "Crónica Global", "Diari ARA", "Ara",
+  "RAC1", "Catalunya Ràdio", "3Cat", "TV3", "Cadena SER", "COPE", "Onda Cero", "RTVE.es", "RTVE",
+  "Europa Press", "EFE", "Agencia EFE", "ABC", "El Debate", "OkDiario", "El Español",
+  "El Confidencial", "20minutos", "La Razón", "Relevo", "Relevo Deportes", "El Desmarque",
+  "Estadio Deportivo", "Superdeporte", "DAZN", "Movistar Plus+", "Eurosport", "Goal.com",
+  "Sports Illustrated", "Yahoo", "DXT Campeón", "La Opinión A Coruña", "La Voz de Galicia",
+  "Riazor.org", "La Provincia", "El Triangle", "CatalunyaPress", "LALIGA official website",
+  "LaLiga", "RC Deportivo", "Página oficial del Atlético de Madrid", "Club Atlético de Madrid",
+  "Infobae", "Libertad Digital", "El Correo", "Levante-EMV", "Diario de Sevilla", "ESPN Deportes",
+  "EFE - Agencia de noticias", "El Periódico de España", "Faro de Vigo", "heraldo.es",
+  "Diario de Mallorca", "Segre.com", "El Món", "elDiario.es", "LaSexta", "Antena 3 Noticias",
+  "El Economista", "Las Provincias", "Información", "TUDN", "Diario Córdoba", "Deia",
+  "Noticias de Navarra", "El Diario Vasco", "La Opinión de Málaga", "Canarias7",
+  "Diario de Navarra", "Real Madrid CF | Web Oficial", "Athletic Club", "Villarreal CF",
+  "RCD Espanyol", "Levante UD", "Deportivo de La Coruña", "RFEF", "Liga F", "Catalan News",
+  "la Repubblica",
+  // The club itself
+  "FC Barcelona", "FC Barcelona Website", "Official FC Barcelona Website",
+  // English
+  "The Athletic", "The New York Times", "BBC Sport", "BBC", "The Guardian", "ESPN", "Reuters",
+  "Associated Press", "AP News", "Sky Sports", "The Independent", "The Telegraph",
+  "Daily Mail", "Mirror", "Evening Standard", "talkSPORT", "TNT Sports", "CBS Sports",
+  "Fox Sports", "beIN SPORTS", "GOAL", "OneFootball", "Football España", "Football Italia",
+  "Get Spanish Football News", "Barça Universal", "Barça Blaugranes", "Barca Blaugranes",
+  "Into the Calderon", "Yahoo Sports", "Transfermarkt", "WhoScored.com", "BeSoccer Livescore",
+  "Forbes", "The Straits Times", "UEFA.com", "UEFA", "FIFA", "Football365", "TEAMtalk",
+  "The Sun", "FourFourTwo", "The Times", "Bleacher Report", "Al Jazeera", "France 24",
+  "Metro.co.uk", "USA Today", "New York Post", "Euronews.com", "Sport Witness", "i24NEWS",
+  "The Jerusalem Post", "CNA", "RTE.ie", "MLSsoccer.com", "TSN", "Managing Madrid",
+  // Israel
+  "ONE", "Sport5", "ספורט 5", "ספורט 1", "ערוץ הספורט", "וואלה ספורט", "וואלה", "ynet",
+  "היום", "ישראל היום", "מעריב", "הארץ", "כאן", "mako", "חדשות 12", "C14", "בארסה מאניה",
+];
+
+/** Every outlet the news job keeps: our own feeds' outlets, plus the searched ones above. */
+export const TRUSTED_OUTLETS: readonly string[] = [
+  ...NEWS_FEEDS.flatMap((feed) => (feed.outlet ? [feed.outlet] : [])),
+  ...SEARCH_OUTLETS,
+];
+
+/**
+ * Who a story's byline names first ("The Athletic and 6 more") when several outlets ran it: the
+ * club, then the best-known names. Anyone not listed follows, newest first.
+ */
+export const NEWS_BYLINE_ORDER = [
+  "FC Barcelona", "FC Barcelona Website", "The Athletic", "BBC Sport", "The Guardian", "ESPN",
+  "Reuters", "Mundo Deportivo", "SPORT", "MARCA", "Diario AS", "El País", "La Vanguardia",
+  "Cadena SER", "RAC1", "COPE", "Sky Sports", "ONE", "Sport5", "ספורט 1", "ynet",
+  "וואלה ספורט",
+];
+
+/**
+ * Merging labels of one story: the job shows the model this many of the newest topics, each with
+ * a few of its headlines, and asks which are the same story.
+ */
+export const NEWS_TOPIC_CHECK_LIMIT = 80;
+export const NEWS_TOPIC_CHECK_HEADLINES = 3;
 
 export const NEWS_USER_AGENT = "BarcaBrain/0.1 (https://github.com/ChefBoyNun00/barca-brain)";
 export const NEWS_REQUEST_TIMEOUT_MS = 15_000;

@@ -69,6 +69,8 @@ const LineupSideSchema = z.object({
 });
 
 export const LineupSchema = z.object({
+  /** "predicted" before the teams are announced, "standard" once they are, "unavailable" with none. */
+  lineupType: z.string().nullish(),
   homeTeam: LineupSideSchema,
   awayTeam: LineupSideSchema,
 });

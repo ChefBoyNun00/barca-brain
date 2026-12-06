@@ -11,6 +11,7 @@ import { LanguageReady } from "@/components/LanguageReady";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
 import { INTRO_STORAGE_KEY, LANGUAGE_STORAGE_KEY } from "@/config/display";
+import { FIRST_VISIT_LANGUAGE } from "@/i18n/first-visit";
 import { LANGUAGES, RTL_LANGUAGES } from "@/i18n/dictionary";
 import "./globals.css";
 // The premium layer: loaded after globals.css so its look wins. See the note at its top.
@@ -75,24 +76,39 @@ const latinFaces = {
 const INTRO_SKIP_SCRIPT = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)})||matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="seen"}}catch(e){}`;
 
 /**
- * Puts the saved language on the page before it paints, so a Hebrew reader never sees the layout
+ * Puts the saved language (or, on a first visit, FIRST_VISIT_LANGUAGE) on the page before it paints, so a Hebrew reader never sees the layout
  * jump from left-to-right to right-to-left. The text itself is still English until the app
  * starts, so it also marks the page as waiting (data-lang-pending), which keeps it hidden until
  * <LanguageReady /> sees the switch. Only our own constants go into it.
  */
-const LANGUAGE_SCRIPT = `try{var l=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)}),d=document.documentElement;if(l&&${JSON.stringify(LANGUAGES)}.indexOf(l)>-1){d.lang=l;d.dir=${JSON.stringify(RTL_LANGUAGES)}.indexOf(l)>-1?"rtl":"ltr";if(l!=="en")d.dataset.langPending=l}}catch(e){}`;
+const LANGUAGE_SCRIPT = `try{var d=document.documentElement,l=null;try{l=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})}catch(e){}if(!(l&&${JSON.stringify(LANGUAGES)}.indexOf(l)>-1))l=${JSON.stringify(FIRST_VISIT_LANGUAGE)};d.lang=l;d.dir=${JSON.stringify(RTL_LANGUAGES)}.indexOf(l)>-1?"rtl":"ltr";if(l!=="en")d.dataset.langPending=l}catch(e){}`;
 
 /** Link previews need full addresses. Vercel tells us the live one; locally it is localhost. */
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
+/**
+ * Link previews (WhatsApp, LinkedIn, Facebook) in Hebrew, for the Israel launch. The picture is a
+ * still made in the ad's style (public/og-he.jpg; photo by Jordi Roca, CC BY-SA 2.0, on /credits).
+ * The live English season card is still at /card/season for anyone who wants to share it.
+ */
+const SHARE_TITLE = "Barça Brain · כל החדשות של בארסה, בעברית";
+const SHARE_DESCRIPTION = "החדשות של בארסה מכל העיתונות, מסוכמות בעברית ומתעדכנות כל שעה. תוצאות, טבלה ותובנות. חינם.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Barça Brain",
-  description: "An FC Barcelona app you can talk to.",
-  openGraph: { images: ["/card/season"], siteName: "Barça Brain" },
-  twitter: { card: "summary_large_image" },
+  description: SHARE_DESCRIPTION,
+  openGraph: {
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [{ url: "/og-he.jpg", width: 1200, height: 630, alt: "Barça Brain: כל החדשות של בארסה, בעברית" }],
+    siteName: "Barça Brain",
+    locale: "he_IL",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SHARE_DESCRIPTION, images: ["/og-he.jpg"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

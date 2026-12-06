@@ -125,3 +125,16 @@ describe("Hebrew content", () => {
     expect(projectEnding(table, [], {}, "he")?.title).toBe("אלופים בהפרש \u206810 נקודות\u2069");
   });
 });
+
+describe("first-visit language", () => {
+  it("is a language the site supports", async () => {
+    const { DEFAULT_LANGUAGE } = await import("@/config/display");
+    const { LANGUAGES } = await import("@/i18n/dictionary");
+    expect(LANGUAGES).toContain(DEFAULT_LANGUAGE);
+  });
+
+  it("is Hebrew for the Israel launch", async () => {
+    const { FIRST_VISIT_LANGUAGE } = await import("@/i18n/first-visit");
+    expect(FIRST_VISIT_LANGUAGE).toBe("he");
+  });
+});

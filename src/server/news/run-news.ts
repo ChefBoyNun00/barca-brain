@@ -13,6 +13,8 @@ import {
   NEWS_STORIES_PER_RUN,
   NEWS_STORY_SOURCES_LIMIT,
   NEWS_TRANSLATE_BATCH_SIZE,
+  NEWS_TOPIC_CHECK_HEADLINES,
+  NEWS_TOPIC_CHECK_LIMIT,
   NEWS_TRANSLATE_PER_RUN,
   type NewsFeed,
 } from "@/config/news";
@@ -20,6 +22,7 @@ import type { Db } from "@/server/db/client";
 import {
   copyHebrewOriginals,
   deleteOldNews,
+  deleteNewsFrom,
   getArticlesWithoutHebrew,
   getBriefingWithoutHebrew,
   getHoursSinceBriefing,
@@ -27,10 +30,13 @@ import {
   getSquadNames,
   getStoriesForBriefing,
   getStoriesWithoutHebrew,
+  getStoredOutlets,
   getStorySources,
+  getTopicsToCheck,
   getTopicsToWrite,
   getUntranslatedArticles,
   insertArticle,
+  mergeTopics,
   saveBriefing,
   saveBriefingHebrew,
   saveHebrewHeadline,
@@ -39,16 +45,30 @@ import {
   saveTranslation,
 } from "@/server/db/queries/news-writes";
 import type { NewsProvider } from "@/server/providers/types";
-import { prepareArticles } from "./prepare";
+import { prepareArticles, untrustedOutlets } from "./prepare";
+import { planMerges } from "./same-stories";
+import { isTrustedOutlet } from "./trusted";
 import type { NewsAi } from "./types";
 
-export type FeedResult = { feed: string; found: number; added: number; error?: string };
+export type FeedResult = {
+  feed: string;
+  found: number;
+  added: number;
+  error?: string;
+  /** Outlets a search found that are not on the trusted list, so were dropped. */
+  untrusted?: string[];
+};
 
 export type NewsRunResult = {
   status: "success" | "failed";
   feeds: FeedResult[];
   translated: number;
   translationErrors: string[];
+  /** Articles removed because their outlet is not trusted. */
+  untrustedRemoved: number;
+  /** Labels folded into another one because they were the same story. */
+  topicsMerged: number;
+  topicMergeError: string | null;
   storiesWritten: number;
   storyErrors: string[];
   briefing: "written" | "not needed" | "skipped" | "failed";
@@ -69,12 +89,14 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 async function collectFeed(db: Db, provider: NewsProvider, feed: NewsFeed, now: Date) {
   try {
-    const articles = prepareArticles(await provider.fetchFeed(feed), feed, now);
+    const fetched = await provider.fetchFeed(feed);
+    const articles = prepareArticles(fetched, feed, now);
     let added = 0;
     for (const article of articles) {
       if (await insertArticle(db, article)) added += 1;
     }
-    return { feed: feed.id, found: articles.length, added };
+    const untrusted = untrustedOutlets(fetched);
+    return { feed: feed.id, found: articles.length, added, ...(untrusted.length > 0 && { untrusted }) };
   } catch (error) {
     return { feed: feed.id, found: 0, added: 0, error: messageOf(error) };
   }
@@ -103,6 +125,27 @@ async function translateNew(db: Db, ai: NewsAi) {
     }
   }
   return { translated, errors };
+}
+
+/**
+ * One story under two labels shows twice on the page, so labels the model says are the same story
+ * are folded into one before the write-ups. A failure only leaves the repeats for the next run.
+ */
+async function mergeSameStories(db: Db, ai: NewsAi) {
+  try {
+    const topics = await getTopicsToCheck(
+      db,
+      NEWS_MAX_AGE_DAYS,
+      NEWS_TOPIC_CHECK_LIMIT,
+      NEWS_TOPIC_CHECK_HEADLINES,
+    );
+    if (topics.length < 2) return { merged: 0, error: null };
+    const merges = planMerges(await ai.sameStories(topics), topics);
+    for (const { into, from } of merges) await mergeTopics(db, into, from);
+    return { merged: merges.reduce((total, merge) => total + merge.from.length, 0), error: null };
+  } catch (error) {
+    return { merged: 0, error: messageOf(error) };
+  }
 }
 
 /** Each story is written on its own, so one failure leaves the rest, and it is retried next run. */
@@ -193,10 +236,18 @@ async function writeHebrew(db: Db, ai: NewsAi | null): Promise<NewsRunResult["he
 export async function runNews({ db, provider, ai, feeds, now = new Date() }: NewsDeps) {
   const feedResults: FeedResult[] = [];
   for (const feed of feeds) feedResults.push(await collectFeed(db, provider, feed, now));
+  // A site that got in before the trusted list existed, or was taken off it, goes at once.
+  const stored = await getStoredOutlets(db);
+  const untrusted = stored.filter((outlet) => !isTrustedOutlet(outlet));
+  // Every outlet failing the check means the list is broken, not that all the press is spam.
+  const untrustedRemoved = untrusted.length < stored.length ? await deleteNewsFrom(db, untrusted) : 0;
 
   const { translated, errors } = ai
     ? await translateNew(db, ai)
     : { translated: 0, errors: [] as string[] };
+  // Only new articles can bring a new label, so nothing to check on a quiet run.
+  const sameStories =
+    ai && translated > 0 ? await mergeSameStories(db, ai) : { merged: 0, error: null };
   const stories = ai
     ? await writeStories(db, ai)
     : { written: 0, errors: [] as string[] };
@@ -210,6 +261,7 @@ export async function runNews({ db, provider, ai, feeds, now = new Date() }: New
     errors.length > 0 ||
     stories.errors.length > 0 ||
     briefing === "failed";
+  // A failed merge is reported but never fails the run either: the repeats show until next time.
   // Hebrew errors are reported but never fail the run: the item shows in English meanwhile, and
   // the next run (an hour later) retries it. A red job for that would only cry wolf.
   return {
@@ -217,6 +269,9 @@ export async function runNews({ db, provider, ai, feeds, now = new Date() }: New
     feeds: feedResults,
     translated,
     translationErrors: errors,
+    untrustedRemoved,
+    topicsMerged: sameStories.merged,
+    topicMergeError: sameStories.error,
     storiesWritten: stories.written,
     storyErrors: stories.errors,
     briefing,
