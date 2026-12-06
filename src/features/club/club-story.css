@@ -15,7 +15,7 @@
   --st-gold: #cfa64e;
   --st-garnet: #a50044;
   --st-blue: #1a5bb0;
-  --st-serif: var(--font-serif), "Times New Roman", serif;
+  --st-title: var(--font-display), sans-serif;
   /* Slow out, no bounce: the easing of something expensive. */
   --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
   /* The site header's height, which is taller on phones (links on a second row). */
@@ -33,10 +33,6 @@
 .story {
   margin-bottom: -11rem;
   padding-bottom: 11rem;
-}
-
-[dir="rtl"] .story {
-  --st-serif: var(--latin-serif), var(--font-serif-he), var(--font-hebrew), serif;
 }
 
 /* Film grain over the whole page: the difference between flat and printed. Under the nav. */
@@ -180,7 +176,7 @@
   .rail-numeral {
     position: relative;
     width: 2.25rem;
-    font-family: var(--st-serif);
+    font-family: var(--st-title);
     font-size: 0.9375rem;
     text-align: center;
   }
@@ -340,9 +336,9 @@
 .cover-title {
   margin-top: 1.75rem;
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
   font-size: clamp(3.5rem, 11vw, 9.5rem);
-  font-weight: 400;
+  font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
@@ -438,7 +434,8 @@
   inset-block-start: 2rem;
   inset-inline-end: -1rem;
   color: transparent;
-  font-family: var(--font-serif), serif;
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: clamp(12rem, 30vw, 26rem);
   line-height: 1;
   pointer-events: none;
@@ -481,9 +478,9 @@
 .chapter-title {
   margin-block: 1.25rem 1.75rem;
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
   font-size: clamp(2.5rem, 5.4vw, 4.75rem);
-  font-weight: 400;
+  font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.02em;
 }
@@ -509,9 +506,7 @@
   padding-inline-start: 1.25rem;
   border-inline-start: 1px solid var(--st-gold);
   color: var(--st-muted);
-  font-family: var(--st-serif);
-  font-size: 1.25rem;
-  font-style: italic;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
@@ -523,9 +518,9 @@
 .story-quote blockquote {
   position: relative;
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-style: italic;
   line-height: 1.3;
 }
 
@@ -673,9 +668,9 @@
 .mes-quote {
   display: block;
   color: var(--st-ink);
-  font-family: var(--font-serif), serif;
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: clamp(3rem, 7vw, 6rem);
-  font-style: italic;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -687,7 +682,8 @@
 
 .mes-meaning {
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: 1.5rem;
   letter-spacing: 0;
   text-transform: none;
@@ -786,9 +782,9 @@
   align-items: center;
   gap: 3.5rem;
   color: var(--st-ink);
-  font-family: var(--font-serif), serif;
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: clamp(2.25rem, 5vw, 4.25rem);
-  font-style: italic;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -1091,9 +1087,9 @@
 .clock-title {
   margin-top: 0.75rem;
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
   font-size: clamp(2rem, 4vw, 3.25rem);
-  font-weight: 400;
+  font-weight: 800;
   line-height: 1.05;
 }
 
@@ -1213,7 +1209,8 @@
 
 .tonight-opponent {
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.05;
 }
@@ -1243,7 +1240,8 @@
   padding-block: 1.75rem;
   border-top: 1px solid var(--st-faint);
   color: var(--st-ink);
-  font-family: var(--st-serif);
+  font-family: var(--st-title);
+  font-weight: 800;
   font-size: clamp(1.5rem, 2.6vw, 2rem);
   text-decoration: none;
 }
@@ -1443,8 +1441,8 @@
 }
 
 .story .moment-year {
-  font-family: var(--st-serif);
-  font-weight: 400;
+  font-family: var(--st-title);
+  font-weight: 800;
   -webkit-text-stroke: 1px rgba(244, 239, 230, 0.3);
 }
 
@@ -1461,8 +1459,8 @@
 }
 
 .story .moment-title {
-  font-family: var(--st-serif);
-  font-weight: 400;
+  font-family: var(--st-title);
+  font-weight: 800;
   text-transform: none;
   color: var(--st-ink);
 }

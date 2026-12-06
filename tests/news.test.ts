@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { NewsFeed } from "@/config/news";
+import { NEWS_STYLE_SINCE, type NewsFeed } from "@/config/news";
 import type { NewsArticle } from "@/domain/news";
 import {
   attachWriteups,
@@ -7,11 +7,14 @@ import {
   hasStoryPage,
   headlineOf,
   isBreaking,
+  keepScores,
   meterStepOf,
+  newestPerOutlet,
   scoopOf,
   findPlayerStories,
   formatStoryAge,
   groupStories,
+  photoOf,
   pickHero,
   topicOf,
 } from "@/features/news/stories";
@@ -23,6 +26,7 @@ import {
   getStoryWriteups,
   searchArticles,
 } from "@/server/db/queries/news";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v4";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
 import { runNews } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";
@@ -467,6 +471,13 @@ describe("the news job", () => {
     );
   });
 
+  it("rewrites a story from before the writing style changed, once", async () => {
+    await run(providerOf(three), fakeAi());
+    await created.pg.exec("update news_stories set written_at = '2026-01-01'");
+    expect((await run(providerOf(three), fakeAi())).storiesWritten).toBeGreaterThan(0);
+    expect((await run(providerOf(three), fakeAi())).storiesWritten).toBe(0);
+  });
+
   it("rewrites a story when some of its coverage is removed", async () => {
     const written: string[] = [];
     const ai = fakeAi({ writeStory: async (topic) => (written.push(topic), writtenStory) });
@@ -636,6 +647,64 @@ function article(id: string, changes: Partial<NewsArticle> = {}): NewsArticle {
   };
 }
 
+describe("choosing a story's photo", () => {
+  const photo = (articles: NewsArticle[]) => photoOf(groupStories(articles)[0]!)?.url;
+
+  it("skips an outlet's stand-in for the next outlet's real photo", () => {
+    expect(
+      photo([
+        article("a", { imageUrl: "https://img.test/files/og_thumbnail/images/default.jpg" }),
+        article("b", { outlet: "MARCA", imageUrl: "https://img.test/real.jpg" }),
+      ]),
+    ).toBe("https://img.test/real.jpg");
+  });
+
+  it("has no photo when every outlet sent a stand-in", () => {
+    expect(photo([article("a", { imageUrl: "https://img.test/images/default.jpg" })])).toBeUndefined();
+  });
+
+  it("asks for the big version of a known thumbnail", () => {
+    expect(photo([article("a", { imageUrl: "https://ichef.bbci.co.uk/ace/standard/240/x.jpg" })])).toBe(
+      "https://ichef.bbci.co.uk/ace/standard/976/x.jpg",
+    );
+  });
+
+  it("prefers this story's own photo over a file photo used on another story", () => {
+    const file = "https://img.test/2026/11/stadium-1024x683.jpg";
+    const stories = groupStories([
+      article("a", { imageUrl: file }),
+      article("b", { outlet: "MARCA", imageUrl: "https://img.test/own.jpg" }),
+      article("c", { topic: "pedri", imageUrl: file }),
+    ]);
+    expect(photoOf(stories.find((story) => story.id === "rashford")!)?.url).toBe("https://img.test/own.jpg");
+    // With nothing better, the file photo still beats no photo.
+    expect(photoOf(stories.find((story) => story.id === "pedri")!)?.url).toBe(file);
+  });
+
+  it("prefers a large photo over a small one", () => {
+    expect(
+      photo([
+        article("a", { imageUrl: "https://img.test/x.jpg?width=240" }),
+        article("b", { outlet: "MARCA", imageUrl: "https://img.test/y-1024x576.jpg" }),
+      ]),
+    ).toBe("https://img.test/y-1024x576.jpg");
+  });
+});
+
+describe("showing a story", () => {
+  it("keeps a score in one piece, and leaves other dashes alone", () => {
+    expect(keepScores("won 4–1 in a ten-man game")).toBe("won 4\u2060–\u20601 in a ten-man game");
+    expect(keepScores("הגיע ל-100")).toBe("הגיע ל-100");
+  });
+
+  it("lists each outlet once, by its newest report", () => {
+    const old = article("old", { outlet: "SPORT", publishedAt: new Date("2026-12-05T10:00:00Z") });
+    const fresh = article("fresh", { outlet: "SPORT", publishedAt: new Date("2026-12-06T10:00:00Z") });
+    const other = article("other", { outlet: "MARCA" });
+    expect(newestPerOutlet([old, other, fresh]).map(({ id }) => id)).toEqual(["fresh", "other"]);
+  });
+});
+
 describe("grouping stories", () => {
   const mixed = [
     article("a"),
@@ -745,6 +814,19 @@ describe("grouping stories", () => {
     expect(formatStoryAge(hoursAgo(0), now)).toBe("1m ago");
     expect(formatStoryAge(hoursAgo(3), now)).toBe("3h ago");
     expect(formatStoryAge(hoursAgo(50), now)).toBe("2d ago");
+  });
+});
+
+describe("the writing style", () => {
+  it("starts in the past, or every run would rewrite every story", () => {
+    expect(NEWS_STYLE_SINCE.getTime()).toBeLessThan(Date.now());
+  });
+
+  it("really replaces the rules that asked for an outlet's name in the text", () => {
+    // news.v4 edits v3 by replacing phrases: if v3's words ever differ, the replace does nothing.
+    expect(TRANSLATE_NEWS_PROMPT).toContain('Never write "according to"');
+    expect(TRANSLATE_NEWS_PROMPT).not.toContain("according to a report");
+    expect(WRITE_BRIEFING_PROMPT).not.toContain("name that outlet");
   });
 });
 

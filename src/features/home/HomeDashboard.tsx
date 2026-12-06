@@ -6,7 +6,7 @@ import { T } from "@/i18n/language";
 import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
-import { ReaderItem } from "../news/Reader";
+import { ReaderCard } from "../news/Reader";
 import { orderForReader } from "../news/stories";
 import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";
@@ -78,9 +78,9 @@ export async function HomeDashboard() {
               <T k="home.allNews" />
             </Link>
           </div>
-          <ol className="rd-list">
+          <ol className="rd-row" data-size={headlines.stories.length}>
             {headlines.stories.map((story) => (
-              <ReaderItem key={story.id} story={story} squad={headlines.squad} now={now} />
+              <ReaderCard key={story.id} story={story} squad={headlines.squad} now={now} />
             ))}
           </ol>
         </section>

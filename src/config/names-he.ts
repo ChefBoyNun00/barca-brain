@@ -28,6 +28,7 @@ export const PERSON_NAMES_HE: Record<string, HebrewName> = {
   Gavi: { full: "גאבי" },
   "Brian Fariñas": { full: "בריאן פארינייאס" },
   "Alejandro Balde": { full: "אלחנדרו באלדה" },
+  "Álex Balde": { full: "אלחנדרו באלדה" },
   "Dominik Livaković": { full: "דומיניק ליבאקוביץ׳" },
   "Wojciech Szczęsny": { full: "וויצ׳ך שצ׳סני" },
   "Álex Campos": { full: "אלכס קמפוס" },

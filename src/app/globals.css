@@ -5219,61 +5219,6 @@ html[lang="he"] .hero-title {
   }
 
   /* What the world is running that Israel has not */
-
-
-  .podcasts {
-    margin-top: 3rem;
-  }
-
-  .podcast-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-    gap: 0.875rem;
-    margin-top: 1.25rem;
-  }
-
-  .podcast {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    padding: 1rem;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
-
-  .podcast-show {
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: var(--barca-garnet);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .podcast-title {
-    display: -webkit-box;
-    overflow: hidden;
-    font-weight: 700;
-    line-height: 1.35;
-    color: var(--text-heading);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  .podcast-title:hover {
-    text-decoration: underline;
-  }
-
-  .podcast-age {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-  }
-
-  .podcast audio {
-    width: 100%;
-    margin-top: auto;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

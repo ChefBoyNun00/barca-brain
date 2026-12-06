@@ -50,18 +50,15 @@
   --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
   --hdr-h: 64px;
 
-  --font-caption: var(--font-mono), ui-monospace, monospace;
+  /* Captions and labels: the reading font. One pair for the whole app (see layout.tsx). */
+  --font-caption: var(--font-inter), system-ui, sans-serif;
   /* Film grain: grey noise drawn at 7% strength inside the image, so it can sit on any surface. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
 }
 
-/* Hebrew has no typewriter face, so captions are set wholly in Noto Sans Hebrew. Not Plex Mono
-   first: the spaces would come from the typewriter face and open wide gaps between Hebrew words. */
-[dir="rtl"] {
-  --font-caption: var(--font-hebrew), sans-serif;
-}
-
 body {
+  /* The news stage runs to the window's edge (50vw), which counts the scrollbar as width. */
+  overflow-x: clip;
   background-color: var(--stone);
   background-image: var(--grain);
   background-size: 180px;
@@ -216,7 +213,8 @@ body {
   .hdr-links {
     order: 3;
     flex-basis: 100%;
-    margin-inline: calc(-1 * clamp(1rem, 3vw, 2.5rem));
+    /* Out to the window's edge: exactly .hdr-inner's padding, or tablets scroll sideways. */
+    margin-inline: -1rem;
     overflow-x: auto;
     scrollbar-width: none;
     mask-image: linear-gradient(90deg, #000 85%, transparent);
@@ -232,7 +230,7 @@ body {
 
   .hdr-links ul {
     justify-content: flex-start;
-    padding-inline: calc(clamp(1rem, 3vw, 2.5rem) - 0.875rem);
+    padding-inline: 0.125rem;
   }
 
   /* The language switch lives in the full menu on phones; the bar has no room for it. */
@@ -477,12 +475,12 @@ body {
         .leaders,
         .board-month-title,
         .rd-item,
+        .rd-card,
         .rd-brief,
         .weave-section .page-gutter > *,
         .poster-inner > *,
         .room > *,
         .credits > *,
-        .podcast,
         table,
         figure
       ) {
@@ -1177,69 +1175,86 @@ body {
 
 /* ==========================================================================
    The news reader (src/features/news/Reader.tsx)
-   One centred column, like a well-made magazine: serif headlines, quiet captions,
+   One centred column, like a well-made magazine: bold headlines, quiet captions,
    the outlet's photo credited on the photo. Nothing ranked with bars or coloured badges.
    ========================================================================== */
 
 :root {
-  --font-read: var(--font-serif), Georgia, "Times New Roman", serif;
+  /* News headlines are set in the same face as the home page and every other page title. */
+  --font-read: var(--font-display), sans-serif;
   --read-width: 46rem;
+  /* The news page is a front page, as wide as the site's other pages. */
+  --front-width: 76rem;
 }
 
-/* Hebrew news reads in Frank Ruhl Libre, the newspaper letter (see serif-fonts.ts), at 500:
-   Hebrew serifs at 400 have hairline strokes that fade on screen. Instrument Serif only comes in
-   400, so font-synthesis stops the browser drawing a fake bold on Latin names. */
-[dir="rtl"] {
-  --font-read: var(--latin-serif), var(--font-news-he), var(--font-hebrew), serif;
+/* One weight for every news headline, English and Hebrew. */
+:is(.rd-masthead-title, .stage-title, .rd-card-title, .rd-item-title, .rd-brief-headline, .home-news-head .section-title, .sp-quote blockquote) {
+  font-family: var(--font-read);
+  font-weight: 800;
 }
 
-[dir="rtl"] :is(.rd-masthead-title, .rd-brief-headline, .rd-lead-title, .rd-item-title, .home-news-head .section-title, .sp-title, .sp-quote blockquote) {
-  font-weight: 500;
-  font-synthesis: none;
+/* ---------- The news page is white paper ----------
+   Clean like a good sports magazine: white ground, near-black bold headlines, grey captions.
+   The ground is painted on the news sections themselves, never on <body>, so it cannot follow
+   the reader onto another page (Next keeps the last page hidden in the DOM after navigating). */
+
+.rd-page,
+.home-news {
+  --text-heading: #121117;
+  --text-secondary: #5f5b66;
+  --line-warm: #e8e4dd;
+  color: var(--text-secondary);
+  background: #fff;
+  /* The column keeps the site's 1200px edges; the white runs out to both sides of the window. */
+  box-shadow: 0 0 0 100vmax #fff;
+  clip-path: inset(0 -100vmax);
 }
 
 .rd-page > *,
 .home-news > * {
-  max-width: var(--read-width);
+  max-width: var(--front-width);
   margin-inline: auto;
 }
 
 .rd-masthead {
-  padding-block: clamp(2.5rem, 7vw, 4.5rem) 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-block: clamp(1.25rem, 2.5vw, 1.75rem) calc(0.5rem + 1px);
+  /* Overlaps the tabs by a pixel, so no white hairline shows between the two dark bands. */
+  margin-bottom: -1px;
 }
 
-/* The date sits over the faded photo, where plain garnet dipped to 4.4:1: one step deeper here. */
 .rd-masthead .eyebrow {
-  color: color-mix(in srgb, var(--barca-garnet) 80%, #000);
+  color: var(--gold-soft);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.rd-masthead .eyebrow::before {
+  content: none;
 }
 
 .rd-masthead-title {
-  margin-top: 0.75rem;
-  color: var(--text-heading);
-  font-family: var(--font-read);
-  font-size: clamp(3rem, 8vw, 5.25rem);
-  font-weight: 400;
+  order: -1;
+  color: var(--ivory);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
   line-height: 1;
-  letter-spacing: -0.02em;
 }
 
-[dir="rtl"] .rd-masthead-title {
-  letter-spacing: 0;
-  line-height: 1.1;
-}
 
-.rd-masthead-intro {
-  margin-top: 1rem;
-  font-size: 1.0625rem;
-}
-
-/* The two editions as quiet text tabs with an underline, not big coloured boxes. */
 .edition-switch {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.75rem;
-  margin-bottom: 0.5rem;
-  border-bottom: 1px solid var(--line-warm);
+  gap: 0 1.5rem;
+  margin-top: 0;
+  position: relative;
+  z-index: 2;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.16);
 }
 
 .edition-switch .edition-tab,
@@ -1250,7 +1265,7 @@ body {
   min-height: var(--tap);
   padding: 0;
   margin-bottom: -1px;
-  color: var(--text-secondary);
+  color: rgba(244, 239, 230, 0.72);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -1260,17 +1275,17 @@ body {
 }
 
 .edition-switch .edition-tab[aria-current="page"] {
-  color: var(--text-heading);
-  border-bottom-color: var(--text-heading);
+  color: var(--ivory);
+  border-bottom-color: var(--gold-soft);
 }
 
 .edition-switch .edition-label {
   color: inherit;
-  font-family: var(--font-caption);
-  font-size: 0.75rem;
+  font-family: inherit;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .edition-switch .edition-note {
@@ -1281,62 +1296,74 @@ body {
   transform: scale(0.7);
 }
 
-/* In brief: the whole morning in a few lines. */
-.rd-brief {
-  margin-block: 2rem 1rem;
-  padding: 1.5rem 1.75rem;
-  background: var(--paper);
-  border: 1px solid var(--line-warm);
-  border-radius: var(--radius-md);
+/* ---------- The label over each headline ----------
+   The topic in one of the club's colours, as a word, not a coloured box; then how solid it is.
+   Gold is too light to read on white, so club stories take a deep ochre from the same family. */
+
+.rd-topic[data-topic] {
+  --topic: var(--text-secondary);
 }
 
-.rd-brief-headline {
-  margin-top: 0.75rem;
-  color: var(--text-heading);
-  font-family: var(--font-read);
-  font-size: 1.5rem;
-  line-height: 1.25;
+.rd-topic[data-topic="match"] {
+  --topic: var(--barca-garnet);
 }
 
-.rd-brief-list {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding-inline-start: 1.1rem;
-  list-style: "–  ";
-  font-size: 0.9875rem;
-  line-height: 1.6;
+.rd-topic[data-topic="transfers"] {
+  --topic: var(--barca-blue);
 }
 
-/* Shared bits of a story: what it is, how solid, who and when. */
+.rd-topic[data-topic="club"] {
+  --topic: #7a5800;
+}
+
+.rd-topic[data-topic="injuries"] {
+  --topic: #b3261e;
+}
+
 .rd-label {
-  color: var(--barca-garnet);
-  font-family: var(--font-caption);
-  font-size: 0.6875rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.375rem;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
   text-transform: uppercase;
+}
+
+.rd-topic {
+  color: var(--topic);
+  font-weight: 700;
+}
+
+[dir="rtl"] .rd-label {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
 }
 
 .rd-label [data-certainty="rumour"],
 .rd-label [data-certainty="opinion"] {
-  color: var(--text-secondary);
+  font-style: italic;
 }
 
 .rd-meta {
-  margin-top: 0.75rem;
+  margin-top: 0.625rem;
   color: var(--text-secondary);
   font-size: 0.8125rem;
 }
 
-/* The photo, with the outlet's credit on it. */
+/* ---------- Photos ---------- */
+
 .rd-photo {
   position: relative;
   width: 100%;
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--primary-wash);
+  background: #f1eee8;
 }
 
 .rd-photo img {
@@ -1344,29 +1371,82 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.2s var(--ease-premium);
 }
 
+:is(.rd-card-picture, .rd-item-picture) {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+:is(.rd-card-picture, .rd-item-picture) img {
+  transition: transform 0.9s var(--ease-premium);
+}
+
+/* Whose photo it is, small in the corner: the outlets' photos are theirs. */
 .rd-credit {
   position: absolute;
-  inset: auto 0 0;
-  padding: 1.5rem 0.75rem 0.5rem;
-  color: rgba(255, 255, 255, 0.9);
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent);
+  inset: auto 0 0 auto;
+  padding: 0.25rem 0.5rem;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.42);
+  border-start-start-radius: 4px;
   font-family: var(--font-caption);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
-  text-align: end;
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  line-height: 1.4;
 }
 
-/* Our own art stands in when there is no photo: it fills the same frame. */
-:is(.rd-lead-picture, .rd-item-picture) .story-art {
+:is(.rd-card-picture, .rd-item-picture) .story-art {
   height: 100%;
 }
 
-/* The lead story: the photo first, big; the words under it. */
-.rd-lead {
-  margin-top: 2rem;
+:is(.rd-card-picture, .rd-item-picture) .story-art-badge {
+  display: none;
+}
+
+/* Our own player photos sit among the outlets' here, so they keep their natural colours. */
+:is(.rd-card-picture, .rd-item-picture) .duo::after {
+  content: none;
+}
+
+:is(.rd-card-picture, .rd-item-picture) .story-art[data-photo="true"] .story-art-crest {
+  display: none;
+}
+
+/* No photo and no player to show: a quiet paper tile with the topic's outline icon, not a dark
+   block of colour, so a missing photo does not shout on the white page. */
+:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) {
+  background: #f3f0ea;
+}
+
+:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-icon {
+  stroke: #a9a298;
+}
+
+:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-crest {
+  opacity: 0.12;
+  filter: grayscale(1);
+}
+
+/* ---------- The stage: the lead story, and the top of a story page ----------
+   The home page's night. The photo fills the far side of the window and melts into the dark, so
+   the headline never sits on a face and any outlet's photo looks like it belongs. */
+
+.stage,
+.rd-masthead,
+.edition-switch {
+  color: rgba(244, 239, 230, 0.78);
+  background: var(--night);
+  box-shadow: 0 0 0 100vmax var(--night);
+  clip-path: inset(0 -100vmax);
+}
+
+.stage {
+  --text-heading: var(--ivory);
+  --text-secondary: rgba(244, 239, 230, 0.72);
+  --line-warm: rgba(244, 239, 230, 0.16);
+  position: relative;
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
 .rd-lead-link {
@@ -1375,49 +1455,686 @@ body {
   text-decoration: none;
 }
 
-.rd-lead-picture {
-  aspect-ratio: 16 / 9;
+.stage-picture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-inline: -1rem;
   overflow: hidden;
-  border-radius: var(--radius-md);
 }
 
-.rd-lead-words {
-  padding-top: 1.5rem;
+.stage-picture :is(.rd-photo, .story-art) {
+  height: 100%;
+  background: none;
 }
 
-.rd-lead-title {
+.stage-picture img {
+  object-position: center 25%;
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+.stage-picture .story-art-badge,
+.stage-picture .duo::after {
+  display: none;
+}
+
+.stage-picture .duo {
+  background: none;
+}
+
+.stage-picture .rd-credit {
+  inset: 0 auto auto 0;
+  border-radius: 0 0 4px;
+}
+
+.stage-words {
+  position: relative;
+  z-index: 1;
+  margin-top: -3.5rem;
+}
+
+.stage .rd-topic,
+.stage .rd-topic[data-topic],
+.stage .sp-topic[data-topic] {
+  color: var(--gold-soft);
+}
+
+.stage-title {
+  margin-top: 0.625rem;
+  color: var(--ivory);
+  font-size: clamp(2.625rem, 5.4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+[dir="rtl"] .stage-title {
+  line-height: 1.02;
+}
+
+.stage-summary {
+  max-width: 34rem;
+  margin-top: 1.125rem;
+  color: rgba(244, 239, 230, 0.86);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.stage .rd-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  margin-top: 1.5rem;
+  padding-inline: 1.5rem;
+  color: var(--night);
+  background: var(--ivory);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color var(--dur-base) var(--ease-premium);
+}
+
+.rd-lead-link:hover .rd-read {
+  background: var(--gold-soft);
+}
+
+@media (min-width: 900px) {
+  .rd-lead-link,
+  .sp-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(38rem, 72svh);
+  }
+
+  .stage-picture {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(50% - 50vw);
+    width: min(66vw, 90rem);
+    height: min(44rem, 84svh);
+    margin: 0;
+    aspect-ratio: auto;
+  }
+
+  /* Fades on the headline's side and at the foot. */
+  .stage-picture img {
+    mask-image: linear-gradient(to right, transparent 0%, #000 48%), linear-gradient(180deg, #000 58%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  [dir="rtl"] .stage-picture img {
+    mask-image: linear-gradient(to left, transparent 0%, #000 48%), linear-gradient(180deg, #000 58%, transparent 100%);
+  }
+
+  .stage-picture .rd-credit {
+    inset: 1rem 1rem auto auto;
+    border-radius: 4px;
+  }
+
+  [dir="rtl"] .stage-picture .rd-credit {
+    inset: 1rem auto auto 1rem;
+  }
+
+  .stage-words {
+    max-width: 37rem;
+    margin-top: 0;
+    padding-top: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-picture img {
+    animation: stageSettle 1.8s var(--ease-premium) both;
+  }
+
+  .stage-words > * {
+    animation: stageRise 0.9s var(--ease-premium) both;
+  }
+
+  .stage-words > :nth-child(2) { animation-delay: 0.08s; }
+  .stage-words > :nth-child(3) { animation-delay: 0.16s; }
+  .stage-words > :nth-child(n + 4) { animation-delay: 0.24s; }
+}
+
+@keyframes stageSettle {
+  from { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes stageRise {
+  from { opacity: 0; transform: translateY(1.25rem); }
+}
+
+/* Three more under the lead, still on the stage. */
+.rd-side {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2rem;
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  padding: 1.75rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line-warm);
+}
+
+@media (min-width: 640px) {
+  .rd-side {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The story page's stage: the way back on top, the words at the foot. */
+.sp-stage {
+  padding-top: 1.25rem;
+}
+
+.sp-stage .sp-back {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  color: var(--ivory);
+}
+
+@media (max-width: 899px) {
+  .sp-stage {
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+  }
+
+  .sp-stage .sp-back {
+    order: -1;
+    padding-block: 0.75rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .sp-stage .stage-words {
+    margin-top: auto;
+  }
+}
+
+/* ---------- The rows below: three cards, then one story wide, in turn ---------- */
+
+.rd-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.rd-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-warm);
+}
+
+.rd-row {
+  display: grid;
+  gap: 2rem;
+  margin: 2.5rem 0 0;
+  padding: 2.5rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line-warm);
+}
+
+/* Straight after a heading or the briefing, a rule would be one line too many. */
+:is(.rd-section-title, .rd-brief) + .rd-row {
+  margin-top: 1.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rd-card {
+  min-width: 0;
+}
+
+.rd-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.rd-card-picture {
+  flex: none;
+  aspect-ratio: 3 / 2;
+}
+
+.rd-card-title {
+  margin-top: 0.375rem;
+  color: var(--text-heading);
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+[dir="rtl"] .rd-card-title {
+  line-height: 1.14;
+}
+
+/* Only the wide story keeps its summary; in a row of three the headlines carry it. */
+.rd-card-summary {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .rd-row:is([data-size="2"], [data-size="3"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .rd-row[data-size="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+/* One story alone is a feature: its photo large, the headline on it over a night fade. */
+.rd-row[data-size="1"] .rd-card-link {
+  position: relative;
+  display: grid;
+  min-height: clamp(22rem, 42vw, 30rem);
+  overflow: hidden;
+  background: var(--night);
+  border-radius: var(--radius-lg);
+}
+
+.rd-row[data-size="1"] .rd-card-picture {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.rd-row[data-size="1"] .rd-card-picture img {
+  object-position: center 20%;
+}
+
+.rd-row[data-size="1"] .rd-credit {
+  inset: 0 0 auto auto;
+}
+
+.rd-row[data-size="1"] .rd-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 25%, rgba(11, 10, 22, 0.72) 62%, rgba(11, 10, 22, 0.96) 100%);
+  pointer-events: none;
+}
+
+.rd-row[data-size="1"] .rd-card-words {
+  --text-secondary: rgba(244, 239, 230, 0.82);
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  max-width: 38rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.rd-row[data-size="1"] .rd-topic[data-topic] {
+  color: var(--gold-soft);
+}
+
+.rd-row[data-size="1"] .rd-card-title {
+  color: var(--ivory);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.02;
+}
+
+/* On a phone the smaller stories become compact rows, a thumbnail beside the headline, so the
+   page scans quickly; only the lead and the feature keep their big photo. */
+@media (max-width: 639px) {
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) {
+    gap: 0;
+  }
+
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card + .rd-card {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-warm);
+  }
+
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+    align-items: start;
+    gap: 1rem;
+  }
+
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-picture {
+    grid-column: 2;
+    grid-row: 1;
+    aspect-ratio: 1;
+  }
+
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-words {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-title {
+    margin-top: 0.25rem;
+    font-size: 1.4375rem;
+  }
+
+  /* The credit stays (the photo is the outlet's), wrapping to fit the small square. */
+  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-credit {
+    inset-inline-start: 0;
+    padding: 0.125rem 0.25rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.02em;
+    border-radius: 0;
+  }
+}
+
+/* Stories with no picture: headlines only, two to a row, under a hairline each. */
+.rd-headlines {
+  display: grid;
+  column-gap: 2.5rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An odd one out takes the whole row, so the list never ends on a hole. */
+@media (min-width: 768px) {
+  .rd-headlines > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.rd-headlines > li {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line-warm);
+}
+
+@media (min-width: 768px) {
+  .rd-headlines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Beside the lead: the photo, then the headline, a size down. */
+.rd-side .rd-card-picture {
+  aspect-ratio: 16 / 9;
+}
+
+.rd-side .rd-card-title {
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+}
+
+/* ---------- The body: the stories, with the league table down the side ---------- */
+
+.rd-body {
+  display: grid;
+  gap: 3.5rem;
+}
+
+.rd-main {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .rd-body {
+    grid-template-columns: minmax(0, 1fr) 20.5rem;
+    align-items: start;
+    gap: 3rem;
+  }
+
+  .nt {
+    margin-top: 2.5rem;
+  }
+}
+
+/* Stays in view while the stories scroll past, under the site bar, but only on a screen tall
+   enough to show all twenty rows: a pinned table taller than the window would hide its foot. */
+@media (min-width: 1100px) and (min-height: 820px) {
+  .nt {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+/* The table: a black rule on top, like a newspaper sidebar; small, tabular, easy to scan. */
+.nt {
+  padding-top: 0.875rem;
+  border-top: 2px solid var(--text-heading);
+}
+
+.nt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.nt-title {
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.nt-full {
+  color: var(--barca-garnet);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nt-full:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.nt-table {
+  width: 100%;
+  margin-top: 0.75rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--text-heading);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nt-table :is(th, td) {
+  padding: 0.3125rem 0.25rem;
+  text-align: center;
+  border-bottom: 1px solid var(--line-warm);
+}
+
+.nt-table thead th {
+  padding-block: 0 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .nt-table thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+/* Column widths: the club name takes whatever the numbers leave. */
+.nt-table thead th:first-child {
+  width: 1.75rem;
+}
+
+.nt-table thead th:nth-child(3) {
+  width: 1.75rem;
+}
+
+.nt-table thead th:nth-child(4) {
+  width: 2.25rem;
+}
+
+.nt-table thead th.nt-form {
+  width: 6.5rem;
+  text-align: end;
+}
+
+.nt-rank {
+  color: var(--text-secondary);
+}
+
+.nt-table .nt-team {
+  font-weight: 500;
+  text-align: start;
+}
+
+.nt-team > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.nt-team bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nt-team img,
+.nt-crest-gap {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.nt-points {
+  font-weight: 700;
+}
+
+/* The last five as small squares, right-aligned: W in Barça blue, L in garnet, D plain. The
+   thread that joins them on the table page is left out here; at this size it is noise. */
+.nt-form .form-pips {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.nt .form-pip {
+  width: 1rem;
+  height: 1rem;
+  font-size: 0.5625rem;
+  border-radius: 2px;
+}
+
+.nt .form-pip[data-prev]::before {
+  content: none;
+}
+
+/* Barça's row: a light wash and a garnet edge, so it is found at a glance. */
+.nt tr[data-barca="true"] > * {
+  font-weight: 700;
+  background: #f6f4ef;
+}
+
+.nt tr[data-barca="true"] > :first-child {
+  box-shadow: inset 3px 0 0 var(--barca-garnet);
+}
+
+[dir="rtl"] .nt tr[data-barca="true"] > :first-child {
+  box-shadow: inset -3px 0 0 var(--barca-garnet);
+}
+
+.nt-updated {
+  margin-top: 0.625rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+/* ---------- In brief: the day in a few lines, after the first row ---------- */
+
+.rd-brief {
+  margin-top: 3rem;
+  padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 2.25rem;
+  background: #f6f4ef;
+  border-radius: 6px;
+}
+
+.rd-brief .eyebrow {
+  color: var(--barca-garnet);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.rd-brief .eyebrow::before {
+  content: none;
+}
+
+.rd-brief-headline {
+  max-width: 48rem;
   margin-top: 0.75rem;
   color: var(--text-heading);
-  font-family: var(--font-read);
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-}
-
-[dir="rtl"] .rd-lead-title {
-  letter-spacing: 0;
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem);
   line-height: 1.2;
 }
 
-.rd-lead-summary {
-  margin-top: 1rem;
-  color: var(--text-heading);
-  font-size: 1.125rem;
-  line-height: 1.65;
-  opacity: 0.85;
-}
-
-.rd-read {
-  display: inline-block;
+.rd-brief-list {
   margin-top: 1.25rem;
-  color: var(--text-heading);
-  font-size: 0.875rem;
-  font-weight: 600;
-  border-bottom: 1px solid var(--gold-soft);
+  padding: 0;
+  list-style: none;
+  color: #3d3a42;
+  font-size: 0.9875rem;
+  line-height: 1.55;
+  column-gap: 3rem;
 }
 
-/* The rest: one column of summaries, a small photo on the reading-end side. */
+.rd-brief-list li {
+  position: relative;
+  padding-inline-start: 1.125rem;
+  break-inside: avoid;
+}
+
+.rd-brief-list li + li {
+  margin-top: 0.75rem;
+}
+
+.rd-brief-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.6em;
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--barca-garnet);
+  border-radius: 50%;
+}
+
+/* Two columns that fill top to bottom, so the points read in order with no gaps between them. */
+@media (min-width: 900px) {
+  .rd-brief-list {
+    columns: 2;
+  }
+}
+
+/* ---------- "More on this" on a story page: one column, a small photo beside each ---------- */
+
 .rd-list {
   margin-top: 2.5rem;
   border-top: 1px solid var(--line-warm);
@@ -1434,19 +2151,23 @@ body {
   text-decoration: none;
 }
 
+.rd-item-link:not(:has(.rd-item-picture)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .rd-item-picture {
   aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
 }
 
 .rd-item-title {
   margin-top: 0.5rem;
   color: var(--text-heading);
-  font-family: var(--font-read);
-  font-size: clamp(1.25rem, 2.6vw, 1.5rem);
-  font-weight: 400;
-  line-height: 1.2;
+  font-size: clamp(1.4375rem, 2.6vw, 1.75rem);
+  line-height: 1.1;
+}
+
+[dir="rtl"] .rd-item-title {
+  line-height: 1.14;
 }
 
 .rd-item-summary {
@@ -1459,31 +2180,54 @@ body {
   -webkit-line-clamp: 2;
 }
 
-/* Hover: the headline underlines and the photo leans in, slowly. */
-:is(.rd-lead-link, .rd-item-link):hover :is(.rd-lead-title, .rd-item-title) {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
+/* ---------- Hover: the photo leans in a little, the headline underlines ---------- */
 
-:is(.rd-lead-link, .rd-item-link):hover .rd-photo img {
+:is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
+  :is(.rd-card-picture, .rd-item-picture)
+  img {
   transform: scale(1.03);
 }
 
-.rd-more-list .rd-list {
-  margin-top: 0;
-  border-top: 0;
+:is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
+  :is(.stage-title, .rd-card-title, .rd-item-title) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
 }
 
 .rd-more {
   display: flex;
-  margin: 2rem auto 0;
+  margin: 3rem auto 0;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-/* ---------- Home: today's three stories ---------- */
+.rd-page .rd-more {
+  color: #fff;
+  background: var(--text-heading);
+}
+
+.rd-page .rd-more:hover {
+  background: var(--barca-garnet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.rd-card-picture, .rd-item-picture) img {
+    transition: none;
+  }
+
+  :is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
+    :is(.rd-card-picture, .rd-item-picture)
+    img {
+    transform: none;
+  }
+}
+
+/* ---------- Home: today's three stories, as the news page's cards ---------- */
 
 .home-news {
-  padding-block: clamp(3.5rem, 8vw, 6rem) 1rem;
+  padding-block: clamp(3.5rem, 8vw, 6rem);
 }
 
 .home-news-head {
@@ -1495,14 +2239,15 @@ body {
 }
 
 .home-news-head .section-title {
-  font-family: var(--font-read);
-  font-size: clamp(2.25rem, 5vw, 3.25rem);
-  font-weight: 400;
+  color: var(--text-heading);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
   text-transform: none;
 }
 
-.home-news .rd-list {
-  margin-top: 1.5rem;
+.home-news .rd-row {
+  margin-top: 2rem;
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* The match poster's comparison, folded away until asked for. */
@@ -1527,41 +2272,7 @@ body {
   letter-spacing: 0.02em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rd-photo img {
-    transition: none;
-  }
-}
-
-/* ---------- One story, in full (StoryPage.tsx): the same reading voice as the reader ---------- */
-
-.sp-title {
-  font-family: var(--font-read);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  text-transform: none;
-}
-
-[dir="rtl"] .sp-title {
-  letter-spacing: 0;
-  line-height: 1.15;
-}
-
-.sp-standfirst {
-  font-weight: 400;
-}
-
-.sp-art {
-  aspect-ratio: 16 / 9;
-  max-height: 70vh;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-}
-
-.sp-art .story-art {
-  height: 100%;
-}
+/* ---------- One story, in full (StoryPage.tsx): the stage on top, then white paper ---------- */
 
 .sp-body p {
   font-size: 1.125rem;
@@ -1576,11 +2287,48 @@ body {
   font: inherit;
 }
 
+.sp-topic {
+  padding: 0.25rem 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+  background: none;
+  border-radius: 0;
+}
+
+.sp-topic[data-topic="transfers"],
+.sp-topic[data-topic="injuries"] {
+  color: var(--text-secondary);
+  background: none;
+}
+
+.story-both {
+  padding: 0;
+  font-weight: 400;
+  color: var(--text-secondary);
+  background: none;
+  border-radius: 0;
+}
+
 .sp-related {
   max-width: var(--read-width);
 }
 
-/* Story page sidebar and quotes: hairlines and serif, not dashed boxes and gradients. */
+.sp-related .eyebrow {
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.sp-related .eyebrow::before {
+  content: none;
+}
+
+/* Story page sidebar and quotes: hairlines, not dashed boxes and gradients. */
 .sp-facts {
   border: 1px solid var(--line-warm);
   border-radius: var(--radius-md);
@@ -1605,6 +2353,36 @@ body {
   box-shadow: none;
 }
 
+.sp-sources-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--barca-garnet);
+  border-top: 1px solid var(--line-warm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* "What happens next": set apart by a rule and its heading, not a block of yellow. */
+.sp-next {
+  padding: 1.25rem 0 0;
+  color: var(--text-heading);
+  background: none;
+  border-top: 2px solid var(--text-heading);
+  border-radius: 0;
+}
+
+:is(.sp-next, .sp-facts, .sp-sources) h2 {
+  color: var(--text-heading);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-transform: none;
+}
+
 .sp-quote {
   border-inline-start-width: 2px;
   border-color: var(--gold-soft);
@@ -1612,13 +2390,16 @@ body {
 }
 
 .sp-quote blockquote {
-  font-family: var(--font-read);
-  font-weight: 400;
   text-transform: none;
 }
 
 .sp-back {
   color: var(--text-heading);
+  font-weight: 500;
+}
+
+.sp-meta {
+  font-weight: 500;
 }
 
 /* ---------- Photo backgrounds (src/components/PhotoBackdrop.tsx) ----------
@@ -1797,35 +2578,6 @@ body {
 
 .poster-more[open] > summary::after {
   content: "–";
-}
-
-/* Home's three stories: on wide screens the heading sits on the page's left edge, like every
-   other section, and the stories keep their reading width beside it. */
-@media (min-width: 1024px) {
-  .home-news {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, var(--read-width));
-    column-gap: 4rem;
-    align-items: start;
-  }
-
-  .home-news > * {
-    max-width: none;
-    margin-inline: 0;
-  }
-
-  .home-news-head {
-    position: sticky;
-    top: 6rem;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 1.5rem;
-  }
-
-  .home-news .rd-list {
-    margin-top: 0;
-  }
 }
 
 /* The table: the form pips sit under the centred "Form" heading. */

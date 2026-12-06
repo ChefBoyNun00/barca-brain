@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
-import { BACKDROPS } from "@/config/moments";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
@@ -18,10 +16,9 @@ export default function News({ searchParams }: PageProps<"/news">) {
   return (
     <>
       <SiteNav />
-      <PhotoBackdrop moment={BACKDROPS.page.news} tone="page" priority />
       <main className="page-gutter rd-page flex-1 pb-16">
-        {/* A newspaper's masthead: the date, the name, one line on what this is. */}
-        <header className="rd-masthead">
+        {/* The masthead, on the same night as the lead story under it: the date and the name. */}
+        <header className="rd-masthead" data-surface="dark">
           <p className="eyebrow">
             {/* Today's date must be worked out per visit, not frozen into the prerendered page. */}
             <Suspense fallback={null}>
@@ -31,9 +28,6 @@ export default function News({ searchParams }: PageProps<"/news">) {
           <h1 className="rd-masthead-title">
             <T k="news.title" />
           </h1>
-          <p className="rd-masthead-intro">
-            <T k="news.intro" />
-          </p>
         </header>
         <Suspense fallback={<PageLoader label="loading.news" />}>
           <NewsPage searchParams={searchParams} />

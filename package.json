@@ -13,6 +13,7 @@
     "ingest": "node --env-file-if-exists=.env.local --import tsx scripts/ingest.ts",
     "news": "node --env-file-if-exists=.env.local --import tsx scripts/news.ts",
     "matchday": "node --env-file-if-exists=.env.local --import tsx scripts/match-room.ts",
+    "after-match": "node --env-file-if-exists=.env.local --import tsx scripts/after-match.ts",
     "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts"
   },
   "dependencies": {

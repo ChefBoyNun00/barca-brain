@@ -5,13 +5,14 @@ import {
   NEWS_EDITION_COOKIE,
   NEWS_FIRST_STORIES,
   NEWS_READER_LIMIT,
+  NEWS_SHOW_BRIEF,
 } from "@/config/news";
 import type { NewsBriefing } from "@/domain/news";
 import { T } from "@/i18n/language";
 import { EditionSwitch } from "./EditionSwitch";
 import { getNewsData } from "./get-news-data";
 import { chooseNewsEdition } from "./news-edition";
-import { PodcastRow } from "./PodcastRow";
+import { NewsTable } from "./NewsTable";
 import { InBrief, Reader } from "./Reader";
 import { orderForReader } from "./stories";
 
@@ -46,27 +47,38 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
     NEWS_READER_LIMIT,
   );
 
+  // The briefing is written from the world's press, so it belongs to that edition.
+  const brief =
+    NEWS_SHOW_BRIEF && !israel && isFresh(data.briefing, data.now) ? (
+      <InBrief briefing={data.briefing} />
+    ) : null;
+
+  const table = (
+    <NewsTable table={data.table} updatedAt={data.tableUpdatedAt} now={data.now} />
+  );
+
   return (
     <>
       <EditionSwitch value={edition} />
       <div className="edition" data-edition={edition}>
-        {/* The briefing is written from the world's press, so it belongs to that edition. */}
-        {!israel && isFresh(data.briefing, data.now) && (
-          <InBrief briefing={data.briefing} />
-        )}
         {stories.length > 0 ? (
           <Reader
             stories={stories}
             squad={data.squad}
             now={data.now}
             first={NEWS_FIRST_STORIES}
+            brief={brief}
+            aside={table}
           />
         ) : (
-          <p className="section-note">
-            <T k={israel ? "edition.israelEmpty" : "news.empty"} />
-          </p>
+          <>
+            {brief}
+            <p className="section-note">
+              <T k={israel ? "edition.israelEmpty" : "news.empty"} />
+            </p>
+            {table}
+          </>
         )}
-        {israel && <PodcastRow episodes={data.podcasts} now={data.now} />}
       </div>
     </>
   );
