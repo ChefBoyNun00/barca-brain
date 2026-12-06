@@ -6,6 +6,7 @@ import {
   headlineOf,
   hebrewHeadlineOf,
   hebrewStandfirstOf,
+  keepScores,
   standfirstOf,
   type NewsStory,
 } from "./stories";
@@ -15,13 +16,13 @@ import {
 
 export function StoryHeadline({ story }: { story: NewsStory }) {
   const hebrew = useLanguage() === "he" ? hebrewHeadlineOf(story) : null;
-  return <>{hebrew ?? headlineOf(story)}</>;
+  return <>{keepScores(hebrew ?? headlineOf(story))}</>;
 }
 
 /** The short summary under a headline. */
 export function StoryStandfirst({ story }: { story: NewsStory }) {
   const hebrew = useLanguage() === "he" ? hebrewStandfirstOf(story) : null;
-  return <>{hebrew ?? standfirstOf(story)}</>;
+  return <>{keepScores(hebrew ?? standfirstOf(story) ?? "")}</>;
 }
 
 /** Says a headline is still in its original language, unless that is the reader's own. */

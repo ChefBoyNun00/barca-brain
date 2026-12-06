@@ -5,6 +5,7 @@ import {
   NEWS_EDITION_COOKIE,
   NEWS_FIRST_STORIES,
   NEWS_READER_LIMIT,
+  NEWS_SHOW_BRIEF,
 } from "@/config/news";
 import type { NewsBriefing } from "@/domain/news";
 import { T } from "@/i18n/language";
@@ -48,7 +49,7 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
 
   // The briefing is written from the world's press, so it belongs to that edition.
   const brief =
-    !israel && isFresh(data.briefing, data.now) ? (
+    NEWS_SHOW_BRIEF && !israel && isFresh(data.briefing, data.now) ? (
       <InBrief briefing={data.briefing} />
     ) : null;
 

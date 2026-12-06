@@ -476,6 +476,13 @@ export const HOME_STORIES_LIMIT = 3;
 export const NEWS_HEAT_HALF_LIFE_HOURS = 12;
 export const NEWS_RELATED_LIMIT = 4;
 export const STORY_PAGE_SOURCES_LIMIT = 40;
+/** A story page lists this many outlets; the rest open with one tap. */
+export const STORY_PAGE_OUTLETS_SHOWN = 6;
+/**
+ * Show the "In brief" box on the news page? Off since 2026-12-06: it repeated the headlines right
+ * above it. The news job still writes the briefing, so turning this on brings the box straight back.
+ */
+export const NEWS_SHOW_BRIEF = false;
 /** The "In brief" summary only shows while it is this fresh; older, it would describe old news. */
 export const NEWS_BRIEFING_FRESH_HOURS = 24;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */

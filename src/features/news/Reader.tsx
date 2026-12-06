@@ -12,6 +12,7 @@ import { StoryLink } from "./StoryLink";
 import { BriefingWords, StoryHeadline, StoryStandfirst } from "./StoryText";
 import {
   certaintyOf,
+  hasPicture,
   isUntranslated,
   photoOf,
   standfirstOf,
@@ -69,17 +70,20 @@ function Rows({ rows, squad, now }: { rows: NewsStory[][]; squad: SquadPlayer[];
 
 /**
  * The news as a clean magazine front page: the lead story big with two beside it, then rows that
- * alternate three cards and one wide story. White paper, black serif headlines, the outlets'
- * photos; the club's colours only in the small topic word over each headline.
+ * alternate three cards and one wide story. White paper, bold headlines in the home page's face,
+ * the outlets' photos; the club's colours only in the small topic word over each headline.
+ * A story with no picture never gets an empty tile: it joins the headline list under the rows.
  */
 export function Reader({ stories, squad, now, first, brief, aside }: ReaderProps) {
   const [lead, ...rest] = stories;
   if (!lead) return null;
-  const beside = rest.slice(0, NEWS_TOP_SIDE_STORIES);
-  const shown = rest.slice(beside.length, first - 1);
-  const more = rest.slice(Math.max(first - 1, beside.length));
+  const opening = rest.slice(0, first - 1);
+  const pictured = opening.filter((story) => hasPicture(story, squad));
+  const plain = opening.filter((story) => !hasPicture(story, squad));
+  const beside = pictured.slice(0, NEWS_TOP_SIDE_STORIES);
+  const more = rest.slice(first - 1);
   // The pattern runs on across the briefing, so the row after it is the wide one.
-  const [firstRow, ...laterRows] = toRows(shown);
+  const [firstRow, ...laterRows] = toRows(pictured.slice(beside.length));
   return (
     <div className="rd">
       <section className="rd-top" data-beside={beside.length}>
@@ -104,13 +108,37 @@ export function Reader({ stories, squad, now, first, brief, aside }: ReaderProps
           )}
           {brief}
           <Rows rows={laterRows} squad={squad} now={now} />
+          <Headlines stories={plain} now={now} />
           <MoreStories count={more.length}>
-            <Rows rows={toRows(more)} squad={squad} now={now} />
+            <Rows rows={toRows(more.filter((story) => hasPicture(story, squad)))} squad={squad} now={now} />
+            <Headlines stories={more.filter((story) => !hasPicture(story, squad))} now={now} />
           </MoreStories>
         </div>
         {aside}
       </div>
     </div>
+  );
+}
+
+/** Stories with no picture, as words only: label, headline, who and when. */
+function Headlines({ stories, now }: { stories: NewsStory[]; now: Date }) {
+  if (stories.length === 0) return null;
+  return (
+    <ol className="rd-headlines">
+      {stories.map((story) => (
+        <li key={story.id}>
+          <StoryLink story={story} className="rd-card-link">
+            <div className="rd-card-words">
+              <StoryLabel story={story} />
+              <h3 className="rd-card-title" dir="auto" lang={isUntranslated(story) ? story.lead.language : undefined}>
+                <StoryHeadline story={story} />
+              </h3>
+              <StoryMeta story={story} now={now} />
+            </div>
+          </StoryLink>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -277,9 +305,11 @@ export function ReaderItem({ story, squad, now }: { story: NewsStory; squad: Squ
           )}
           <StoryMeta story={story} now={now} />
         </div>
-        <div className="rd-item-picture">
-          <Picture story={story} squad={squad} size="tile" />
-        </div>
+        {hasPicture(story, squad) && (
+          <div className="rd-item-picture">
+            <Picture story={story} squad={squad} size="tile" />
+          </div>
+        )}
       </StoryLink>
     </li>
   );

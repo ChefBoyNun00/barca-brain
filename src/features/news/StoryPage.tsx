@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import type { PressSide } from "@/config/news";
+import { STORY_PAGE_OUTLETS_SHOWN, type PressSide } from "@/config/news";
+import type { NewsArticle } from "@/domain/news";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
 import { AskLink } from "../ask/AskLink";
+import { Person } from "../insights/Person";
 import { CertaintyMeter } from "./CertaintyMeter";
 import { getStoryData } from "./get-story-data";
 import { ScoopBadge } from "./ScoopBadge";
@@ -15,6 +17,7 @@ import {
   headlineOf,
   isCoveredByBothCities,
   meterStepOf,
+  newestPerOutlet,
   photoOf,
   scoopOf,
   standfirstOf,
@@ -32,6 +35,23 @@ const SIDE_LABELS = {
   official: "press.official",
 } as const satisfies Record<PressSide, TextKey>;
 
+function Sources({ articles, now }: { articles: NewsArticle[]; now: Date }) {
+  return (
+    <ul>
+      {articles.map((article) => (
+        <li key={article.id}>
+          <a href={article.url} target="_blank" rel="noreferrer">
+            {article.outlet}
+          </a>
+          <span>
+            <T k={SIDE_LABELS[article.pressSide]} /> · <StoryAge date={article.publishedAt} now={now} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** One story, in full. Without a write-up yet, each outlet's own summary stands in. */
 export async function StoryPage({ topic }: { topic: string }) {
   await connection();
@@ -43,6 +63,7 @@ export async function StoryPage({ topic }: { topic: string }) {
   const standfirst = standfirstOf(story);
   const players = squad.filter((player) => story.players.includes(player.name));
   const photo = photoOf(story);
+  const sources = newestPerOutlet(story.coverage);
 
   return (
     <article className="sp">
@@ -129,7 +150,7 @@ export async function StoryPage({ topic }: { topic: string }) {
               {players.map((player) => (
                 <li key={player.id}>
                   <Link href={`/squad/${player.id}`} className="chip">
-                    {player.name}
+                    <Person name={player.name} />
                   </Link>
                 </li>
               ))}
@@ -148,18 +169,15 @@ export async function StoryPage({ topic }: { topic: string }) {
             <h2 id="sp-sources-title">
               <T k="news.reportedBy" />
             </h2>
-            <ul>
-              {story.coverage.map((article) => (
-                <li key={article.id}>
-                  <a href={article.url} target="_blank" rel="noreferrer">
-                    {article.outlet}
-                  </a>
-                  <span>
-                    <T k={SIDE_LABELS[article.pressSide]} /> · <StoryAge date={article.publishedAt} now={now} />
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Sources articles={sources.slice(0, STORY_PAGE_OUTLETS_SHOWN)} now={now} />
+            {sources.length > STORY_PAGE_OUTLETS_SHOWN && (
+              <details className="sp-sources-more">
+                <summary>
+                  <T k="news.briefingMore" vars={{ count: sources.length - STORY_PAGE_OUTLETS_SHOWN }} />
+                </summary>
+                <Sources articles={sources.slice(STORY_PAGE_OUTLETS_SHOWN)} now={now} />
+              </details>
+            )}
           </section>
         </aside>
       </div>

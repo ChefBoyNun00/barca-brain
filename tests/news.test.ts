@@ -7,7 +7,9 @@ import {
   hasStoryPage,
   headlineOf,
   isBreaking,
+  keepScores,
   meterStepOf,
+  newestPerOutlet,
   scoopOf,
   findPlayerStories,
   formatStoryAge,
@@ -678,6 +680,20 @@ describe("choosing a story's photo", () => {
         article("b", { outlet: "MARCA", imageUrl: "https://img.test/y-1024x576.jpg" }),
       ]),
     ).toBe("https://img.test/y-1024x576.jpg");
+  });
+});
+
+describe("showing a story", () => {
+  it("keeps a score in one piece, and leaves other dashes alone", () => {
+    expect(keepScores("won 4–1 in a ten-man game")).toBe("won 4\u2060–\u20601 in a ten-man game");
+    expect(keepScores("הגיע ל-100")).toBe("הגיע ל-100");
+  });
+
+  it("lists each outlet once, by its newest report", () => {
+    const old = article("old", { outlet: "SPORT", publishedAt: new Date("2026-12-05T10:00:00Z") });
+    const fresh = article("fresh", { outlet: "SPORT", publishedAt: new Date("2026-12-06T10:00:00Z") });
+    const other = article("other", { outlet: "MARCA" });
+    expect(newestPerOutlet([old, other, fresh]).map(({ id }) => id)).toEqual(["fresh", "other"]);
   });
 });
 

@@ -1,11 +1,10 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import { Big_Shoulders, IBM_Plex_Mono, Inter, Noto_Sans_Hebrew } from "next/font/google";
+import { Big_Shoulders, Inter, Noto_Sans_Hebrew } from "next/font/google";
 import localFont from "next/font/local";
 import { AskDrawer } from "@/features/ask/AskDrawer";
 import { SiteAnalytics } from "@/features/analytics/SiteAnalytics";
 import { IntroSplash } from "@/components/IntroSplash";
-import { serifFontClasses, storySerif } from "@/components/serif-fonts";
 import { PointerTilt } from "@/components/motion/PointerTilt";
 import { LanguageReady } from "@/components/LanguageReady";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -17,6 +16,8 @@ import "./globals.css";
 // The premium layer: loaded after globals.css so its look wins. See the note at its top.
 import "./premium.css";
 
+// The whole app uses one pair: the display face for headlines and big numbers, and Inter for
+// everything you read. Every page takes them from --font-display and --font-inter.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -25,13 +26,6 @@ const inter = Inter({
 const display = Big_Shoulders({
   variable: "--font-display",
   subsets: ["latin"],
-});
-
-// Small captions and labels: wide-spaced capitals in a typewriter face.
-const mono = IBM_Plex_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 // The fonts above have no Hebrew letters. Hebrew pages keep them for Latin letters and digits, so
@@ -69,7 +63,6 @@ function webFontOnly(font: { style: { fontFamily: string } }): string {
 const latinFaces = {
   "--latin-body": webFontOnly(inter),
   "--latin-display": webFontOnly(display),
-  "--latin-serif": webFontOnly(storySerif),
 } as CSSProperties;
 
 /** Runs before the first paint. Our own constant, nothing from a visitor goes into it. */
@@ -115,7 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${display.variable} ${hebrew.variable} ${hebrewDisplay.variable} ${mono.variable} ${serifFontClasses} h-full antialiased`}
+      className={`${inter.variable} ${display.variable} ${hebrew.variable} ${hebrewDisplay.variable} h-full antialiased`}
       style={latinFaces}
       suppressHydrationWarning
     >

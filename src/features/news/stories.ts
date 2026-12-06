@@ -10,6 +10,7 @@ import {
   type PressSide,
   type ScoopJournalist,
 } from "@/config/news";
+import type { SquadPlayer } from "@/domain/home";
 import type {
   NewsArticle,
   NewsCategory,
@@ -256,6 +257,25 @@ export const hasStoryPage = (story: Story) => story.lead.topic === story.id;
 export type StoryPhoto = { url: string; outlet: string };
 
 export const photoOf = (story: Story): StoryPhoto | null => story.photo;
+
+/** Each outlet once, by its newest report, so a story nine reports deep does not list one outlet nine times. */
+export function newestPerOutlet(coverage: NewsArticle[]): NewsArticle[] {
+  const newest = new Map<string, NewsArticle>();
+  for (const article of coverage) {
+    const seen = newest.get(article.outlet);
+    if (!seen || article.publishedAt > seen.publishedAt) newest.set(article.outlet, article);
+  }
+  return [...newest.values()];
+}
+
+/** Has something real to show: an outlet's photo, or our own photo of a player it is about. */
+export const hasPicture = (story: Story, squad: SquadPlayer[]): boolean =>
+  photoOf(story) !== null ||
+  story.players.some((name) => squad.find((player) => player.name === name)?.photo);
+
+/** Keeps a score in one piece: without this, "4–1" can break after the dash at a line's end. */
+export const keepScores = (text: string): string =>
+  text.replace(/(\d)([–-])(?=\d)/g, "$1\u2060$2\u2060");
 
 export const headlineOf = (story: NewsStory) =>
   story.writeup?.headline ?? story.lead.titleEn ?? story.lead.titleOriginal;
