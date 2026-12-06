@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
+import { FOTMOB } from "@/config/match-room";
 import { T } from "@/i18n/language";
 import { CreditsList } from "@/features/credits/CreditsList";
 
@@ -30,6 +31,12 @@ export default function CreditsPage() {
             football-data.org
           </a>
           <T k="credits.dataAfter" />
+        </p>
+        <p className="mt-2 max-w-2xl">
+          <a href={FOTMOB.baseUrl} target="_blank" rel="noreferrer">
+            FotMob
+          </a>{" "}
+          <T k="credits.fotmob" />
         </p>
         <h2 className="credits-heading">
           <T k="credits.news" />

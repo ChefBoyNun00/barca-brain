@@ -545,9 +545,10 @@ const en = {
   "credits.data": "Data",
   "credits.dataBefore": "Fixtures, tables, squads and scorers come from",
   "credits.dataAfter": ", which also supplies the crests.",
+  "credits.fotmob": "supplies the lineups, team news, match statistics, player ratings and assists. It has no part in this project.",
   "credits.news": "News",
   "credits.newsNote":
-    "Headlines and short snippets come from the public feeds of Mundo Deportivo, Diario AS, El País, El Mundo and Google News, and in Israel from Barça Mania, ONE, Walla, ynet and Google News. Translations and labels are written by AI and can be wrong. Every story links to the outlet that published it.",
+    "Headlines and short snippets come from the outlets' public feeds. In Spain: Mundo Deportivo, Diario AS, El País and El Mundo. In English: The Guardian, BBC Sport, ESPN, Barça Blaugranes and Barça Universal. In Israel: Barça Mania, ONE, Walla and ynet. Google News adds reports from other outlets on a list we chose, such as SPORT, MARCA, The Athletic, Sport5 and Sport1. Story write-ups, translations and labels are written by AI and can be wrong. Every story links to the outlets that reported it.",
   "credits.privacy": "Privacy",
   "credits.privacyNote":
     "We count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies and stores nothing that identifies you. Anything you type, like a question for Ask or a name on a shirt, is removed from the address before a visit is counted.",
@@ -1578,9 +1579,10 @@ const he: Record<TextKey, string> = {
   "credits.data": "נתונים",
   "credits.dataBefore": "לוחות המשחקים, הטבלאות, הסגלים והכובשים מגיעים מ־",
   "credits.dataAfter": ", שמספק גם את הסמלים.",
+  "credits.fotmob": "מספקת את ההרכבים, חדשות הקבוצה, נתוני המשחקים, ציוני השחקנים והבישולים. אין לה חלק בפרויקט הזה.",
   "credits.news": "חדשות",
   "credits.newsNote":
-    "הכותרות והקטעים הקצרים מגיעים מהפידים הציבוריים של מונדו דפורטיבו, דיאריו AS, אל פאיס, אל מונדו ו־Google News, ובישראל מבארסה מאניה, ONE, וואלה, ynet ו־Google News. התרגומים והתיוגים נכתבים בידי בינה מלאכותית ועלולים לטעות. כל כתבה מקשרת לכלי התקשורת שפרסם אותה.",
+    "הכותרות והקטעים הקצרים מגיעים מהפידים הציבוריים של כלי התקשורת. בספרד: מונדו דפורטיבו, דיאריו AS, אל פאיס ואל מונדו. באנגלית: הגרדיאן, BBC Sport, ESPN, Barça Blaugranes ו־Barça Universal. בישראל: בארסה מאניה, ONE, וואלה ו־ynet. דרך Google News מגיעים דיווחים מכלי תקשורת נוספים מתוך רשימה שבחרנו, כמו ספורט הקטלוני, מארקה, The Athletic, ספורט 5 וספורט 1. הכתבות, התרגומים והתיוגים נכתבים בידי בינה מלאכותית ועלולים להכיל טעויות. כל כתבה מקשרת לכלי התקשורת שדיווחו עליה.",
   "credits.privacy": "פרטיות",
   "credits.privacyNote":
     "אנחנו סופרים אילו דפים נצפים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. אין בזה עוגיות, ושום דבר שמזהה אתכם לא נשמר. כל מה שאתם מקלידים, כמו שאלה ל־Ask או שם על חולצה, נמחק מהכתובת לפני שהביקור נספר.",
