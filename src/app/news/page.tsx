@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
-import { BACKDROPS } from "@/config/moments";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
@@ -18,7 +16,6 @@ export default function News({ searchParams }: PageProps<"/news">) {
   return (
     <>
       <SiteNav />
-      <PhotoBackdrop moment={BACKDROPS.page.news} tone="page" priority />
       <main className="page-gutter rd-page flex-1 pb-16">
         {/* A newspaper's masthead: the date, the name, one line on what this is. */}
         <header className="rd-masthead">

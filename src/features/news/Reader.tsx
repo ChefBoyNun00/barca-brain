@@ -1,4 +1,5 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
+import { NEWS_TOP_SIDE_STORIES } from "@/config/news";
 import type { SquadPlayer } from "@/domain/home";
 import type { NewsBriefing } from "@/domain/news";
 import { T } from "@/i18n/language";
@@ -25,32 +26,90 @@ type ReaderProps = {
   now: Date;
   /** How many show before "More stories". */
   first: number;
+  /** The day in a few lines, shown after the first row of stories rather than above them. */
+  brief?: ReactNode;
+  /** What runs down the side beside the stories (the league table); under them on a phone. */
+  aside?: ReactNode;
 };
 
+/** The rows under the top block, in turn: three cards side by side, then one story wide. */
+const ROW_PATTERN = [3, 1] as const;
+
+/** How far down the wide slot may reach for a story with a photo, so order barely changes. */
+const WIDE_PHOTO_REACH = 3;
+
 /**
- * The news as a calm reader, not a feed: one lead story told properly, then one column of
- * summaries, each a headline, two lines and a photo. Everything opens the full story.
+ * Splits the stories into rows. The wide row is mostly photo, so it takes the first story that
+ * has one among the next few, rather than leave a big empty tile.
  */
-export function Reader({ stories, squad, now, first }: ReaderProps) {
+function toRows(stories: NewsStory[]): NewsStory[][] {
+  const left = [...stories];
+  const rows: NewsStory[][] = [];
+  for (let turn = 0; left.length > 0; turn++) {
+    const size = ROW_PATTERN[turn % ROW_PATTERN.length]!;
+    if (size === 1) {
+      const withPhoto = left.slice(0, WIDE_PHOTO_REACH).findIndex((story) => photoOf(story));
+      rows.push(left.splice(Math.max(withPhoto, 0), 1));
+    } else {
+      rows.push(left.splice(0, size));
+    }
+  }
+  return rows;
+}
+
+function Rows({ rows, squad, now }: { rows: NewsStory[][]; squad: SquadPlayer[]; now: Date }) {
+  return rows.map((row) => (
+    <ol key={row[0]!.id} className="rd-row" data-size={row.length}>
+      {row.map((story) => (
+        <ReaderCard key={story.id} story={story} squad={squad} now={now} />
+      ))}
+    </ol>
+  ));
+}
+
+/**
+ * The news as a clean magazine front page: the lead story big with two beside it, then rows that
+ * alternate three cards and one wide story. White paper, black serif headlines, the outlets'
+ * photos; the club's colours only in the small topic word over each headline.
+ */
+export function Reader({ stories, squad, now, first, brief, aside }: ReaderProps) {
   const [lead, ...rest] = stories;
   if (!lead) return null;
-  const shown = rest.slice(0, first - 1);
-  const more = rest.slice(first - 1);
+  const beside = rest.slice(0, NEWS_TOP_SIDE_STORIES);
+  const shown = rest.slice(beside.length, first - 1);
+  const more = rest.slice(Math.max(first - 1, beside.length));
+  // The pattern runs on across the briefing, so the row after it is the wide one.
+  const [firstRow, ...laterRows] = toRows(shown);
   return (
     <div className="rd">
-      <LeadStory story={lead} squad={squad} now={now} />
-      <ol className="rd-list">
-        {shown.map((story) => (
-          <ReaderItem key={story.id} story={story} squad={squad} now={now} />
-        ))}
-      </ol>
-      <MoreStories count={more.length}>
-        <ol className="rd-list">
-          {more.map((story) => (
-            <ReaderItem key={story.id} story={story} squad={squad} now={now} />
-          ))}
-        </ol>
-      </MoreStories>
+      <section className="rd-top" data-beside={beside.length}>
+        <LeadStory story={lead} squad={squad} now={now} />
+        {beside.length > 0 && (
+          <ol className="rd-side">
+            {beside.map((story) => (
+              <ReaderCard key={story.id} story={story} squad={squad} now={now} priority />
+            ))}
+          </ol>
+        )}
+      </section>
+      <div className="rd-body">
+        <div className="rd-main">
+          {firstRow && (
+            <>
+              <h2 className="rd-section-title">
+                <T k="news.latest" />
+              </h2>
+              <Rows rows={[firstRow]} squad={squad} now={now} />
+            </>
+          )}
+          {brief}
+          <Rows rows={laterRows} squad={squad} now={now} />
+          <MoreStories count={more.length}>
+            <Rows rows={toRows(more)} squad={squad} now={now} />
+          </MoreStories>
+        </div>
+        {aside}
+      </div>
     </div>
   );
 }
@@ -61,7 +120,11 @@ function StoryLabel({ story }: { story: NewsStory }) {
   const topic = topicOf(story);
   // "Other" is not a topic worth naming; the label then just says how solid the story is.
   const parts = [
-    topic !== "other" && <T key="topic" k={`news.${topic}`} />,
+    topic !== "other" && (
+      <span key="topic" className="rd-topic" data-topic={topic}>
+        <T k={`news.${topic}`} />
+      </span>
+    ),
     certainty && (
       <span key="certainty" data-certainty={certainty}>
         <T k={CERTAINTY_LABELS[certainty]} />
@@ -82,24 +145,21 @@ function StoryLabel({ story }: { story: NewsStory }) {
 }
 
 /** "Mundo Deportivo and 3 more · 2h ago", and on rows, whose photo it is. */
-function StoryMeta({ story, now, credit = false }: { story: NewsStory; now: Date; credit?: boolean }) {
-  const [first, ...others] = story.outlets;
-  const photo = credit ? photoOf(story) : null;
+/** Unicode isolates: a Hebrew outlet name ("ספורט 1") in an English line, or a Latin one in a
+ *  Hebrew line, keeps its own direction and no longer reorders the numbers around it. */
+const isolate = (name: string) => `⁨${name}⁩`;
+
+function StoryMeta({ story, now }: { story: NewsStory; now: Date }) {
+  const [first = "", ...others] = story.outlets;
   return (
     <p className="rd-meta">
       {others.length > 0 ? (
-        <T k="news.outletAndMore" vars={{ outlet: first ?? "", count: others.length }} />
+        <T k="news.outletAndMore" vars={{ outlet: isolate(first), count: others.length }} />
       ) : (
-        first
+        isolate(first)
       )}
       <span aria-hidden="true"> · </span>
       <StoryAge date={story.latestAt} now={now} />
-      {photo && (
-        <span className="rd-meta-credit">
-          <span aria-hidden="true"> · </span>
-          <T k="news.photoBy" vars={{ outlet: photo.outlet }} />
-        </span>
-      )}
     </p>
   );
 }
@@ -108,10 +168,13 @@ function Picture({
   story,
   squad,
   size,
+  priority = size === "hero",
 }: {
   story: NewsStory;
   squad: SquadPlayer[];
   size: "hero" | "tile";
+  /** Load at once rather than when scrolled near: for photos on the first screen. */
+  priority?: boolean;
 }) {
   const photo = photoOf(story);
   const art = <StoryArt story={story} squad={squad} size={size} />;
@@ -119,9 +182,9 @@ function Picture({
   return (
     <OutletPhoto
       src={photo.url}
-      priority={size === "hero"}
-      // The lead carries its credit on the photo; small rows credit it in the line under the summary.
-      credit={size === "hero" ? <T k="news.photoBy" vars={{ outlet: photo.outlet }} /> : null}
+      priority={priority}
+      // Every photo is the outlet's, so every photo says whose it is, small, in its corner.
+      credit={<T k="news.photoBy" vars={{ outlet: isolate(photo.outlet) }} />}
       fallback={art}
     />
   );
@@ -130,7 +193,7 @@ function Picture({
 function LeadStory({ story, squad, now }: { story: NewsStory; squad: SquadPlayer[]; now: Date }) {
   const untranslated = isUntranslated(story);
   return (
-    <article className="rd-lead">
+    <article className="rd-lead" data-topic={topicOf(story)}>
       <StoryLink story={story} className="rd-lead-link">
         <div className="rd-lead-picture">
           <Picture story={story} squad={squad} size="hero" />
@@ -157,11 +220,50 @@ function LeadStory({ story, squad, now }: { story: NewsStory; squad: SquadPlayer
   );
 }
 
+/**
+ * One story as a card: photo, label, headline, who and when. The summary is there for wide rows;
+ * in a row of three, and beside the lead, CSS leaves it out so the headlines carry the page.
+ */
+export function ReaderCard({
+  story,
+  squad,
+  now,
+  priority = false,
+}: {
+  story: NewsStory;
+  squad: SquadPlayer[];
+  now: Date;
+  priority?: boolean;
+}) {
+  const untranslated = isUntranslated(story);
+  return (
+    <li className="rd-card" data-topic={topicOf(story)}>
+      <StoryLink story={story} className="rd-card-link">
+        <div className="rd-card-picture">
+          <Picture story={story} squad={squad} size="tile" priority={priority} />
+        </div>
+        <div className="rd-card-words">
+          <StoryLabel story={story} />
+          <h3 className="rd-card-title" dir="auto" lang={untranslated ? story.lead.language : undefined}>
+            <StoryHeadline story={story} />
+          </h3>
+          {standfirstOf(story) && (
+            <p className="rd-card-summary" dir="auto">
+              <StoryStandfirst story={story} />
+            </p>
+          )}
+          <StoryMeta story={story} now={now} />
+        </div>
+      </StoryLink>
+    </li>
+  );
+}
+
 /** One story as a row: label, headline, a line of summary, who and when, a small photo. */
 export function ReaderItem({ story, squad, now }: { story: NewsStory; squad: SquadPlayer[]; now: Date }) {
   const untranslated = isUntranslated(story);
   return (
-    <li className="rd-item">
+    <li className="rd-item" data-topic={topicOf(story)}>
       <StoryLink story={story} className="rd-item-link">
         <div className="rd-item-words">
           <StoryLabel story={story} />
@@ -173,7 +275,7 @@ export function ReaderItem({ story, squad, now }: { story: NewsStory; squad: Squ
               <StoryStandfirst story={story} />
             </p>
           )}
-          <StoryMeta story={story} now={now} credit />
+          <StoryMeta story={story} now={now} />
         </div>
         <div className="rd-item-picture">
           <Picture story={story} squad={squad} size="tile" />

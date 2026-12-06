@@ -30,6 +30,15 @@ export async function finishIngestRun(
   );
 }
 
+/** When the last ingest run for this provider started, or null if there never was one. */
+export async function getLastIngestRunAt(db: Db, provider: string): Promise<Date | null> {
+  const { rows } = await db.query(
+    `select max(started_at) as started_at from ingest_runs where provider = $1`,
+    [provider],
+  );
+  return z.array(z.object({ started_at: z.date().nullable() })).parse(rows)[0]?.started_at ?? null;
+}
+
 /** Requests spent by earlier runs since midnight UTC. */
 export async function getRequestsUsedToday(db: Db, provider: string): Promise<number> {
   const { rows } = await db.query(

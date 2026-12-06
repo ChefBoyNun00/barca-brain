@@ -2,6 +2,10 @@ import {
   NEWS_CATCH_ALL_TOPICS,
   NEWS_HEAT_HALF_LIFE_HOURS,
   NEWS_LEAD_CANDIDATES,
+  NEWS_PHOTO_MIN_WIDTH,
+  NEWS_PHOTO_PLACEHOLDERS,
+  NEWS_PHOTO_STALE_DAYS,
+  NEWS_PHOTO_UPSIZE,
   type PressSide,
   type ScoopJournalist,
 } from "@/config/news";
@@ -22,6 +26,8 @@ export type Story = {
   sides: PressSide[];
   players: string[];
   latestAt: Date;
+  /** The best photo any outlet ran with it, chosen when the stories are grouped. */
+  photo: StoryPhoto | null;
 };
 
 const CERTAINTY_ORDER: NewsCertainty[] = [
@@ -64,19 +70,89 @@ export function groupStories(articles: NewsArticle[]): Story[] {
         : article.id;
     groups.set(key, [...(groups.get(key) ?? []), article]);
   }
+  const shared = sharedPhotos([...groups.values()]);
   return [...groups.entries()]
-    .map(([id, coverage]) => ({
-      id,
-      lead: pickLead(coverage),
-      coverage,
-      outlets: unique(coverage.map((article) => article.outlet)),
-      sides: unique(coverage.map((article) => article.pressSide)),
-      players: unique(coverage.flatMap((article) => article.playerNames)),
-      latestAt: new Date(
+    .map(([id, coverage]) => {
+      const latestAt = new Date(
         Math.max(...coverage.map((article) => article.publishedAt.getTime())),
-      ),
-    }))
+      );
+      return {
+        id,
+        lead: pickLead(coverage),
+        coverage,
+        outlets: unique(coverage.map((article) => article.outlet)),
+        sides: unique(coverage.map((article) => article.pressSide)),
+        players: unique(coverage.flatMap((article) => article.playerNames)),
+        latestAt,
+        photo: pickPhoto(coverage, latestAt, shared),
+      };
+    })
     .sort((a, b) => b.latestAt.getTime() - a.latestAt.getTime());
+}
+
+/** Photo addresses that turn up on more than one story: an outlet's file photo, not this story's. */
+function sharedPhotos(groups: NewsArticle[][]): Set<string> {
+  const storiesPerPhoto = new Map<string, number>();
+  for (const coverage of groups) {
+    for (const url of unique(coverage.flatMap((article) => article.imageUrl ?? []))) {
+      storiesPerPhoto.set(url, (storiesPerPhoto.get(url) ?? 0) + 1);
+    }
+  }
+  return new Set(
+    [...storiesPerPhoto].filter(([, count]) => count > 1).map(([url]) => url),
+  );
+}
+
+/** The big version of a thumbnail address, where the outlet serves one. */
+const upsize = (url: string) =>
+  NEWS_PHOTO_UPSIZE.reduce((out, rule) => out.replace(rule.match, rule.replace), url);
+
+const isPlaceholder = (url: string) =>
+  NEWS_PHOTO_PLACEHOLDERS.some((pattern) => pattern.test(url));
+
+/** The width an address states ("-1024x576.jpg", "w_300", "?width=700", "/standard/240/"), if any. */
+function widthIn(url: string): number | null {
+  const match =
+    url.match(/-(\d{3,4})x\d{3,4}\.\w+(?:$|\?)/) ??
+    url.match(/[?&](?:w|width)=(\d{2,4})\b/) ??
+    url.match(/\bw_(\d{2,4})\b/) ??
+    url.match(/\/standard\/(\d{2,4})\//);
+  return match ? Number(match[1]) : null;
+}
+
+const DAY_MS = 86_400_000;
+
+/** A file photo: filed under a month ("/2026/10/") well before the story broke. */
+function isStale(url: string, storyAt: Date): boolean {
+  const match = url.match(/\/(20\d{2})\/(0[1-9]|1[0-2])\//);
+  if (!match) return false;
+  const filedBy = Date.UTC(Number(match[1]), Number(match[2]), 1); // the end of that month
+  return storyAt.getTime() - filedBy > NEWS_PHOTO_STALE_DAYS * DAY_MS;
+}
+
+/**
+ * The best photo across every outlet covering the story, not just the first one found. Stand-ins
+ * (logos, an outlet's default collage) never count; a photo also used on other stories, filed
+ * months ago, or too small to fill a card only wins when nothing better exists. Ties go to the
+ * firmest, newest report, since coverage arrives in that order.
+ */
+function pickPhoto(
+  coverage: NewsArticle[],
+  storyAt: Date,
+  shared: Set<string>,
+): StoryPhoto | null {
+  let best: { photo: StoryPhoto; score: number } | null = null;
+  for (const article of [pickLead(coverage), ...coverage]) {
+    if (!article.imageUrl || isPlaceholder(article.imageUrl)) continue;
+    const url = upsize(article.imageUrl);
+    const width = widthIn(url);
+    const score =
+      (shared.has(article.imageUrl) ? 0 : 4) +
+      (isStale(url, storyAt) ? 0 : 2) +
+      (width === null || width >= NEWS_PHOTO_MIN_WIDTH ? 1 : 0);
+    if (!best || score > best.score) best = { photo: { url, outlet: article.outlet }, score };
+  }
+  return best?.photo ?? null;
 }
 
 /** Both cities on one story is worth flagging, because they read it differently. */
@@ -168,17 +244,10 @@ export function attachWriteups(
 /** Only stories grouped under a real topic have a page of their own. */
 export const hasStoryPage = (story: Story) => story.lead.topic === story.id;
 
-/** A story's photo and whose it is: the lead article's own, else the newest one any outlet ran. */
+/** A story's photo and whose it is (see pickPhoto). */
 export type StoryPhoto = { url: string; outlet: string };
 
-export function photoOf(story: Story): StoryPhoto | null {
-  const withPhoto = [story.lead, ...story.coverage].find(
-    (article) => article.imageUrl,
-  );
-  return withPhoto?.imageUrl
-    ? { url: withPhoto.imageUrl, outlet: withPhoto.outlet }
-    : null;
-}
+export const photoOf = (story: Story): StoryPhoto | null => story.photo;
 
 export const headlineOf = (story: NewsStory) =>
   story.writeup?.headline ?? story.lead.titleEn ?? story.lead.titleOriginal;

@@ -43,6 +43,17 @@ export const INGEST_TARGETS: Partial<Record<FootballProviderName, IngestTarget>>
   },
 };
 
+/**
+ * The table after a Barça league match. The daily ingest only runs once a night, so the matchday
+ * workflow also checks, every 15 minutes, whether the table is missing a match Barça has played:
+ * from this long after kickoff (the final whistle, plus time for the provider to update)…
+ */
+export const TABLE_REFRESH_FROM_HOURS = 2;
+/** …until this long after kickoff. Later than that, the nightly ingest catches it anyway. */
+export const TABLE_REFRESH_UNTIL_HOURS = 8;
+/** Never sooner than this after the last ingest, so a slow provider cannot eat the daily budget. */
+export const TABLE_REFRESH_EVERY_MINUTES = 30;
+
 /** La Liga has 20 clubs, so each plays 38 league matches. Used to project a points total. */
 export const LEAGUE_MATCHES = 38;
 

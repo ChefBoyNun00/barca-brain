@@ -136,6 +136,9 @@ const en = {
   "news.writing": "The full story is being written. Here is what each outlet is saying so far.",
   "news.aiNote": "Written by AI from {count} reports, in our own words. Check the sources below.",
   "news.updated": "Updated {age}",
+  "news.table": "LaLiga table",
+  "news.fullTable": "Full table",
+  "news.formNote": "Last five, oldest first",
 
   "season.nothing": "Nothing played yet",
   "season.record": "{wins}W {draws}D {losses}L · {goals} goals",
@@ -479,8 +482,6 @@ const en = {
   "gap.title": "Not in the Israeli press yet",
   "gap.note": "Big stories abroad that no Israeli outlet has run so far.",
   "gap.outlets": "outlets abroad",
-  "news.podcasts": "Podcasts",
-  "news.podcastsNote": "The latest episodes. Press play to listen here.",
   "news.listen": "Listen to the episode",
   "press.official": "Club",
 
@@ -690,6 +691,9 @@ const he: Record<TextKey, string> = {
   "news.writing": "הכתבה המלאה נכתבת עכשיו. בינתיים, הנה מה שכל כלי תקשורת מדווח.",
   "news.aiNote": "נכתב בידי בינה מלאכותית מתוך {count} דיווחים, במילים שלנו. בדקו את המקורות למטה.",
   "news.updated": "עודכן {age}",
+  "news.table": "טבלת הליגה",
+  "news.fullTable": "לטבלה המלאה",
+  "news.formNote": "חמשת המשחקים האחרונים, מהישן לחדש",
 
   "season.nothing": "עוד לא שוחק אף משחק",
   "season.record": "{wins} נ׳ {draws} ת׳ {losses} ה׳ · {goals} שערים",
@@ -1031,8 +1035,6 @@ const he: Record<TextKey, string> = {
   "gap.title": "עוד לא בעיתונות הישראלית",
   "gap.note": "סיפורים גדולים בעולם שאף כלי תקשורת ישראלי עוד לא פרסם.",
   "gap.outlets": "כלי תקשורת בעולם",
-  "news.podcasts": "פודקאסטים",
-  "news.podcastsNote": "הפרקים האחרונים. לחצו על הפעלה כדי להאזין כאן.",
   "news.listen": "האזינו לפרק",
   "press.official": "המועדון",
 

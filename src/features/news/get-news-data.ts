@@ -1,7 +1,6 @@
 import {
   NEWS_EDITIONS,
   NEWS_PAGE_LIMIT,
-  NEWS_PODCASTS_LIMIT,
   type NewsEdition,
 } from "@/config/news";
 import type { NewsArticle } from "@/domain/news";
@@ -9,9 +8,9 @@ import { getAppDatabase } from "@/server/db/app-database";
 import {
   getLatestBriefing,
   getRecentArticles,
-  getRecentMedia,
   getStoryWriteups,
 } from "@/server/db/queries/news";
+import { getLeagueTable, getLeagueTableUpdatedAt } from "@/server/db/queries/league-table";
 import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
 import type { Db } from "@/server/db/client";
@@ -34,16 +33,18 @@ async function toStories(db: Db, articles: NewsArticle[]): Promise<NewsStory[]> 
 export async function getNewsData(edition: NewsEdition = "world") {
   const db = getAppDatabase();
   const israel = edition === "israel";
-  const [worldArticles, israelArticles, squad, podcasts, briefing] = await Promise.all([
+  const scope = getCurrentTeamScope();
+  const [worldArticles, israelArticles, squad, briefing, table, tableUpdatedAt] = await Promise.all([
     getRecentArticles(db, NEWS_PAGE_LIMIT, NEWS_EDITIONS.world),
     israel ? getRecentArticles(db, NEWS_PAGE_LIMIT, NEWS_EDITIONS.israel) : [],
-    getSquad(db, getCurrentTeamScope()),
-    israel ? getRecentMedia(db, "podcast", NEWS_PODCASTS_LIMIT, NEWS_EDITIONS.israel) : [],
+    getSquad(db, scope),
     israel ? null : getLatestBriefing(db),
+    getLeagueTable(db, scope),
+    getLeagueTableUpdatedAt(db, scope),
   ]);
   const [world, local] = await Promise.all([
     toStories(db, worldArticles),
     toStories(db, israelArticles),
   ]);
-  return { now: new Date(), world, israel: local, squad, podcasts, briefing };
+  return { now: new Date(), world, israel: local, squad, briefing, table, tableUpdatedAt };
 }

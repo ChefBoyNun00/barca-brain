@@ -352,6 +352,29 @@ export const NEWS_IMAGE_BLOCKED_HOSTS = ["imrworldwide.com", "doubleclick.net", 
 /** Longer than this and it is not a photo address we want in our database. */
 export const NEWS_IMAGE_URL_MAX_CHARS = 1_000;
 
+/**
+ * Photo addresses that are an outlet's stand-in, not a photo of the story: Mundo Deportivo sends
+ * the same collage (".../images/default.jpg") on half its items. Matched anywhere in the address.
+ */
+export const NEWS_PHOTO_PLACEHOLDERS = [
+  /\/default\.(jpe?g|png|webp)/i,
+  /placeholder/i,
+  /no[-_]?image/i,
+  /\blogo\b/i,
+];
+/**
+ * Some feeds send a thumbnail when the same address serves a big photo too. Each rule swaps the
+ * small size in the address for a large one (BBC: 240px → 976px; Walla: 300px → 1200px).
+ */
+export const NEWS_PHOTO_UPSIZE: { match: RegExp; replace: string }[] = [
+  { match: /(ichef\.bbci\.co\.uk\/ace\/standard\/)\d+\//, replace: "$1976/" },
+  { match: /(images\.wcdn\.co\.il\/[^/]*\bw_)\d+/, replace: "$11200" },
+];
+/** Narrower than this (when the address says its width) and a photo looks soft on a big card. */
+export const NEWS_PHOTO_MIN_WIDTH = 600;
+/** A photo filed under a month this many days before the story is a reused file photo. */
+export const NEWS_PHOTO_STALE_DAYS = 31;
+
 /** Older items are ignored, so a feed that freezes can never pass old news off as new. */
 export const NEWS_MAX_AGE_DAYS = 3;
 /** Podcasts post weekly, so an episode stays worth hearing for longer than a headline. */
@@ -393,13 +416,15 @@ export const HOME_STORIES_LIMIT = 3;
 export const NEWS_HEAT_HALF_LIFE_HOURS = 12;
 export const NEWS_RELATED_LIMIT = 4;
 export const STORY_PAGE_SOURCES_LIMIT = 40;
-export const NEWS_PODCASTS_LIMIT = 4;
 /** The "In brief" summary only shows while it is this fresh; older, it would describe old news. */
 export const NEWS_BRIEFING_FRESH_HOURS = 24;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */
 export const NEWS_LEAD_CANDIDATES = 5;
-/** The news page opens with this many stories; the rest wait behind "More stories". */
-export const NEWS_FIRST_STORIES = 6;
+/** The news page opens with this many stories; the rest wait behind "More stories".
+ *  The lead and the two beside it, then a row of three, one wide story, another row of three. */
+export const NEWS_FIRST_STORIES = 10;
+/** How many stories sit beside the lead in the top block, before the grid starts. */
+export const NEWS_TOP_SIDE_STORIES = 2;
 /** Today's top stories shown on the home page, before "All the news". */
 export const HOME_NEWS_STORIES = 3;
 /** How many stories the page holds at most, counting the ones behind "More stories". */

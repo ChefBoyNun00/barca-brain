@@ -12,6 +12,7 @@ import {
   findPlayerStories,
   formatStoryAge,
   groupStories,
+  photoOf,
   pickHero,
   topicOf,
 } from "@/features/news/stories";
@@ -565,6 +566,50 @@ function article(id: string, changes: Partial<NewsArticle> = {}): NewsArticle {
     ...changes,
   };
 }
+
+describe("choosing a story's photo", () => {
+  const photo = (articles: NewsArticle[]) => photoOf(groupStories(articles)[0]!)?.url;
+
+  it("skips an outlet's stand-in for the next outlet's real photo", () => {
+    expect(
+      photo([
+        article("a", { imageUrl: "https://img.test/files/og_thumbnail/images/default.jpg" }),
+        article("b", { outlet: "MARCA", imageUrl: "https://img.test/real.jpg" }),
+      ]),
+    ).toBe("https://img.test/real.jpg");
+  });
+
+  it("has no photo when every outlet sent a stand-in", () => {
+    expect(photo([article("a", { imageUrl: "https://img.test/images/default.jpg" })])).toBeUndefined();
+  });
+
+  it("asks for the big version of a known thumbnail", () => {
+    expect(photo([article("a", { imageUrl: "https://ichef.bbci.co.uk/ace/standard/240/x.jpg" })])).toBe(
+      "https://ichef.bbci.co.uk/ace/standard/976/x.jpg",
+    );
+  });
+
+  it("prefers this story's own photo over a file photo used on another story", () => {
+    const file = "https://img.test/2026/11/stadium-1024x683.jpg";
+    const stories = groupStories([
+      article("a", { imageUrl: file }),
+      article("b", { outlet: "MARCA", imageUrl: "https://img.test/own.jpg" }),
+      article("c", { topic: "pedri", imageUrl: file }),
+    ]);
+    expect(photoOf(stories.find((story) => story.id === "rashford")!)?.url).toBe("https://img.test/own.jpg");
+    // With nothing better, the file photo still beats no photo.
+    expect(photoOf(stories.find((story) => story.id === "pedri")!)?.url).toBe(file);
+  });
+
+  it("prefers a large photo over a small one", () => {
+    expect(
+      photo([
+        article("a", { imageUrl: "https://img.test/x.jpg?width=240" }),
+        article("b", { outlet: "MARCA", imageUrl: "https://img.test/y-1024x576.jpg" }),
+      ]),
+    ).toBe("https://img.test/y-1024x576.jpg");
+  });
+});
 
 describe("grouping stories", () => {
   const mixed = [

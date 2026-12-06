@@ -31,3 +31,13 @@ jobs:
         env:
           FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+      # After a Barça league match, the result and the table, without waiting for the nightly
+      # ingest. Most runs only check the database and stop; it calls the football API only when
+      # the table is missing a match. Runs even if the Matchday Room step failed.
+      - run: npm run after-match
+        if: ${{ !cancelled() }}
+        env:
+          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+          DAILY_REQUEST_BUDGET: ${{ secrets.DAILY_REQUEST_BUDGET }}
