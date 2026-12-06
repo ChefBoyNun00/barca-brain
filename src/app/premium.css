@@ -57,6 +57,8 @@
 }
 
 body {
+  /* The news stage runs to the window's edge (50vw), which counts the scrollbar as width. */
+  overflow-x: clip;
   background-color: var(--stone);
   background-image: var(--grain);
   background-size: 180px;
@@ -211,7 +213,8 @@ body {
   .hdr-links {
     order: 3;
     flex-basis: 100%;
-    margin-inline: calc(-1 * clamp(1rem, 3vw, 2.5rem));
+    /* Out to the window's edge: exactly .hdr-inner's padding, or tablets scroll sideways. */
+    margin-inline: -1rem;
     overflow-x: auto;
     scrollbar-width: none;
     mask-image: linear-gradient(90deg, #000 85%, transparent);
@@ -227,7 +230,7 @@ body {
 
   .hdr-links ul {
     justify-content: flex-start;
-    padding-inline: calc(clamp(1rem, 3vw, 2.5rem) - 0.875rem);
+    padding-inline: 0.125rem;
   }
 
   /* The language switch lives in the full menu on phones; the bar has no room for it. */
@@ -1185,7 +1188,7 @@ body {
 }
 
 /* One weight for every news headline, English and Hebrew. */
-:is(.rd-masthead-title, .rd-lead-title, .rd-card-title, .rd-item-title, .rd-brief-headline, .home-news-head .section-title, .sp-title, .sp-quote blockquote) {
+:is(.rd-masthead-title, .stage-title, .rd-card-title, .rd-item-title, .rd-brief-headline, .home-news-head .section-title, .sp-quote blockquote) {
   font-family: var(--font-read);
   font-weight: 800;
 }
@@ -1214,11 +1217,18 @@ body {
 }
 
 .rd-masthead {
-  padding-block: clamp(1.75rem, 4vw, 2.75rem) 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-block: clamp(1.25rem, 2.5vw, 1.75rem) calc(0.5rem + 1px);
+  /* Overlaps the tabs by a pixel, so no white hairline shows between the two dark bands. */
+  margin-bottom: -1px;
 }
 
 .rd-masthead .eyebrow {
-  color: var(--text-secondary);
+  color: var(--gold-soft);
   font-family: inherit;
   font-size: 0.8125rem;
   letter-spacing: 0.01em;
@@ -1230,25 +1240,21 @@ body {
 }
 
 .rd-masthead-title {
-  margin-top: 0.25rem;
-  color: var(--text-heading);
-  font-size: clamp(3.25rem, 8vw, 6rem);
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  order: -1;
+  color: var(--ivory);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  line-height: 1;
 }
 
-.rd-masthead-intro {
-  max-width: 40rem;
-  margin-top: 0.75rem;
-  font-size: 1.0625rem;
-}
 
 .edition-switch {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5rem;
-  margin-bottom: 0.5rem;
-  border-bottom: 1px solid var(--line-warm);
+  margin-top: 0;
+  position: relative;
+  z-index: 2;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.16);
 }
 
 .edition-switch .edition-tab,
@@ -1259,7 +1265,7 @@ body {
   min-height: var(--tap);
   padding: 0;
   margin-bottom: -1px;
-  color: var(--text-secondary);
+  color: rgba(244, 239, 230, 0.72);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -1269,8 +1275,8 @@ body {
 }
 
 .edition-switch .edition-tab[aria-current="page"] {
-  color: var(--text-heading);
-  border-bottom-color: var(--text-heading);
+  color: var(--ivory);
+  border-bottom-color: var(--gold-soft);
 }
 
 .edition-switch .edition-label {
@@ -1367,12 +1373,12 @@ body {
   object-fit: cover;
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) {
+:is(.rd-card-picture, .rd-item-picture) {
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) img {
+:is(.rd-card-picture, .rd-item-picture) img {
   transition: transform 0.9s var(--ease-premium);
 }
 
@@ -1390,50 +1396,57 @@ body {
   line-height: 1.4;
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .story-art {
+:is(.rd-card-picture, .rd-item-picture) .story-art {
   height: 100%;
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .story-art-badge {
+:is(.rd-card-picture, .rd-item-picture) .story-art-badge {
   display: none;
 }
 
 /* Our own player photos sit among the outlets' here, so they keep their natural colours. */
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .duo::after {
+:is(.rd-card-picture, .rd-item-picture) .duo::after {
   content: none;
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .story-art[data-photo="true"] .story-art-crest {
+:is(.rd-card-picture, .rd-item-picture) .story-art[data-photo="true"] .story-art-crest {
   display: none;
 }
 
 /* No photo and no player to show: a quiet paper tile with the topic's outline icon, not a dark
    block of colour, so a missing photo does not shout on the white page. */
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) {
+:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) {
   background: #f3f0ea;
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-icon {
+:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-icon {
   stroke: #a9a298;
 }
 
-:is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-crest {
+:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-crest {
   opacity: 0.12;
   filter: grayscale(1);
 }
 
-/* ---------- The top: the lead story big, two more beside it ---------- */
+/* ---------- The stage: the lead story, and the top of a story page ----------
+   The home page's night. The photo fills the far side of the window and melts into the dark, so
+   the headline never sits on a face and any outlet's photo looks like it belongs. */
 
-.rd-top {
-  display: grid;
-  gap: 2rem;
-  margin-top: 2rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid var(--line-warm);
+.stage,
+.rd-masthead,
+.edition-switch {
+  color: rgba(244, 239, 230, 0.78);
+  background: var(--night);
+  box-shadow: 0 0 0 100vmax var(--night);
+  clip-path: inset(0 -100vmax);
 }
 
-.rd-lead {
-  min-width: 0;
+.stage {
+  --text-heading: var(--ivory);
+  --text-secondary: rgba(244, 239, 230, 0.72);
+  --line-warm: rgba(244, 239, 230, 0.16);
+  position: relative;
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
 .rd-lead-link {
@@ -1442,64 +1455,202 @@ body {
   text-decoration: none;
 }
 
-.rd-lead-picture {
-  aspect-ratio: 16 / 9;
+.stage-picture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-inline: -1rem;
+  overflow: hidden;
 }
 
-.rd-lead-words {
-  padding-top: 1.25rem;
+.stage-picture :is(.rd-photo, .story-art) {
+  height: 100%;
+  background: none;
 }
 
-.rd-lead-title {
-  margin-top: 0.5rem;
-  color: var(--text-heading);
-  font-size: clamp(2.375rem, 4.6vw, 4rem);
-  line-height: 1;
+.stage-picture img {
+  object-position: center 25%;
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+.stage-picture .story-art-badge,
+.stage-picture .duo::after {
+  display: none;
+}
+
+.stage-picture .duo {
+  background: none;
+}
+
+.stage-picture .rd-credit {
+  inset: 0 auto auto 0;
+  border-radius: 0 0 4px;
+}
+
+.stage-words {
+  position: relative;
+  z-index: 1;
+  margin-top: -3.5rem;
+}
+
+.stage .rd-topic,
+.stage .rd-topic[data-topic],
+.stage .sp-topic[data-topic] {
+  color: var(--gold-soft);
+}
+
+.stage-title {
+  margin-top: 0.625rem;
+  color: var(--ivory);
+  font-size: clamp(2.625rem, 5.4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
-[dir="rtl"] .rd-lead-title {
-  line-height: 1.06;
+[dir="rtl"] .stage-title {
+  line-height: 1.02;
 }
 
-.rd-lead-summary {
-  max-width: 42rem;
-  margin-top: 0.875rem;
-  color: #3d3a42;
-  font-size: 1.125rem;
+.stage-summary {
+  max-width: 34rem;
+  margin-top: 1.125rem;
+  color: rgba(244, 239, 230, 0.86);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.55;
 }
 
-.rd-read {
-  display: inline-block;
-  margin-top: 1rem;
-  color: var(--barca-garnet);
-  font-size: 0.875rem;
+.stage .rd-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  margin-top: 1.5rem;
+  padding-inline: 1.5rem;
+  color: var(--night);
+  background: var(--ivory);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
   font-weight: 600;
+  transition: background-color var(--dur-base) var(--ease-premium);
 }
 
-.rd-side {
-  display: grid;
-  gap: 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.rd-lead-link:hover .rd-read {
+  background: var(--gold-soft);
 }
 
 @media (min-width: 900px) {
-  .rd-top:not([data-beside="0"]) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 0;
+  .rd-lead-link,
+  .sp-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(38rem, 72svh);
   }
 
-  .rd-top:not([data-beside="0"]) .rd-lead {
-    padding-inline-end: 2.5rem;
+  .stage-picture {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(50% - 50vw);
+    width: min(66vw, 90rem);
+    height: min(44rem, 84svh);
+    margin: 0;
+    aspect-ratio: auto;
   }
 
+  /* Fades on the headline's side and at the foot. */
+  .stage-picture img {
+    mask-image: linear-gradient(to right, transparent 0%, #000 48%), linear-gradient(180deg, #000 58%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  [dir="rtl"] .stage-picture img {
+    mask-image: linear-gradient(to left, transparent 0%, #000 48%), linear-gradient(180deg, #000 58%, transparent 100%);
+  }
+
+  .stage-picture .rd-credit {
+    inset: 1rem 1rem auto auto;
+    border-radius: 4px;
+  }
+
+  [dir="rtl"] .stage-picture .rd-credit {
+    inset: 1rem auto auto 1rem;
+  }
+
+  .stage-words {
+    max-width: 37rem;
+    margin-top: 0;
+    padding-top: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-picture img {
+    animation: stageSettle 1.8s var(--ease-premium) both;
+  }
+
+  .stage-words > * {
+    animation: stageRise 0.9s var(--ease-premium) both;
+  }
+
+  .stage-words > :nth-child(2) { animation-delay: 0.08s; }
+  .stage-words > :nth-child(3) { animation-delay: 0.16s; }
+  .stage-words > :nth-child(n + 4) { animation-delay: 0.24s; }
+}
+
+@keyframes stageSettle {
+  from { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes stageRise {
+  from { opacity: 0; transform: translateY(1.25rem); }
+}
+
+/* Three more under the lead, still on the stage. */
+.rd-side {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2rem;
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  padding: 1.75rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line-warm);
+}
+
+@media (min-width: 640px) {
   .rd-side {
-    align-content: start;
-    padding-inline-start: 2.5rem;
-    border-inline-start: 1px solid var(--line-warm);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The story page's stage: the way back on top, the words at the foot. */
+.sp-stage {
+  padding-top: 1.25rem;
+}
+
+.sp-stage .sp-back {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  color: var(--ivory);
+}
+
+@media (max-width: 899px) {
+  .sp-stage {
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+  }
+
+  .sp-stage .sp-back {
+    order: -1;
+    padding-block: 0.75rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .sp-stage .stage-words {
+    margin-top: auto;
   }
 }
 
@@ -1590,38 +1741,60 @@ body {
   }
 }
 
-.rd-row[data-size="1"] .rd-card-summary {
-  display: -webkit-box;
-  margin-top: 0.625rem;
+/* One story alone is a feature: its photo large, the headline on it over a night fade. */
+.rd-row[data-size="1"] .rd-card-link {
+  position: relative;
+  display: grid;
+  min-height: clamp(22rem, 42vw, 30rem);
   overflow: hidden;
-  color: #3d3a42;
-  font-size: 1rem;
-  line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  background: var(--night);
+  border-radius: var(--radius-lg);
 }
 
-@media (min-width: 768px) {
-  .rd-row[data-size="1"] .rd-card-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 2.5rem;
-  }
+.rd-row[data-size="1"] .rd-card-picture {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
 
-  .rd-row[data-size="1"] .rd-card-picture {
-    aspect-ratio: 16 / 9;
-  }
+.rd-row[data-size="1"] .rd-card-picture img {
+  object-position: center 20%;
+}
 
-  .rd-row[data-size="1"] .rd-card-title {
-    font-size: clamp(2rem, 3.2vw, 2.75rem);
-    line-height: 1.04;
-  }
+.rd-row[data-size="1"] .rd-credit {
+  inset: 0 0 auto auto;
+}
 
+.rd-row[data-size="1"] .rd-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 25%, rgba(11, 10, 22, 0.72) 62%, rgba(11, 10, 22, 0.96) 100%);
+  pointer-events: none;
+}
+
+.rd-row[data-size="1"] .rd-card-words {
+  --text-secondary: rgba(244, 239, 230, 0.82);
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  max-width: 38rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.rd-row[data-size="1"] .rd-topic[data-topic] {
+  color: var(--gold-soft);
+}
+
+.rd-row[data-size="1"] .rd-card-title {
+  color: var(--ivory);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.02;
 }
 
 /* On a phone the smaller stories become compact rows, a thumbnail beside the headline, so the
-   page scans quickly; only the lead and the wide story keep their big photo. */
+   page scans quickly; only the lead and the feature keep their big photo. */
 @media (max-width: 639px) {
   :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) {
     gap: 0;
@@ -2010,13 +2183,13 @@ body {
 /* ---------- Hover: the photo leans in a little, the headline underlines ---------- */
 
 :is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
-  :is(.rd-lead-picture, .rd-card-picture, .rd-item-picture)
+  :is(.rd-card-picture, .rd-item-picture)
   img {
   transform: scale(1.03);
 }
 
 :is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
-  :is(.rd-lead-title, .rd-card-title, .rd-item-title) {
+  :is(.stage-title, .rd-card-title, .rd-item-title) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
@@ -2040,12 +2213,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.rd-lead-picture, .rd-card-picture, .rd-item-picture) img {
+  :is(.rd-card-picture, .rd-item-picture) img {
     transition: none;
   }
 
   :is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
-    :is(.rd-lead-picture, .rd-card-picture, .rd-item-picture)
+    :is(.rd-card-picture, .rd-item-picture)
     img {
     transform: none;
   }
@@ -2099,32 +2272,7 @@ body {
   letter-spacing: 0.02em;
 }
 
-/* ---------- One story, in full (StoryPage.tsx): the same reading voice as the reader ---------- */
-
-.sp-title {
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  text-transform: none;
-}
-
-[dir="rtl"] .sp-title {
-  line-height: 1.04;
-}
-
-.sp-standfirst {
-  font-weight: 400;
-}
-
-.sp-art {
-  aspect-ratio: 16 / 9;
-  max-height: 70vh;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-}
-
-.sp-art .story-art {
-  height: 100%;
-}
+/* ---------- One story, in full (StoryPage.tsx): the stage on top, then white paper ---------- */
 
 .sp-body p {
   font-size: 1.125rem;

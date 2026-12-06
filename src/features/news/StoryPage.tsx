@@ -67,11 +67,24 @@ export async function StoryPage({ topic }: { topic: string }) {
 
   return (
     <article className="sp">
+      <div className="stage sp-stage" data-surface="dark">
+      {/* The outlet's photo, credited; our own art when no outlet gave one, or it will not load. */}
+      <div className="stage-picture">
+        {photo ? (
+          <OutletPhoto
+            src={photo.url}
+            priority
+            credit={<T k="news.photoBy" vars={{ outlet: photo.outlet }} />}
+            fallback={<StoryArt story={story} squad={squad} size="hero" />}
+          />
+        ) : (
+          <StoryArt story={story} squad={squad} size="hero" />
+        )}
+      </div>
       <Link href="/news" className="sp-back">
         <T k="arrow.back" /> <T k="news.back" />
       </Link>
-
-      <header className="sp-head">
+      <header className="stage-words">
         <div className="sp-tags">
           <span className="sp-topic" data-topic={topicOf(story)}>
             <T k={`news.${topicOf(story)}`} />
@@ -83,11 +96,11 @@ export async function StoryPage({ topic }: { topic: string }) {
             </span>
           )}
         </div>
-        <h1 className="sp-title" dir="auto">
+        <h1 className="stage-title" dir="auto">
           <StoryHeadline story={story} />
         </h1>
         {standfirst && (
-          <p className="sp-standfirst" dir="auto">
+          <p className="stage-summary" dir="auto">
             <StoryStandfirst story={story} />
           </p>
         )}
@@ -101,19 +114,6 @@ export async function StoryPage({ topic }: { topic: string }) {
           </span>
         </p>
       </header>
-
-      {/* The outlet's photo, credited; our own art when no outlet gave one, or it will not load. */}
-      <div className="sp-art">
-        {photo ? (
-          <OutletPhoto
-            src={photo.url}
-            priority
-            credit={<T k="news.photoBy" vars={{ outlet: photo.outlet }} />}
-            fallback={<StoryArt story={story} squad={squad} size="hero" />}
-          />
-        ) : (
-          <StoryArt story={story} squad={squad} size="hero" />
-        )}
       </div>
 
       <div className="sp-layout">

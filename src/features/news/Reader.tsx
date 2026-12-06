@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { NEWS_TOP_SIDE_STORIES } from "@/config/news";
 import type { SquadPlayer } from "@/domain/home";
-import type { NewsBriefing } from "@/domain/news";
+import type { NewsBriefing, NewsCertainty } from "@/domain/news";
 import { T } from "@/i18n/language";
 import { MoreStories } from "./MoreStories";
 import { OutletPhoto } from "./OutletPhoto";
@@ -69,9 +69,9 @@ function Rows({ rows, squad, now }: { rows: NewsStory[][]; squad: SquadPlayer[];
 }
 
 /**
- * The news as a clean magazine front page: the lead story big with two beside it, then rows that
- * alternate three cards and one wide story. White paper, bold headlines in the home page's face,
- * the outlets' photos; the club's colours only in the small topic word over each headline.
+ * The news as a magazine with a cinematic cover: the lead story on a dark stage like the home
+ * page's, its photo melting into the night, with three more under it. Below, white paper: rows that
+ * alternate three cards and one feature with its headline on the photo, the table down the side.
  * A story with no picture never gets an empty tile: it joins the headline list under the rows.
  */
 export function Reader({ stories, squad, now, first, brief, aside }: ReaderProps) {
@@ -86,7 +86,7 @@ export function Reader({ stories, squad, now, first, brief, aside }: ReaderProps
   const [firstRow, ...laterRows] = toRows(pictured.slice(beside.length));
   return (
     <div className="rd">
-      <section className="rd-top" data-beside={beside.length}>
+      <section className="stage" data-surface="dark">
         <LeadStory story={lead} squad={squad} now={now} />
         {beside.length > 0 && (
           <ol className="rd-side">
@@ -142,9 +142,13 @@ function Headlines({ stories, now }: { stories: NewsStory[]; now: Date }) {
   );
 }
 
-/** "Transfers · Reported" — what the story is about and how solid it is, in plain words. */
+/** The labels worth a word on a card. "Reported" and "news" are most stories, so they say nothing. */
+const LABELLED: readonly NewsCertainty[] = ["official", "rumour", "opinion"];
+
+/** "Transfers · Rumour": what the story is about and, when it matters, how solid it is. */
 function StoryLabel({ story }: { story: NewsStory }) {
-  const certainty = certaintyOf(story);
+  const firmness = certaintyOf(story);
+  const certainty = firmness && LABELLED.includes(firmness) ? firmness : null;
   const topic = topicOf(story);
   // "Other" is not a topic worth naming; the label then just says how solid the story is.
   const parts = [
@@ -172,19 +176,18 @@ function StoryLabel({ story }: { story: NewsStory }) {
   );
 }
 
-/** "Mundo Deportivo and 3 more · 2h ago", and on rows, whose photo it is. */
 /** Unicode isolates: a Hebrew outlet name ("ספורט 1") in an English line, or a Latin one in a
  *  Hebrew line, keeps its own direction and no longer reorders the numbers around it. */
 const isolate = (name: string) => `⁨${name}⁩`;
 
+/** "24 outlets · 2h ago", or the outlet's name when there is only one. */
 function StoryMeta({ story, now }: { story: NewsStory; now: Date }) {
-  const [first = "", ...others] = story.outlets;
   return (
     <p className="rd-meta">
-      {others.length > 0 ? (
-        <T k="news.outletAndMore" vars={{ outlet: isolate(first), count: others.length }} />
+      {story.outlets.length > 1 ? (
+        <T k="news.outlets" vars={{ count: story.outlets.length }} />
       ) : (
-        isolate(first)
+        isolate(story.outlets[0] ?? "")
       )}
       <span aria-hidden="true"> · </span>
       <StoryAge date={story.latestAt} now={now} />
@@ -223,16 +226,16 @@ function LeadStory({ story, squad, now }: { story: NewsStory; squad: SquadPlayer
   return (
     <article className="rd-lead" data-topic={topicOf(story)}>
       <StoryLink story={story} className="rd-lead-link">
-        <div className="rd-lead-picture">
+        <div className="stage-picture">
           <Picture story={story} squad={squad} size="hero" />
         </div>
-        <div className="rd-lead-words">
+        <div className="stage-words">
           <StoryLabel story={story} />
-          <h2 className="rd-lead-title" dir="auto" lang={untranslated ? story.lead.language : undefined}>
+          <h2 className="stage-title" dir="auto" lang={untranslated ? story.lead.language : undefined}>
             <StoryHeadline story={story} />
           </h2>
           {standfirstOf(story) && (
-            <p className="rd-lead-summary" dir="auto">
+            <p className="stage-summary" dir="auto">
               <StoryStandfirst story={story} />
             </p>
           )}
