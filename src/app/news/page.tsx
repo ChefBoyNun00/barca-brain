@@ -16,7 +16,7 @@ export default function News({ searchParams }: PageProps<"/news">) {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter rd-page flex-1 pb-16">
+      <main className="page-gutter rd-page flex-1 pb-16" data-ground="night">
         {/* The masthead, on the same night as the lead story under it: the date and the name. */}
         <header className="rd-masthead" data-surface="dark">
           <p className="eyebrow">
@@ -29,7 +29,7 @@ export default function News({ searchParams }: PageProps<"/news">) {
             <T k="news.title" />
           </h1>
         </header>
-        <Suspense fallback={<PageLoader label="loading.news" />}>
+        <Suspense fallback={<PageLoader label="loading.news" tone="night" />}>
           <NewsPage searchParams={searchParams} />
         </Suspense>
       </main>

@@ -569,18 +569,6 @@ body {
     box-shadow: 0 10px 25px -5px rgba(0, 77, 152, 0.4);
   }
 
-  .skeleton {
-    border-radius: var(--radius-md);
-    background: linear-gradient(
-      90deg,
-      var(--primary-wash),
-      var(--primary-soft),
-      var(--primary-wash)
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.8s linear infinite;
-  }
-
   @supports (animation-timeline: view()) {
     .reveal {
       animation: fadeInUp linear both;
@@ -698,15 +686,6 @@ body {
   }
   50% {
     background-position: 100% 50%;
-  }
-}
-
-@keyframes shimmer {
-  from {
-    background-position: 200% center;
-  }
-  to {
-    background-position: -200% center;
   }
 }
 
@@ -3255,30 +3234,6 @@ body {
     );
   }
 
-  .page-loader {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 1rem;
-    min-height: 16rem;
-  }
-
-  .page-loader .intro-bar {
-    background: var(--border);
-  }
-
-  .page-loader .intro-bar span {
-    animation-duration: 1.6s;
-    animation-iteration-count: infinite;
-  }
-
-  .page-loader img {
-    width: 4.5rem;
-    height: 4.5rem;
-    animation: crestSpin 1.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    filter: drop-shadow(0 8px 14px rgba(10, 18, 48, 0.3));
-  }
-
   /* Now and then a few tiles catch the light */
   .mosaic-band {
     position: relative;
@@ -3407,20 +3362,10 @@ body {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .page-loader img,
     .lost-attacker,
     .lost-flag {
       animation: none;
     }
-  }
-}
-
-@keyframes crestSpin {
-  from {
-    transform: rotateY(0deg);
-  }
-  to {
-    transform: rotateY(360deg);
   }
 }
 
@@ -4099,7 +4044,7 @@ body {
 }
 
 @layer components {
-  /* The intro: the crest turns in over broken tiles while a stripe fills */
+  /* The intro: the crest, then the club's words, on plain night */
   .intro {
     position: fixed;
     inset: 0;
@@ -4109,33 +4054,23 @@ body {
     justify-items: center;
     gap: 1.25rem;
     cursor: pointer;
-    background:
-      linear-gradient(rgba(10, 18, 48, 0.9), rgba(10, 18, 48, 0.94)),
-      url("/trencadis.svg") center / cover;
-    transition:
-      opacity 550ms var(--ease-smooth),
-      transform 550ms var(--ease-smooth);
+    background: var(--night);
+    transition: opacity 500ms ease-in-out;
   }
 
   .intro[data-phase="out"] {
     pointer-events: none;
     opacity: 0;
-    transform: scale(1.04);
   }
 
   html[data-intro="seen"] .intro {
     display: none;
   }
 
-  .intro-crest {
-    perspective: 800px;
-  }
-
   .intro-crest img {
-    width: clamp(7rem, 24vw, 9rem);
+    width: clamp(6rem, 22vw, 8rem);
     height: auto;
-    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
-    animation: crestEntrance 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    animation: introIn 0.7s ease-out both;
   }
 
   .intro-word {
@@ -4145,64 +4080,19 @@ body {
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--barca-gold);
-    animation: wordIn 1s var(--ease-out) 0.7s both;
-  }
-
-  .intro-bar {
-    display: block;
-    width: min(18rem, 70vw);
-    height: 6px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: var(--radius-pill);
-  }
-
-  .intro-bar span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--barca-garnet) 0 14px,
-      var(--barca-blue) 14px 28px
-    );
-    transform-origin: left;
-    animation: barFill 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+    animation: introIn 0.7s ease-out 0.25s both;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .intro {
       display: none;
     }
-
-    .page-loader .intro-bar span {
-      animation: none;
-    }
   }
 }
 
-@keyframes crestEntrance {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotateY(-540deg);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.08) rotateY(0deg);
-  }
-  100% {
-    transform: scale(1) rotateY(0deg);
-  }
-}
-
-@keyframes wordIn {
+@keyframes introIn {
   from {
     opacity: 0;
-    letter-spacing: 0.7em;
-  }
-  to {
-    opacity: 1;
-    letter-spacing: 0.3em;
   }
 }
 
@@ -5018,7 +4908,21 @@ html[lang="he"] {
   --font-display: var(--latin-display), var(--font-hebrew-display), var(--font-hebrew);
 }
 
+/* Waiting for Hebrew: plain night, not a pale blank. The intro has no words to translate, so it
+   shows at once. */
 html[data-lang-pending] body {
+  /* An animation, so it lifts by itself if the app never starts, as the text below does. */
+  animation: pendingGround 2.5s;
+}
+
+@keyframes pendingGround {
+  from,
+  to {
+    background: var(--night);
+  }
+}
+
+html[data-lang-pending] body > :not(.intro) {
   opacity: 0;
   animation: languageReveal 0s 2.5s forwards;
 }
@@ -5030,7 +4934,7 @@ html[data-lang-pending] body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[lang="he"] body {
+  html[lang="he"] body > .page-enter {
     transition: opacity 0.18s ease-out;
   }
 }

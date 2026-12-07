@@ -34,8 +34,8 @@ export default function NewsStory({ params }: Props) {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter rd-page flex-1 pb-16">
-        <Suspense fallback={<PageLoader label="loading.story" />}>
+      <main className="page-gutter rd-page flex-1 pb-16" data-ground="night">
+        <Suspense fallback={<PageLoader label="loading.story" tone="night" />}>
           <Story params={params} />
         </Suspense>
       </main>

@@ -3,7 +3,7 @@
    Loaded after globals.css (see layout.tsx), so for the same selector this file wins.
    What it does, in order:
      1. Re-tunes the shared tokens: warm stone and paper for reading, deep night for drama.
-     2. The header, the full-screen menu, and the curtain that lifts on every page change.
+     2. The header, the full-screen menu, and how one page gives way to the next.
      3. Movement for every page: things rise in as they scroll into view (CSS only).
      4. Quieter building blocks: type, pills, cards (with a slight tilt under the mouse).
      5. The home page's sections: hero, motto band, news.
@@ -56,6 +56,12 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
 }
 
+/* Behind everything: the header's night, so the moment before a page shows, and a pull past the
+   top of it, are never a pale flash. */
+html {
+  background: var(--night);
+}
+
 body {
   /* The news stage runs to the window's edge (50vw), which counts the scrollbar as width. */
   overflow-x: clip;
@@ -76,7 +82,7 @@ body {
   }
 }
 
-:where(.hdr, .menu, .curtain, .poster) {
+:where(.hdr, .menu, .poster) {
   --focus-ring: var(--barca-gold);
 }
 
@@ -426,31 +432,64 @@ body {
   overflow: hidden;
 }
 
-/* ---------- 2c. The curtain between pages ---------- */
+/* ---------- 2c. Changing page (src/components/PageTransition.tsx) ----------
+   The header never moves or fades: only the page under it does, over a ground of its own colour,
+   so a dark page never flashes pale on the way in. */
 
-.curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  pointer-events: none;
-  background: var(--night);
-  clip-path: inset(0 0 100% 0);
+.page-enter {
+  animation: none;
 }
 
-.curtain-band {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--barca-blue), var(--barca-garnet), var(--gold-soft));
+.page-enter:has(> main[data-ground="night"]) {
+  background: var(--night);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .curtain {
-    animation: curtainLift 0.95s var(--ease-curtain) both;
+  .page-enter > main {
+    animation: pageFade 0.3s ease-out backwards;
   }
 
-  .page-enter {
-    animation: pageFade 0.7s ease 0.25s both;
+  /* The data arrived and replaced the crest: a new name, so the fade plays once more. The news
+     pages keep their title on screen, so there only the stories fade in. */
+  .page-enter > main:not(.rd-page, :has(.page-loader)) {
+    animation-name: contentFade;
+  }
+
+  /* The edition as a whole stays still: fading its dark stage over white paper looked grey. */
+  .rd-page .edition {
+    animation: none;
+  }
+
+  .rd-page :where(.stage > *) {
+    animation: contentFade 0.4s ease-out backwards;
+  }
+}
+
+/* While data arrives: the crest alone, filling the screen so the footer waits below it. */
+.page-loader {
+  display: grid;
+  place-content: center;
+  min-height: calc(100svh - var(--hdr-h));
+  padding-bottom: 20svh;
+}
+
+.page-loader[data-tone="night"] {
+  background: var(--night);
+  /* Out to the window's edges on pages with a centred column, but never up over the title. */
+  box-shadow: 0 0 0 100vmax var(--night);
+  clip-path: inset(0 -100vmax -4rem);
+}
+
+.page-loader img {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader img {
+    animation:
+      contentFade 0.4s ease-out 0.25s backwards,
+      crestBreathe 2s ease-in-out 0.65s infinite;
   }
 }
 
@@ -462,20 +501,27 @@ body {
   touch-action: pan-y pinch-zoom;
 }
 
-/* Arriving by a swipe: no curtain, the page slides in from the side it was pulled from. */
-.page-enter[data-arriving],
-.page-enter[data-arriving] > .curtain {
-  animation: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* Backwards only: a transform left on <main> afterwards would trap fixed things inside it. */
+  /* Arriving by a swipe, the page slides in from the side it was pulled from.
+     Backwards only: a transform left on <main> afterwards would trap fixed things inside it. */
   .page-enter[data-arriving="right"] > main {
     animation: arriveFromRight 0.32s var(--ease-premium) backwards;
   }
 
+  .page-enter[data-arriving="right"] > main:not(.rd-page, :has(.page-loader)) {
+    animation:
+      arriveFromRight 0.32s var(--ease-premium) backwards,
+      contentFade 0.3s ease-out backwards;
+  }
+
   .page-enter[data-arriving="left"] > main {
     animation: arriveFromLeft 0.32s var(--ease-premium) backwards;
+  }
+
+  .page-enter[data-arriving="left"] > main:not(.rd-page, :has(.page-loader)) {
+    animation:
+      arriveFromLeft 0.32s var(--ease-premium) backwards,
+      contentFade 0.3s ease-out backwards;
   }
 }
 
@@ -1060,9 +1106,12 @@ body {
 
 /* ---------- Keyframes ---------- */
 
-@keyframes curtainLift {
-  0% { clip-path: inset(0 0 0 0); }
-  100% { clip-path: inset(0 0 100% 0); }
+@keyframes contentFade {
+  from { opacity: 0; }
+}
+
+@keyframes crestBreathe {
+  50% { opacity: 0.45; }
 }
 
 @keyframes riseIn {

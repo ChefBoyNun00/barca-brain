@@ -18,8 +18,8 @@ export default function InsightsRoute() {
   return (
     <>
       <SiteNav />
-      <main className="flex-1 pb-16">
-        <Suspense fallback={<PageLoader />}>
+      <main className="flex-1 pb-16" data-ground="night">
+        <Suspense fallback={<PageLoader tone="night" />}>
           <BroadcastPage />
         </Suspense>
       </main>

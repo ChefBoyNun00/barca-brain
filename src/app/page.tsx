@@ -1,14 +1,14 @@
 import { Suspense } from "react";
+import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
 import { HomeDashboard } from "@/features/home/HomeDashboard";
-import { HomeSkeleton } from "@/features/home/HomeSkeleton";
 
 export default function Home() {
   return (
     <>
       <SiteNav />
-      <main className="flex-1">
-        <Suspense fallback={<HomeSkeleton />}>
+      <main className="flex-1" data-ground="night">
+        <Suspense fallback={<PageLoader label="loading.season" tone="night" />}>
           <HomeDashboard />
         </Suspense>
       </main>

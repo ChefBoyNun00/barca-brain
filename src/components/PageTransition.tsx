@@ -29,8 +29,8 @@ function letGoOf(page: HTMLElement) {
 }
 
 /**
- * Wraps every page. Arriving by a link plays the curtain (CSS); arriving by a swipe slides the
- * page in from the side instead. On a phone, the main pages follow a sideways finger, and letting
+ * Wraps every page. Arriving by a link, the page fades in under the header (CSS); arriving by a
+ * swipe, it slides in from the side. On a phone, the main pages follow a sideways finger, and letting
  * go far or fast enough opens the neighbour from the top bar.
  *
  * It only moves this page's own <main>: the header stays put, and Next keeps visited pages hidden
@@ -167,9 +167,6 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <div ref={root} className="page-enter">
-      <div aria-hidden="true" className="curtain">
-        <span className="curtain-band" />
-      </div>
       {children}
     </div>
   );

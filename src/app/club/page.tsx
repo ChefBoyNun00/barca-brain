@@ -15,7 +15,7 @@ export default function ClubPage() {
   return (
     <>
       <SiteNav />
-      <main className="story flex-1" data-surface="dark">
+      <main className="story flex-1" data-surface="dark" data-ground="night">
         <ClubStory />
         {/* The last chapter reads live data, so the rest of the story never waits for it. */}
         <Suspense fallback={<div className="tonight-loading" aria-hidden="true" />}>

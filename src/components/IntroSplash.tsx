@@ -4,14 +4,16 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { BARCA_CREST_URL, INTRO_STORAGE_KEY } from "@/config/display";
 
-/** How long the crest has the screen to itself, then how long the fade out takes. */
-const SHOW_MS = 2400;
-const FADE_MS = 550;
+/** How long the crest has the screen, counted from when the visit began, then the fade out. */
+const SHOW_MS = 1600;
+const FADE_MS = 500;
+/** On a slow connection the app starts late: the crest still gets this long before it leaves. */
+const MIN_AFTER_START_MS = 400;
 
 type Phase = "show" | "out" | "gone";
 
 /**
- * The first thing on a visit: the crest turning in, the club's words, a stripe filling. Plays once
+ * The first thing on a visit: the crest and the club's words, on plain night. Plays once
  * per visit. A click or any key skips it. Visitors who asked for less motion never see it.
  */
 export function IntroSplash() {
@@ -24,7 +26,10 @@ export function IntroSplash() {
       setPhase("out");
       leave = window.setTimeout(() => setPhase("gone"), seen ? 0 : FADE_MS);
     };
-    const timer = window.setTimeout(fadeOut, seen ? 0 : SHOW_MS);
+    const timer = window.setTimeout(
+      fadeOut,
+      seen ? 0 : Math.max(MIN_AFTER_START_MS, SHOW_MS - performance.now()),
+    );
     const skip = () => {
       window.clearTimeout(timer);
       fadeOut();
@@ -50,9 +55,6 @@ export function IntroSplash() {
         <Image src={BARCA_CREST_URL} alt="" width={128} height={128} unoptimized priority />
       </div>
       <p className="intro-word">Més que un club</p>
-      <span className="intro-bar">
-        <span />
-      </span>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { BARCA_CREST_URL } from "@/config/display";
 import { SECTIONS, type Section } from "@/config/sections";
 import { useT } from "@/i18n/language";
@@ -27,7 +27,8 @@ function NavShell({ pathname }: { pathname: string }) {
   const links = useRef<HTMLElement>(null);
 
   // On a phone the links are a sideways row: bring the current page's link into view.
-  useEffect(() => {
+  // Before the page paints, or the row would be seen jumping on every page change.
+  useLayoutEffect(() => {
     const row = links.current;
     const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!row || !current || row.scrollWidth <= row.clientWidth) return;
