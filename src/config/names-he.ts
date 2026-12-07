@@ -2,6 +2,18 @@
 // Insights page. `short` is the name on a pitch or a tight label; left out, it is the last word.
 // A name not listed shows in Latin letters. Add the next opponent's regulars here.
 
+/**
+ * Names our own Hebrew news has spelled more than one way, and the one spelling the app uses.
+ * Applied when the news is read, so stories already stored are put right too.
+ */
+export const HEBREW_SPELLINGS: { match: RegExp; write: string }[] = [
+  { match: /רא?פיניי?ה/g, write: "ראפיניה" },
+  { match: /(?:האנסי|הנסי|האנזי) פליק/g, write: "הנזי פליק" },
+];
+
+export const oneSpelling = (text: string): string =>
+  HEBREW_SPELLINGS.reduce((out, name) => out.replace(name.match, name.write), text);
+
 export type HebrewName = { full: string; short?: string };
 
 export const PERSON_NAMES_HE: Record<string, HebrewName> = {

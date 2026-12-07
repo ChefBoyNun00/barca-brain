@@ -20,6 +20,7 @@ import {
 } from "@/features/news/stories";
 import {
   getLatestBriefing,
+  getOutletCounts,
   getRecentArticles,
   getRecentMedia,
   getStoryPage,
@@ -34,6 +35,12 @@ import type { NewsAi, Translation } from "@/server/news/types";
 import { mapFeedItems, toPlainText } from "@/server/providers/rss/mapper";
 import { createRssProvider } from "@/server/providers/rss/provider";
 import type { FeedArticle, NewsProvider } from "@/server/providers/types";
+import {
+  BRIEFING_TO_HEBREW_PROMPT,
+  HEADLINES_TO_HEBREW_PROMPT,
+  STORY_TO_HEBREW_PROMPT,
+} from "@/server/ai/prompts/hebrew.v3";
+import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v3";
 import { createEmptyDatabase } from "./helpers/ingested-database";
 
 const now = new Date();
@@ -397,6 +404,22 @@ describe("the news job", () => {
       translate: async () => [translation("00000000-0000-0000-0000-000000000000")],
     });
     expect((await run(providerOf(three), ai)).translated).toBe(0);
+  });
+
+  it("counts an outlet once whatever name it arrives under, and spells a player one way", async () => {
+    const ai = fakeAi({
+      translate: async (articles) => articles.map((a) => translation(a.id, { topic: "raphinha-100" })),
+    });
+    await run(providerOf(three), ai);
+    await created.pg.exec(`
+      with numbered as (select id, row_number() over (order by id) as n from news_articles)
+      update news_articles a set title_he = 'דאגה לרפיניה',
+        outlet = (array['FC Barcelona', 'FC Barcelona Website', 'SPORT'])[numbered.n]
+      from numbered where numbered.id = a.id`);
+    const stored = await getRecentArticles(created.database, 10);
+    expect([...new Set(stored.map((article) => article.outlet))].sort()).toEqual(["FC Barcelona", "SPORT"]);
+    expect(stored[0]?.titleHe).toBe("דאגה לראפיניה");
+    expect(await getOutletCounts(created.database, ["raphinha-100"])).toEqual(new Map([["raphinha-100", 2]]));
   });
 
   it("hides articles judged off-topic", async () => {
@@ -858,5 +881,15 @@ describe("merging labels of one story", () => {
   it("breaks a tie towards the newest label", () => {
     const tied = [topic("new", 3), topic("old", 3)];
     expect(planMerges([["old", "new"]], tied)).toEqual([{ into: "new", from: ["old"] }]);
+  });
+});
+
+describe("the prompts", () => {
+  it("leave out kick-off times, and give every name one spelling", () => {
+    expect(WRITE_STORY_PROMPT).toContain("Never give a match's kick-off time");
+    for (const prompt of [HEADLINES_TO_HEBREW_PROMPT, STORY_TO_HEBREW_PROMPT, BRIEFING_TO_HEBREW_PROMPT]) {
+      expect(prompt).toContain("kick-off time and TV channel");
+      expect(prompt).toContain("Raphinha = ראפיניה");
+    }
   });
 });

@@ -329,6 +329,18 @@ export const SCOOP_JOURNALISTS = [
 ] as const;
 export type ScoopJournalist = (typeof SCOOP_JOURNALISTS)[number]["id"];
 
+/** One outlet that arrives under several names, and the one name we show and count it by. */
+export const OUTLET_ALIASES: Partial<Record<string, string>> = {
+  "FC Barcelona Website": "FC Barcelona",
+  "Official FC Barcelona Website": "FC Barcelona",
+  "Barca Blaugranes": "Barça Blaugranes",
+  "Barca Universal": "Barça Universal",
+  "EL PAÍS": "El País",
+  "20Minutos": "20 Minutos",
+  "LALIGA official website": "LALIGA",
+  YNET: "ynet",
+};
+
 /** Pinned fan threads that are always there and say nothing new. */
 export const FAN_THREAD_SKIP = /open thread|daily discussion|weekly|megathread|rules/i;
 
@@ -475,7 +487,10 @@ export const HOME_STORIES_LIMIT = 3;
  */
 export const NEWS_HEAT_HALF_LIFE_HOURS = 12;
 export const NEWS_RELATED_LIMIT = 4;
-export const STORY_PAGE_SOURCES_LIMIT = 40;
+/** High enough to hold a big match's whole coverage (227 reports so far), so no outlet goes uncounted. */
+export const STORY_PAGE_SOURCES_LIMIT = 400;
+/** A story with no write-up yet shows the newest reports instead, at most this many. */
+export const STORY_PAGE_REPORTS_SHOWN = 40;
 /** A story page lists this many outlets; the rest open with one tap. */
 export const STORY_PAGE_OUTLETS_SHOWN = 6;
 /**

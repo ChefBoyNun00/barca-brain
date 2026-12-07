@@ -24,7 +24,10 @@ export type Story = {
   id: string;
   lead: NewsArticle;
   coverage: NewsArticle[];
+  /** The outlets in the coverage loaded here; ranking uses these. */
   outlets: string[];
+  /** How many outlets ran it in all, loaded here or not: the number readers see. */
+  outletCount: number;
   sides: PressSide[];
   players: string[];
   latestAt: Date;
@@ -82,6 +85,7 @@ export function groupStories(articles: NewsArticle[]): Story[] {
   const shared = sharedPhotos([...groups.values()]);
   return [...groups.entries()]
     .map(([id, coverage]) => {
+      const outlets = inBylineOrder(unique(coverage.map((article) => article.outlet)));
       const latestAt = new Date(
         Math.max(...coverage.map((article) => article.publishedAt.getTime())),
       );
@@ -89,7 +93,8 @@ export function groupStories(articles: NewsArticle[]): Story[] {
         id,
         lead: pickLead(coverage),
         coverage,
-        outlets: inBylineOrder(unique(coverage.map((article) => article.outlet))),
+        outlets,
+        outletCount: outlets.length,
         sides: unique(coverage.map((article) => article.pressSide)),
         players: unique(coverage.flatMap((article) => article.playerNames)),
         latestAt,

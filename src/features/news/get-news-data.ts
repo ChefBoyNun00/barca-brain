@@ -7,6 +7,7 @@ import type { NewsArticle } from "@/domain/news";
 import { getAppDatabase } from "@/server/db/app-database";
 import {
   getLatestBriefing,
+  getOutletCounts,
   getRecentArticles,
   getStoryWriteups,
 } from "@/server/db/queries/news";
@@ -18,11 +19,15 @@ import { attachWriteups, groupStories, hasStoryPage, type NewsStory } from "./st
 
 async function toStories(db: Db, articles: NewsArticle[]): Promise<NewsStory[]> {
   const grouped = groupStories(articles);
-  const writeups = await getStoryWriteups(
-    db,
-    grouped.filter(hasStoryPage).map((story) => story.id),
+  const topics = grouped.filter(hasStoryPage).map((story) => story.id);
+  const [writeups, outletCounts] = await Promise.all([
+    getStoryWriteups(db, topics),
+    getOutletCounts(db, topics),
+  ]);
+  return attachWriteups(
+    grouped.map((story) => ({ ...story, outletCount: outletCounts.get(story.id) ?? story.outletCount })),
+    writeups,
   );
-  return attachWriteups(grouped, writeups);
 }
 
 /**
