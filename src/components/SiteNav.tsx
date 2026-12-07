@@ -5,25 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BARCA_CREST_URL } from "@/config/display";
-import type { TextKey } from "@/i18n/dictionary";
+import { SECTIONS, type Section } from "@/config/sections";
 import { useT } from "@/i18n/language";
 import { LanguageToggle } from "./LanguageToggle";
 import { SKIP_TARGET_ID } from "./SkipLink";
-
-/** inBar: shown right in the header (and the phone's link row), not only in the full menu. */
-type Section = { href: string; label: TextKey; also?: string[]; inBar?: boolean };
-
-/** Every page, in the order the menu lists them. Add a page here to add it to the menu. */
-const SECTIONS: Section[] = [
-  { href: "/", label: "nav.home", inBar: true },
-  { href: "/news", label: "nav.news", inBar: true },
-  { href: "/matches", label: "nav.matches", inBar: true },
-  { href: "/table", label: "nav.table", also: ["/season"], inBar: true },
-  { href: "/squad", label: "nav.squad", inBar: true },
-  { href: "/insights", label: "nav.insights", inBar: true },
-  { href: "/club", label: "nav.club", inBar: true },
-  { href: "/ask", label: "nav.ask" },
-];
 
 const MENU_ID = "site-menu";
 

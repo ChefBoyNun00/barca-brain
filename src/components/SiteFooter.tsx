@@ -3,21 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BARCA_CREST_URL, CLUB_LINKS } from "@/config/display";
+import { SECTIONS } from "@/config/sections";
 import type { TextKey } from "@/i18n/dictionary";
 import { useT } from "@/i18n/language";
 import { Icon, type IconName } from "./Icon";
-
-/** The app's own pages, in the same order as the nav. */
-const PAGES: { href: string; label: TextKey }[] = [
-  { href: "/", label: "nav.home" },
-  { href: "/news", label: "nav.news" },
-  { href: "/matches", label: "nav.matches" },
-  { href: "/table", label: "nav.table" },
-  { href: "/squad", label: "nav.squad" },
-  { href: "/insights", label: "nav.insights" },
-  { href: "/club", label: "nav.club" },
-  { href: "/ask", label: "nav.ask" },
-];
 
 const CLUB_LABELS: Record<(typeof CLUB_LINKS)[number]["id"], TextKey> = {
   site: "footer.site",
@@ -46,7 +35,7 @@ export function SiteFooter() {
         <nav aria-labelledby="foot-pages" className="site-foot-col">
           <h2 id="foot-pages">{t("footer.pages")}</h2>
           <ul className="site-foot-pages">
-            {PAGES.map(({ href, label }) => (
+            {SECTIONS.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href}>{t(label)}</Link>
               </li>
