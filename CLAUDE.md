@@ -23,6 +23,12 @@ with "Ask Barça": Claude answers questions using typed tools over our DB.
 - IDs, season, model names, limits live in `src/config/`. Never inline them.
 - New provider / tool / ingest job = new file + one registry line.
 
+## Scope and Hebrew (Daniel's rule, do not break)
+- Change only the section Daniel asked about. A layout, colour or motion change never touches wording, in any language.
+- Never edit Hebrew text, names, fonts or Hebrew prompts unless he asked for that. If one looks wrong, tell him; don't fix it in passing.
+- Before starting a branch, look for pushed but unmerged Hebrew fixes and include them, so a preview never shows older Hebrew.
+- Before saying done: read the diff for Hebrew letters (there should be none unless asked) and look at the changed pages in Hebrew at phone width. An English headline in Hebrew mode is a failure.
+
 ## Working rules
 - Before changing code: what changes, what doesn't, blast radius, rollback.
 - Never mix refactor + feature in one change.
