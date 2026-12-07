@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { PRESS_SIDES, SCOOP_JOURNALISTS, type FeedKind, type PressSide } from "@/config/news";
+import { oneSpelling } from "@/config/names-he";
+import {
+  OUTLET_ALIASES,
+  OUTLET_SIDES,
+  PRESS_SIDES,
+  SCOOP_JOURNALISTS,
+  type FeedKind,
+  type PressSide,
+} from "@/config/news";
 import {
   NEWS_CATEGORIES,
   NEWS_CERTAINTIES,
@@ -9,6 +17,9 @@ import {
   type StoryWriteup,
 } from "@/domain/news";
 import type { Db } from "../client";
+
+/** Our Hebrew, with each name spelled one way. */
+const HebrewTextSchema = z.string().transform(oneSpelling);
 
 const ArticleRowSchema = z.object({
   id: z.string(),
@@ -20,8 +31,8 @@ const ArticleRowSchema = z.object({
   published_at: z.coerce.date(),
   title_en: z.string().nullable(),
   summary_en: z.string().nullable(),
-  title_he: z.string().nullable(),
-  summary_he: z.string().nullable(),
+  title_he: HebrewTextSchema.nullable(),
+  summary_he: HebrewTextSchema.nullable(),
   category: z.enum(NEWS_CATEGORIES).nullable(),
   certainty: z.enum(NEWS_CERTAINTIES).nullable(),
   topic: z.string().nullable(),
@@ -35,6 +46,12 @@ const ARTICLE_COLUMNS = `id, url, outlet, press_side, title_original, snippet_or
   published_at, title_en, summary_en, title_he, summary_he, category, certainty, topic,
   player_names, language, scoop_by, image_url`;
 
+/** An outlet that goes by several names becomes one, on the press side of the name we show. */
+function outletOf(name: string, side: PressSide): { outlet: string; pressSide: PressSide } {
+  const outlet = OUTLET_ALIASES[name];
+  return outlet ? { outlet, pressSide: OUTLET_SIDES[outlet] ?? side } : { outlet: name, pressSide: side };
+}
+
 const toArticles = (rows: unknown): NewsArticle[] =>
   z
     .array(ArticleRowSchema)
@@ -42,8 +59,7 @@ const toArticles = (rows: unknown): NewsArticle[] =>
     .map((row) => ({
       id: row.id,
       url: row.url,
-      outlet: row.outlet,
-      pressSide: row.press_side,
+      ...outletOf(row.outlet, row.press_side),
       titleOriginal: row.title_original,
       snippetOriginal: row.snippet_original,
       publishedAt: row.published_at,
@@ -63,19 +79,22 @@ const toArticles = (rows: unknown): NewsArticle[] =>
 /**
  * Newest first, from some press sides or all. Articles judged off-topic are left out,
  * untranslated ones are kept. Filtering here, not after, so one country is never crowded out.
+ * `inHebrew` keeps only articles with a Hebrew headline, however many newer ones still wait for one.
  */
 export async function getRecentArticles(
   db: Db,
   limit: number,
   sides: readonly PressSide[] | null = null,
+  { inHebrew = false }: { inHebrew?: boolean } = {},
 ): Promise<NewsArticle[]> {
   const { rows } = await db.query(
     `select ${ARTICLE_COLUMNS} from news_articles
      where kind = 'article' and is_relevant is not false
        and ($2::text[] is null or press_side = any($2))
+       and (not $3::boolean or title_he is not null)
      order by published_at desc
      limit $1`,
-    [limit, sides],
+    [limit, sides, inHebrew],
   );
   return toArticles(rows);
 }
@@ -144,13 +163,14 @@ export async function getRecentMedia(
 }
 
 const BulletsSchema = z.array(z.object({ text: z.string(), topic: z.string().nullable() }));
+const HebrewBulletsSchema = z.array(z.object({ text: HebrewTextSchema, topic: z.string().nullable() }));
 
 const BriefingRowSchema = z.object({
   created_at: z.coerce.date(),
   headline: z.string(),
   bullets: BulletsSchema,
   story_count: z.number(),
-  hebrew: z.object({ headline: z.string(), bullets: BulletsSchema }).nullable(),
+  hebrew: z.object({ headline: HebrewTextSchema, bullets: HebrewBulletsSchema }).nullable(),
 });
 
 export async function getLatestBriefing(db: Db): Promise<NewsBriefing | null> {
@@ -173,12 +193,12 @@ const QuotesSchema = z.array(z.object({ text: z.string(), speaker: z.string(), o
 
 /** The Hebrew write-up is stored as one JSON value, so it is checked like any outside input. */
 const HebrewWriteupSchema = z.object({
-  headline: z.string(),
-  standfirst: z.string(),
-  body: z.array(z.string()),
-  keyFacts: z.array(z.string()),
-  quotes: QuotesSchema,
-  whatsNext: z.string().nullable(),
+  headline: HebrewTextSchema,
+  standfirst: HebrewTextSchema,
+  body: z.array(HebrewTextSchema),
+  keyFacts: z.array(HebrewTextSchema),
+  quotes: z.array(z.object({ text: HebrewTextSchema, speaker: HebrewTextSchema, outlet: z.string() })),
+  whatsNext: HebrewTextSchema.nullable(),
 });
 
 const StoryRowSchema = z.object({
@@ -224,6 +244,27 @@ export async function getStoryWriteups(db: Db, topics: string[]): Promise<StoryW
     [topics],
   );
   return toWriteups(rows);
+}
+
+const TopicOutletRowsSchema = z.array(z.object({ topic: z.string(), outlet: z.string() }));
+
+/**
+ * How many outlets ran each story, over all its coverage. A list only loads the newest articles,
+ * so counting those gave a smaller number than the story's own page.
+ */
+export async function getOutletCounts(db: Db, topics: string[]): Promise<Map<string, number>> {
+  if (topics.length === 0) return new Map();
+  const { rows } = await db.query(
+    `select distinct topic, outlet from news_articles
+     where kind = 'article' and is_relevant is not false and topic = any($1::text[])`,
+    [topics],
+  );
+  const outlets = new Map<string, Set<string>>();
+  for (const row of TopicOutletRowsSchema.parse(rows)) {
+    const names = outlets.get(row.topic) ?? new Set<string>();
+    outlets.set(row.topic, names.add(OUTLET_ALIASES[row.outlet] ?? row.outlet));
+  }
+  return new Map([...outlets].map(([topic, names]) => [topic, names.size]));
 }
 
 /** One story for its own page: the write-up, if there is one, and all its coverage. */

@@ -1,0 +1,15 @@
+/** Link previews and the sitemap need full addresses. Vercel tells us the live one; locally it is localhost. */
+export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+export const SITE_NAME = "Barça Brain";
+export const SITE_DESCRIPTION = "החדשות של בארסה מכל העיתונות, מסוכמות בעברית. תוצאות, טבלה ותובנות. חינם.";
+
+/** The app's night colour (--night in premium.css), for the phone's own bars and opening screen. */
+export const SITE_COLOR = "#0b0a16";
+
+/** Pages search engines should know. Ask is left out while it needs an access code. */
+export const SITEMAP_PATHS = [
+  "/", "/news", "/matches", "/table", "/squad", "/insights", "/club", "/season", "/shirt", "/credits",
+];

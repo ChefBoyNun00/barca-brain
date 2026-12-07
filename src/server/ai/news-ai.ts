@@ -9,8 +9,8 @@ import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
-} from "./prompts/hebrew.v2";
-import { WRITE_STORY_PROMPT } from "./prompts/stories.v2";
+} from "./prompts/hebrew.v3";
+import { WRITE_STORY_PROMPT } from "./prompts/stories.v3";
 import { SAME_STORIES_PROMPT } from "./prompts/topics.v1";
 
 const TranslationsSchema = z.object({

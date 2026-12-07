@@ -21,7 +21,8 @@ export async function getStoryData(rawTopic: string) {
   if (!grouped) return null;
 
   const story: NewsStory = { ...grouped, writeup };
-  const related = news.world
+  // Stories with Hebrew also have English, so these read properly in either language.
+  const related = news.worldInHebrew
     .filter((other) => other.id !== story.id && topicOf(other) === topicOf(story))
     .slice(0, NEWS_RELATED_LIMIT);
   return { now: news.now, story, squad: news.squad, related };

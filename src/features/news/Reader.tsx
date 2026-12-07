@@ -184,8 +184,8 @@ const isolate = (name: string) => `⁨${name}⁩`;
 function StoryMeta({ story, now }: { story: NewsStory; now: Date }) {
   return (
     <p className="rd-meta">
-      {story.outlets.length > 1 ? (
-        <T k="news.outlets" vars={{ count: story.outlets.length }} />
+      {story.outletCount > 1 ? (
+        <T k="news.outlets" vars={{ count: story.outletCount }} />
       ) : (
         isolate(story.outlets[0] ?? "")
       )}

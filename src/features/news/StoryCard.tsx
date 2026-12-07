@@ -80,8 +80,8 @@ export function StoryCard({ story, squad, now, size, tone }: StoryCardProps) {
               <ScoopBadge by={scoop} />
             ) : (
               <span className="story-outlets">
-                {story.outlets.length > 1 ? (
-                  <T k="news.outlets" vars={{ count: story.outlets.length }} />
+                {story.outletCount > 1 ? (
+                  <T k="news.outlets" vars={{ count: story.outletCount }} />
                 ) : (
                   story.outlets[0]
                 )}

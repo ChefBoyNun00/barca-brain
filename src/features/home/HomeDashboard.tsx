@@ -2,12 +2,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { CURRENT_SEASON } from "@/config/football";
 import { HOME_NEWS_STORIES } from "@/config/news";
-import { T } from "@/i18n/language";
+import { ByLanguage, T } from "@/i18n/language";
 import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
 import { ReaderCard } from "../news/Reader";
-import { orderForReader } from "../news/stories";
+import { orderForReader, type NewsStory } from "../news/stories";
 import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";
 import { getMatchdayState } from "./matchday";
@@ -19,7 +19,11 @@ import { getNextMatchIndex, summariseSeason } from "./season-story";
 async function loadHeadlines(now: Date) {
   try {
     const news = await getNewsData("world");
-    return { stories: orderForReader(news.world, now, HOME_NEWS_STORIES), squad: news.squad };
+    return {
+      en: orderForReader(news.world, now, HOME_NEWS_STORIES),
+      he: orderForReader(news.worldInHebrew, now, HOME_NEWS_STORIES, "he"),
+      squad: news.squad,
+    };
   } catch (error) {
     console.error("home: could not load the headlines", error);
     return null;
@@ -52,6 +56,25 @@ export async function HomeDashboard() {
     );
   }
 
+  const newsSection = (stories: NewsStory[]) =>
+    headlines && stories.length > 0 ? (
+      <section aria-labelledby="home-news" className="page-gutter home-news">
+        <div className="home-news-head">
+          <h2 id="home-news" className="section-title">
+            <T k="home.newsTitle" />
+          </h2>
+          <Link href="/news" className="pill">
+            <T k="home.allNews" />
+          </Link>
+        </div>
+        <ol className="rd-row" data-size={stories.length}>
+          {stories.map((story) => (
+            <ReaderCard key={story.id} story={story} squad={headlines.squad} now={now} />
+          ))}
+        </ol>
+      </section>
+    ) : null;
+
   const nextMatch = matches[getNextMatchIndex(matches, now)];
   return (
     <>
@@ -68,22 +91,8 @@ export async function HomeDashboard() {
         <NextMatchPoster match={nextMatch} matches={matches} table={table} now={now} />
       )}
 
-      {headlines && headlines.stories.length > 0 && (
-        <section aria-labelledby="home-news" className="page-gutter home-news">
-          <div className="home-news-head">
-            <h2 id="home-news" className="section-title">
-              <T k="home.newsTitle" />
-            </h2>
-            <Link href="/news" className="pill">
-              <T k="home.allNews" />
-            </Link>
-          </div>
-          <ol className="rd-row" data-size={headlines.stories.length}>
-            {headlines.stories.map((story) => (
-              <ReaderCard key={story.id} story={story} squad={headlines.squad} now={now} />
-            ))}
-          </ol>
-        </section>
+      {headlines && (
+        <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
       )}
 
       {/* One quiet door into the club's story. */}
