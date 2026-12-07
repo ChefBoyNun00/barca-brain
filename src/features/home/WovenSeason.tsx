@@ -197,7 +197,8 @@ export function WovenSeason({ matches, lastPlayedIndex, nextIndex }: WovenSeason
         )}
       </div>
 
-      <div onPointerDown={selectFromPointer} onPointerMove={selectFromPointer}>
+      {/* data-no-swipe: a sideways finger here picks a match, it does not change page. */}
+      <div data-no-swipe onPointerDown={selectFromPointer} onPointerMove={selectFromPointer}>
         <div ref={wall} className="wall">
           {matches.map((item, index) => (
             <Stripe

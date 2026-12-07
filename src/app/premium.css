@@ -454,6 +454,44 @@ body {
   }
 }
 
+/* ---------- 2d. Swiping between pages (src/components/PageTransition.tsx) ---------- */
+
+/* A finger that starts sideways belongs to the swipe, so the page does not also scroll. Boxes
+   that scroll sideways themselves (the league table) are not affected by this. */
+.page-enter > main {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Arriving by a swipe: no curtain, the page slides in from the side it was pulled from. */
+.page-enter[data-arriving],
+.page-enter[data-arriving] > .curtain {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Backwards only: a transform left on <main> afterwards would trap fixed things inside it. */
+  .page-enter[data-arriving="right"] > main {
+    animation: arriveFromRight 0.32s var(--ease-premium) backwards;
+  }
+
+  .page-enter[data-arriving="left"] > main {
+    animation: arriveFromLeft 0.32s var(--ease-premium) backwards;
+  }
+}
+
+/* The club story's film grain is fixed to the window, and a moving page would drag it along. */
+.page-enter > main.story[data-swiping]::before {
+  display: none;
+}
+
+@keyframes arriveFromRight {
+  from { transform: translateX(100%); }
+}
+
+@keyframes arriveFromLeft {
+  from { transform: translateX(-100%); }
+}
+
 /* ---------- 3. Things rise in as they scroll into view ----------
    Pure CSS (a scroll timeline), so it needs no script and never fights React. It plays forward
    as an element enters and reverses if you scroll back up. Browsers without scroll timelines
