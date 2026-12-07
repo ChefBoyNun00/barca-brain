@@ -423,9 +423,13 @@ const isFirmNews = (story: NewsStory) => {
   return certainty !== "opinion" && certainty !== "rumour";
 };
 
+/** Whether a story has a headline this reader can read: Hebrew for Hebrew, else English. */
+const isReadableIn = (story: NewsStory, language: Language) =>
+  language === "he" ? hebrewHeadlineOf(story) !== null : !isUntranslated(story);
+
 /**
  * Most important first, and only stories we can show properly: one still waiting for its
- * translation would appear half in Spanish, so it waits for the next run instead. The lead is
+ * translation into the reader's language waits for the next run instead. The lead is
  * the most important firm news story with a photo among the top few; failing that, firm news
  * without a photo; failing that, simply the most important story.
  */
@@ -433,9 +437,10 @@ export function orderForReader(
   stories: NewsStory[],
   now: Date,
   limit: number,
+  language: Language = "en",
 ): NewsStory[] {
   const ranked = rankByHeat(
-    stories.filter((story) => !isUntranslated(story)),
+    stories.filter((story) => isReadableIn(story, language)),
     now,
     NEWS_HEAT_HALF_LIFE_HOURS,
   ).slice(0, limit);

@@ -8,7 +8,8 @@ import {
   NEWS_SHOW_BRIEF,
 } from "@/config/news";
 import type { NewsBriefing } from "@/domain/news";
-import { T } from "@/i18n/language";
+import type { Language } from "@/i18n/dictionary";
+import { ByLanguage, T } from "@/i18n/language";
 import { EditionSwitch } from "./EditionSwitch";
 import { getNewsData } from "./get-news-data";
 import { chooseNewsEdition } from "./news-edition";
@@ -41,11 +42,6 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
   );
   const data = await getNewsData(edition);
   const israel = edition === "israel";
-  const stories = orderForReader(
-    israel ? data.israel : data.world,
-    data.now,
-    NEWS_READER_LIMIT,
-  );
 
   // The briefing is written from the world's press, so it belongs to that edition.
   const brief =
@@ -57,28 +53,35 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
     <NewsTable table={data.table} updatedAt={data.tableUpdatedAt} now={data.now} />
   );
 
+  // Each language has its own list: a story not yet in Hebrew is never shown to a Hebrew reader.
+  const storiesIn = (language: Language) => {
+    const world = language === "he" ? data.worldInHebrew : data.world;
+    const stories = orderForReader(israel ? data.israel : world, data.now, NEWS_READER_LIMIT, language);
+    return stories.length > 0 ? (
+      <Reader
+        stories={stories}
+        squad={data.squad}
+        now={data.now}
+        first={NEWS_FIRST_STORIES}
+        brief={brief}
+        aside={table}
+      />
+    ) : (
+      <>
+        {brief}
+        <p className="section-note">
+          <T k={israel ? "edition.israelEmpty" : "news.empty"} />
+        </p>
+        {table}
+      </>
+    );
+  };
+
   return (
     <>
       <EditionSwitch value={edition} />
       <div className="edition" data-edition={edition}>
-        {stories.length > 0 ? (
-          <Reader
-            stories={stories}
-            squad={data.squad}
-            now={data.now}
-            first={NEWS_FIRST_STORIES}
-            brief={brief}
-            aside={table}
-          />
-        ) : (
-          <>
-            {brief}
-            <p className="section-note">
-              <T k={israel ? "edition.israelEmpty" : "news.empty"} />
-            </p>
-            {table}
-          </>
-        )}
+        <ByLanguage en={storiesIn("en")} he={storiesIn("he")} />
       </div>
     </>
   );

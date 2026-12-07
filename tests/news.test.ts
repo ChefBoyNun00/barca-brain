@@ -574,6 +574,15 @@ describe("the news job", () => {
     expect((await run(providerOf(three), fakeAi())).hebrew).toMatchObject({ headlines: 0, stories: 0 });
   });
 
+  it("still finds the Hebrew articles when newer ones have not been translated", async () => {
+    await run(providerOf(three), fakeAi());
+    const newer = feedArticle({ url: "https://a.test/new", title: "Barça noticia nueva", publishedAt: now });
+    await run(providerOf([newer]), null);
+    const found = await getRecentArticles(created.database, 3, null, { inHebrew: true });
+    expect(found).toHaveLength(3);
+    expect(found.every((article) => article.titleHe !== null)).toBe(true);
+  });
+
   it("copies Israeli outlets' own Hebrew instead of translating it", async () => {
     const israeli: NewsFeed = { ...directFeed, id: "one", language: "he", outlet: "ONE" };
     const sent: string[] = [];
