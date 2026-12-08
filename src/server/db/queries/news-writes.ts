@@ -68,14 +68,20 @@ const UntranslatedSchema = z.array(
   }),
 );
 
-export async function getUntranslatedArticles(db: Db, maxAgeDays: number, limit: number) {
+/** The `readFirst` outlets come first, so a run that hits its limit has read the best reporting. */
+export async function getUntranslatedArticles(
+  db: Db,
+  maxAgeDays: number,
+  limit: number,
+  readFirst: readonly string[],
+) {
   const { rows } = await db.query(
     `select id, outlet, title_original, snippet_original from news_articles
      where kind = 'article' and translated_at is null
        and published_at > now() - make_interval(days => $1)
-     order by published_at desc
+     order by (outlet = any($3::text[])) desc, published_at desc
      limit $2`,
-    [maxAgeDays, limit],
+    [maxAgeDays, limit, readFirst],
   );
   return UntranslatedSchema.parse(rows).map((row) => ({
     id: row.id,

@@ -57,6 +57,15 @@ export const NEWS_FEEDS: NewsFeed[] = [
     barcaOnly: true,
   },
   {
+    id: "la-vanguardia",
+    format: "rss",
+    kind: "article",
+    language: "es",
+    url: "https://www.lavanguardia.com/rss/deportes/fc-barcelona.xml",
+    outlet: "La Vanguardia",
+    barcaOnly: true,
+  },
+  {
     id: "google-news-es",
     format: "rss",
     kind: "article",
@@ -107,9 +116,9 @@ export const NEWS_FEEDS: NewsFeed[] = [
     format: "rss",
     kind: "article",
     language: "en",
-    url: "https://feeds.bbci.co.uk/sport/football/rss.xml",
+    url: "https://feeds.bbci.co.uk/sport/football/teams/barcelona/rss.xml",
     outlet: "BBC Sport",
-    barcaOnly: false,
+    barcaOnly: true,
   },
   {
     id: "espn",
@@ -146,6 +155,26 @@ export const NEWS_FEEDS: NewsFeed[] = [
     url: "https://news.google.com/rss/search?q=%22FC+Barcelona%22+when:2d&hl=en-GB&gl=GB&ceid=GB:en",
     outlet: null,
     barcaOnly: true,
+  },
+  // The club's own announcements and The Athletic have no feed, so each gets its own search: in the
+  // general search above they compete for 100 places with everyone else.
+  {
+    id: "google-news-club",
+    format: "rss",
+    kind: "article",
+    language: "en",
+    url: "https://news.google.com/rss/search?q=site:fcbarcelona.com/en/football+when:3d&hl=en-GB&gl=GB&ceid=GB:en",
+    outlet: null,
+    barcaOnly: true,
+  },
+  {
+    id: "google-news-athletic",
+    format: "rss",
+    kind: "article",
+    language: "en",
+    url: "https://news.google.com/rss/search?q=site:nytimes.com/athletic+Barcelona+when:3d&hl=en-GB&gl=GB&ceid=GB:en",
+    outlet: null,
+    barcaOnly: false,
   },
   // X is paid, so the big transfer journalists arrive through the outlets reporting their posts.
   // Their searches also return other clubs' stories, so these are filtered down to Barça.
@@ -281,15 +310,12 @@ export const OUTLET_SIDES: Record<string, PressSide> = {
   "Mundo Deportivo": "barcelona",
   SPORT: "barcelona",
   "El Periódico": "barcelona",
-  "El Nacional.cat": "barcelona",
   "Crónica Global": "barcelona",
   "La Vanguardia": "barcelona",
   RAC1: "barcelona",
   MARCA: "madrid",
   "Diario AS": "madrid",
   ABC: "madrid",
-  "El Debate": "madrid",
-  OkDiario: "madrid",
   "The Guardian": "english",
   "BBC Sport": "english",
   "BBC": "english",
@@ -301,11 +327,9 @@ export const OUTLET_SIDES: Record<string, PressSide> = {
   "Sky Sports": "english",
   "The Independent": "english",
   "The Telegraph": "english",
-  "Daily Mail": "english",
   "GOAL": "english",
   "Football España": "english",
   "Football Italia": "english",
-  "OneFootball": "english",
   ONE: "israel",
   "ONE Podcasts": "israel",
   "בארסה מאניה": "israel",
@@ -333,6 +357,7 @@ export type ScoopJournalist = (typeof SCOOP_JOURNALISTS)[number]["id"];
 export const OUTLET_ALIASES: Partial<Record<string, string>> = {
   "FC Barcelona Website": "FC Barcelona",
   "Official FC Barcelona Website": "FC Barcelona",
+  "FC Barcelona Official Website": "FC Barcelona",
   "Barca Blaugranes": "Barça Blaugranes",
   "Barca Universal": "Barça Universal",
   "EL PAÍS": "El País",
@@ -351,19 +376,23 @@ export const FAN_THREAD_SKIP = /open thread|daily discussion|weekly|megathread|r
  * feed of our own (an outlet set on the feed) is always trusted. Names match whatever the accents,
  * capitals or spaces ("Barca Universal" is "Barça Universal"). The news job reports each outlet it
  * dropped, so one that deserves a place can be added here.
+ *
+ * Left out on purpose (2026-12-08): tabloids and rumour sites (The Sun, Daily Mail, TEAMtalk,
+ * El Nacional.cat, OkDiario), and sites that repost others (Yahoo, OneFootball). A story ranks by how
+ * many outlets run it, so a repost would count one report twice.
  */
 const SEARCH_OUTLETS = [
   // Spain and Catalonia
   "Mundo Deportivo", "SPORT", "Diario AS", "AS", "MARCA", "El País", "EL PAÍS", "El Mundo",
-  "La Vanguardia", "El Periódico", "El Nacional.cat", "Crónica Global", "Diari ARA", "Ara",
+  "La Vanguardia", "El Periódico", "Crónica Global", "Diari ARA", "Ara",
   "RAC1", "Catalunya Ràdio", "3Cat", "TV3", "Cadena SER", "COPE", "Onda Cero", "RTVE.es", "RTVE",
-  "Europa Press", "EFE", "Agencia EFE", "ABC", "El Debate", "OkDiario", "El Español",
-  "El Confidencial", "20minutos", "La Razón", "Relevo", "Relevo Deportes", "El Desmarque",
+  "Europa Press", "EFE", "Agencia EFE", "ABC", "El Español",
+  "El Confidencial", "20minutos", "La Razón", "Relevo", "Relevo Deportes",
   "Estadio Deportivo", "Superdeporte", "DAZN", "Movistar Plus+", "Eurosport", "Goal.com",
-  "Sports Illustrated", "Yahoo", "DXT Campeón", "La Opinión A Coruña", "La Voz de Galicia",
-  "Riazor.org", "La Provincia", "El Triangle", "CatalunyaPress", "LALIGA official website",
+  "Sports Illustrated", "DXT Campeón", "La Opinión A Coruña", "La Voz de Galicia",
+  "Riazor.org", "La Provincia", "LALIGA official website",
   "LaLiga", "RC Deportivo", "Página oficial del Atlético de Madrid", "Club Atlético de Madrid",
-  "Infobae", "Libertad Digital", "El Correo", "Levante-EMV", "Diario de Sevilla", "ESPN Deportes",
+  "Infobae", "El Correo", "Levante-EMV", "Diario de Sevilla", "ESPN Deportes",
   "EFE - Agencia de noticias", "El Periódico de España", "Faro de Vigo", "heraldo.es",
   "Diario de Mallorca", "Segre.com", "El Món", "elDiario.es", "LaSexta", "Antena 3 Noticias",
   "El Economista", "Las Provincias", "Información", "TUDN", "Diario Córdoba", "Deia",
@@ -373,16 +402,17 @@ const SEARCH_OUTLETS = [
   "la Repubblica",
   // The club itself
   "FC Barcelona", "FC Barcelona Website", "Official FC Barcelona Website",
+  "FC Barcelona Official Website",
   // English
   "The Athletic", "The New York Times", "BBC Sport", "BBC", "The Guardian", "ESPN", "Reuters",
   "Associated Press", "AP News", "Sky Sports", "The Independent", "The Telegraph",
-  "Daily Mail", "Mirror", "Evening Standard", "talkSPORT", "TNT Sports", "CBS Sports",
-  "Fox Sports", "beIN SPORTS", "GOAL", "OneFootball", "Football España", "Football Italia",
+  "Evening Standard", "TNT Sports", "CBS Sports",
+  "Fox Sports", "beIN SPORTS", "GOAL", "Football España", "Football Italia",
   "Get Spanish Football News", "Barça Universal", "Barça Blaugranes", "Barca Blaugranes",
-  "Into the Calderon", "Yahoo Sports", "Transfermarkt", "WhoScored.com", "BeSoccer Livescore",
-  "Forbes", "The Straits Times", "UEFA.com", "UEFA", "FIFA", "Football365", "TEAMtalk",
-  "The Sun", "FourFourTwo", "The Times", "Bleacher Report", "Al Jazeera", "France 24",
-  "Metro.co.uk", "USA Today", "New York Post", "Euronews.com", "Sport Witness", "i24NEWS",
+  "Into the Calderon", "WhoScored.com",
+  "Forbes", "The Straits Times", "UEFA.com", "UEFA", "FIFA",
+  "FourFourTwo", "The Times", "Bleacher Report", "Al Jazeera", "France 24",
+  "USA Today", "Euronews.com", "i24NEWS",
   "The Jerusalem Post", "CNA", "RTE.ie", "MLSsoccer.com", "TSN", "Managing Madrid",
   // Israel
   "ONE", "Sport5", "ספורט 5", "ספורט 1", "ערוץ הספורט", "וואלה ספורט", "וואלה", "ynet",
@@ -396,12 +426,24 @@ export const TRUSTED_OUTLETS: readonly string[] = [
 ];
 
 /**
+ * Read first when a run cannot read everything: the club, news agencies, and outlets with their own
+ * Barça reporters and editors. Exact names as stored. The rest follow, newest first.
+ */
+export const NEWS_READ_FIRST = [
+  "FC Barcelona", "FC Barcelona Website", "Official FC Barcelona Website",
+  "FC Barcelona Official Website", "UEFA.com", "The Athletic", "The New York Times", "BBC Sport",
+  "BBC", "The Guardian", "ESPN", "Reuters", "Associated Press", "AP News", "Sky Sports", "El País",
+  "EL PAÍS", "La Vanguardia", "El Periódico", "Diari ARA", "Cadena SER", "RAC1", "COPE", "RTVE.es",
+  "Europa Press", "EFE - Agencia de noticias", "MARCA", "Diario AS",
+];
+
+/**
  * Who a story's byline names first ("The Athletic and 6 more") when several outlets ran it: the
  * club, then the best-known names. Anyone not listed follows, newest first.
  */
 export const NEWS_BYLINE_ORDER = [
-  "FC Barcelona", "FC Barcelona Website", "The Athletic", "BBC Sport", "The Guardian", "ESPN",
-  "Reuters", "Mundo Deportivo", "SPORT", "MARCA", "Diario AS", "El País", "La Vanguardia",
+  "FC Barcelona", "FC Barcelona Website", "The Athletic", "The New York Times", "BBC Sport",
+  "The Guardian", "ESPN", "Reuters", "Mundo Deportivo", "SPORT", "MARCA", "Diario AS", "El País", "La Vanguardia",
   "Cadena SER", "RAC1", "COPE", "Sky Sports", "ONE", "Sport5", "ספורט 1", "ynet",
   "וואלה ספורט",
 ];
