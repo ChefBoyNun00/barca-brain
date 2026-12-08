@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { STORY_PAGE_OUTLETS_SHOWN, type PressSide } from "@/config/news";
+import { STORY_PAGE_OUTLETS_SHOWN, STORY_PAGE_REPORTS_SHOWN, type PressSide } from "@/config/news";
 import type { NewsArticle } from "@/domain/news";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
@@ -107,7 +107,7 @@ export async function StoryPage({ topic }: { topic: string }) {
         <p className="sp-meta">
           {scoop && <ScoopBadge by={scoop} />}
           <span>
-            <T k="news.outlets" vars={{ count: story.outlets.length }} />
+            <T k="news.outlets" vars={{ count: story.outletCount }} />
           </span>
           <span>
             <StoryAge date={story.latestAt} now={now} label="news.updated" />
@@ -131,7 +131,7 @@ export async function StoryPage({ topic }: { topic: string }) {
                 <T k="news.writing" />
               </p>
               <ul className="sp-coverage">
-                {story.coverage.map((article) => (
+                {story.coverage.slice(0, STORY_PAGE_REPORTS_SHOWN).map((article) => (
                   <li key={article.id}>
                     <p className="sp-coverage-outlet">{article.outlet}</p>
                     <CoverageText article={article} />

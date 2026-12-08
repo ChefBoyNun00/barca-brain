@@ -24,7 +24,10 @@ export type Story = {
   id: string;
   lead: NewsArticle;
   coverage: NewsArticle[];
+  /** The outlets in the coverage loaded here; ranking uses these. */
   outlets: string[];
+  /** How many outlets ran it in all, loaded here or not: the number readers see. */
+  outletCount: number;
   sides: PressSide[];
   players: string[];
   latestAt: Date;
@@ -82,6 +85,7 @@ export function groupStories(articles: NewsArticle[]): Story[] {
   const shared = sharedPhotos([...groups.values()]);
   return [...groups.entries()]
     .map(([id, coverage]) => {
+      const outlets = inBylineOrder(unique(coverage.map((article) => article.outlet)));
       const latestAt = new Date(
         Math.max(...coverage.map((article) => article.publishedAt.getTime())),
       );
@@ -89,7 +93,8 @@ export function groupStories(articles: NewsArticle[]): Story[] {
         id,
         lead: pickLead(coverage),
         coverage,
-        outlets: inBylineOrder(unique(coverage.map((article) => article.outlet))),
+        outlets,
+        outletCount: outlets.length,
         sides: unique(coverage.map((article) => article.pressSide)),
         players: unique(coverage.flatMap((article) => article.playerNames)),
         latestAt,
@@ -423,9 +428,13 @@ const isFirmNews = (story: NewsStory) => {
   return certainty !== "opinion" && certainty !== "rumour";
 };
 
+/** Whether a story has a headline this reader can read: Hebrew for Hebrew, else English. */
+const isReadableIn = (story: NewsStory, language: Language) =>
+  language === "he" ? hebrewHeadlineOf(story) !== null : !isUntranslated(story);
+
 /**
  * Most important first, and only stories we can show properly: one still waiting for its
- * translation would appear half in Spanish, so it waits for the next run instead. The lead is
+ * translation into the reader's language waits for the next run instead. The lead is
  * the most important firm news story with a photo among the top few; failing that, firm news
  * without a photo; failing that, simply the most important story.
  */
@@ -433,9 +442,10 @@ export function orderForReader(
   stories: NewsStory[],
   now: Date,
   limit: number,
+  language: Language = "en",
 ): NewsStory[] {
   const ranked = rankByHeat(
-    stories.filter((story) => !isUntranslated(story)),
+    stories.filter((story) => isReadableIn(story, language)),
     now,
     NEWS_HEAT_HALF_LIFE_HOURS,
   ).slice(0, limit);

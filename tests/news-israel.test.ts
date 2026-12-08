@@ -376,4 +376,16 @@ describe("the reader's order", () => {
     const articles = [...story("done", 2), make("raw", { titleEn: null, topic: null })];
     expect(order(articles)).toEqual(["done"]);
   });
+
+  it("shows a Hebrew reader only stories with a Hebrew headline", () => {
+    const stories = groupStories([
+      ...story("translated", 2, { titleHe: "כותרת בעברית" }),
+      make("raw-english", { language: "en", titleEn: null, titleHe: null, topic: null }),
+      make("english-only", { titleHe: null, topic: null }),
+      make("israeli", { language: "he", titleEn: null, titleHe: "ברצלונה ניצחה", topic: null }),
+    ]).map((one) => ({ ...one, writeup: null }));
+    const ids = (language: "en" | "he") => orderForReader(stories, now, 10, language).map((one) => one.id).sort();
+    expect(ids("he")).toEqual(["israeli", "translated"]);
+    expect(ids("en")).toEqual(["english-only", "raw-english", "translated"]);
+  });
 });

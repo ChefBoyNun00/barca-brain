@@ -10,6 +10,7 @@ import { LanguageReady } from "@/components/LanguageReady";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
 import { INTRO_STORAGE_KEY, LANGUAGE_STORAGE_KEY } from "@/config/display";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/site";
 import { FIRST_VISIT_LANGUAGE } from "@/i18n/first-visit";
 import { LANGUAGES, RTL_LANGUAGES } from "@/i18n/dictionary";
 import "./globals.css";
@@ -76,32 +77,26 @@ const INTRO_SKIP_SCRIPT = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_
  */
 const LANGUAGE_SCRIPT = `try{var d=document.documentElement,l=null;try{l=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})}catch(e){}if(!(l&&${JSON.stringify(LANGUAGES)}.indexOf(l)>-1))l=${JSON.stringify(FIRST_VISIT_LANGUAGE)};d.lang=l;d.dir=${JSON.stringify(RTL_LANGUAGES)}.indexOf(l)>-1?"rtl":"ltr";if(l!=="en")d.dataset.langPending=l}catch(e){}`;
 
-/** Link previews need full addresses. Vercel tells us the live one; locally it is localhost. */
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 /**
  * Link previews (WhatsApp, LinkedIn, Facebook) in Hebrew, for the Israel launch. The picture is a
  * still made in the ad's style (public/og-he.jpg; photo by Jordi Roca, CC BY-SA 2.0, on /credits).
  * The live English season card is still at /card/season for anyone who wants to share it.
  */
 const SHARE_TITLE = "Barça Brain · כל החדשות של בארסה, בעברית";
-const SHARE_DESCRIPTION = "החדשות של בארסה מכל העיתונות, מסוכמות בעברית ומתעדכנות כל שעה. תוצאות, טבלה ותובנות. חינם.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "Barça Brain",
-  description: SHARE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
   openGraph: {
     title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
+    description: SITE_DESCRIPTION,
     images: [{ url: "/og-he.jpg", width: 1200, height: 630, alt: "Barça Brain: כל החדשות של בארסה, בעברית" }],
-    siteName: "Barça Brain",
+    siteName: SITE_NAME,
     locale: "he_IL",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SHARE_DESCRIPTION, images: ["/og-he.jpg"] },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SITE_DESCRIPTION, images: ["/og-he.jpg"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

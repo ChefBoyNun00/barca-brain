@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { LANGUAGE_STORAGE_KEY as STORAGE_KEY } from "@/config/display";
 import { FIRST_VISIT_LANGUAGE } from "./first-visit";
 import {
@@ -57,6 +57,14 @@ export function setLanguage(language: Language) {
 export function useT() {
   const language = useLanguage();
   return (key: TextKey, vars?: TextVars) => translate(language, key, vars);
+}
+
+/**
+ * For server components whose content, not only its words, depends on the language. Both versions
+ * are sent to the browser, because only the browser knows which language was chosen.
+ */
+export function ByLanguage({ en, he }: Record<Language, ReactNode>) {
+  return <>{useLanguage() === "he" ? he : en}</>;
 }
 
 /** For server components: <T k="home.explore" /> writes the text in the visitor's language. */
