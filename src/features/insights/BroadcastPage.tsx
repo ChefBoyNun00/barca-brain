@@ -701,8 +701,9 @@ export async function BroadcastPage() {
     squad,
   );
 
-  const usRow = table.find((row) => row.isBarca);
-  const themRow = next?.opponent ? table.find((row) => row.teamId === next.opponent?.id) : undefined;
+  // The table is La Liga's, so places and points only belong next to a league match.
+  const usRow = next?.isLeague ? table.find((row) => row.isBarca) : undefined;
+  const themRow = next?.isLeague && next.opponent ? table.find((row) => row.teamId === next.opponent?.id) : undefined;
   const ourForm: CrestResult[] = momentum.strip.slice(-FORM_WINDOW).map((match) => ({
     key: match.id,
     outcome: match.outcome,
@@ -737,6 +738,9 @@ export async function BroadcastPage() {
   ];
 
   const hasData = barca.length > 0;
+  // Without reports on the next opponent the first part is left out, and the rest count from 01.
+  const hasMatchSegment = hasData && scouted.length > 0;
+  const segmentIndex = (position: number) => String(hasMatchSegment ? position : position - 1).padStart(2, "0");
   const coachName = coach.coach;
   const rotationCore = coach.mostStarted.slice(0, 6);
   const before = momentum.before;
@@ -809,26 +813,26 @@ export async function BroadcastPage() {
           <T k="bc.nav.label" />
         </span>
         <ol className="page-gutter">
-          {next?.opponent && scouted.length > 0 && (
+          {hasMatchSegment && (
             <li>
               <a href="#match">
-                <span aria-hidden="true">01</span> <T k="bc.nav.match" />
+                <span aria-hidden="true">{segmentIndex(1)}</span> <T k="bc.nav.match" />
               </a>
             </li>
           )}
           <li>
             <a href="#form">
-              <span aria-hidden="true">02</span> <T k="bc.nav.form" />
+              <span aria-hidden="true">{segmentIndex(2)}</span> <T k="bc.nav.form" />
             </a>
           </li>
           <li>
             <a href="#dna">
-              <span aria-hidden="true">03</span> <T k="bc.nav.dna" />
+              <span aria-hidden="true">{segmentIndex(3)}</span> <T k="bc.nav.dna" />
             </a>
           </li>
           <li>
             <a href="#defence">
-              <span aria-hidden="true">04</span> <T k="bc.nav.defence" />
+              <span aria-hidden="true">{segmentIndex(4)}</span> <T k="bc.nav.defence" />
             </a>
           </li>
         </ol>
@@ -844,7 +848,7 @@ export async function BroadcastPage() {
       {hasData && next?.opponent && theirStyle && theirConceding && (
         <Segment
           id="match"
-          index="01"
+          index={segmentIndex(1)}
           title={<TextWithTeam k="bc.match.title" opponent={next.opponent.name} />}
           lede={<TextWithTeam k="bc.match.lede" opponent={next.opponent.name} vars={{ ours: barca.length, theirs: scouted.length }} />}
         >
@@ -928,7 +932,7 @@ export async function BroadcastPage() {
       {hasData && (
         <Segment
           id="form"
-          index="02"
+          index={segmentIndex(2)}
           title={<T k="bc.form.title" />}
           lede={
             before ? (
@@ -1069,7 +1073,7 @@ export async function BroadcastPage() {
       {hasData && (
         <Segment
           id="dna"
-          index="03"
+          index={segmentIndex(3)}
           title={
             coachName ? <TextWithPeople k="bc.dna.title" people={{ coach: coachName }} short /> : <T k="bc.nav.dna" />
           }
@@ -1179,7 +1183,7 @@ export async function BroadcastPage() {
 
       {/* ---------- 04 Defending ---------- */}
       {hasData && (
-        <Segment id="defence" index="04" title={<T k="bc.def.title" />} lede={<T k="bc.def.lede" vars={{ count: conceding.matches }} />}>
+        <Segment id="defence" index={segmentIndex(4)} title={<T k="bc.def.title" />} lede={<T k="bc.def.lede" vars={{ count: conceding.matches }} />}>
           <div className="bc-bigs bc-bigs-wide">
             <Big value={String(conceding.conceded)} label={<T k="bc.def.conceded" />} accent />
             <Big value={String(conceding.cleanSheets)} label={<T k="bc.leak.cleanSheets" />} />
