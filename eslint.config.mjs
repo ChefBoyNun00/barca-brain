@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Other checkouts and skills, with their own build output.
+    ".claude/**",
   ]),
 ]);
 
