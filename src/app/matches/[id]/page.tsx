@@ -7,6 +7,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { describeMatch } from "@/features/home/season-story";
 import { getMatchRoomData } from "@/features/match-room/get-match-room-data";
 import { MatchRoomView } from "@/features/match-room/MatchRoomView";
+import { roomToShow } from "@/features/match-room/room-to-show";
 import { MatchCard } from "@/features/matches/MatchCard";
 import { MatchShare } from "@/features/matches/MatchShare";
 import { getSeasonData } from "@/features/season/get-season-data";
@@ -35,12 +36,13 @@ async function Detail({ params }: Props) {
   await connection();
   const data = await getMatchRoomData(id);
   if (!data) notFound();
+  const now = new Date();
   return (
     <>
       <div className="share-match">
         <MatchCard match={data.match} index={0} showShare={false} />
       </div>
-      <MatchRoomView match={data.match} room={data.room} now={new Date()} />
+      <MatchRoomView match={data.match} room={roomToShow(data.room, data.match.kickoffAt, now)} now={now} />
       <MatchShare match={data.match} />
     </>
   );
