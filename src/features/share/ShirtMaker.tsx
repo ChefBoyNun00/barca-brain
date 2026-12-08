@@ -64,7 +64,7 @@ export function ShirtMaker({ initialName, initialNumber }: ShirtMakerProps) {
         </p>
         <ShareBar
           path={`/shirt?${query}`}
-          cardPath={`/card/shirt?${query}`}
+          cardPath={`/card/shirt?${query}&shape=story`}
           title={t("shirt.shareTitle")}
         />
       </form>

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
+import { translate } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
+import { hasHebrew } from "@/features/share/card-text";
 import { ShirtMaker } from "@/features/share/ShirtMaker";
 import { cleanShirtInput } from "@/features/share/shirt-input";
 
@@ -12,10 +14,19 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { name, number } = await searchParams;
   const shirt = cleanShirtInput(name, number);
   const query = `name=${encodeURIComponent(shirt.name)}${shirt.number === null ? "" : `&number=${shirt.number}`}`;
+  // A Hebrew name gets a Hebrew link preview, in the page's own words.
+  const hebrew = hasHebrew(shirt.name);
+  const label = hebrew ? translate("he", "shirt.shareTitle") : "My Barça shirt";
+  const title = `${shirt.name}${shirt.number === null ? "" : ` ${shirt.number}`} · ${label}`;
+  const description = hebrew
+    ? translate("he", "shirt.note")
+    : "Put your name on a Barça shirt and share it.";
+  const images = [`/card/shirt?${query}`];
   return {
-    title: `${shirt.name}${shirt.number === null ? "" : ` ${shirt.number}`} · My Barça shirt`,
-    description: "Put your name on a Barça shirt and share it.",
-    openGraph: { images: [`/card/shirt?${query}`] },
+    title,
+    description,
+    openGraph: { title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
