@@ -5,6 +5,8 @@ import type { ReactElement, ReactNode } from "react";
 import { BARCA_CREST_URL } from "@/config/display";
 
 export const CARD_SIZE = { width: 1200, height: 630 } as const;
+/** A tall picture, for Stories and phone screens. */
+export const STORY_SIZE = { width: 1080, height: 1920 } as const;
 export const CARD_COLOURS = {
   navy: "#0a1230",
   blue: "#004d98",
@@ -75,11 +77,11 @@ export function CardFrame({ children }: { children: ReactNode }) {
 /** Turns a card into a PNG. Add ?download=1 to the URL to make the browser save it. */
 export async function renderCard(
   element: ReactElement,
-  options: { download?: string } = {},
+  options: { download?: string; size?: { width: number; height: number } } = {},
 ): Promise<ImageResponse> {
   const font = await loadFont();
   return new ImageResponse(element, {
-    ...CARD_SIZE,
+    ...(options.size ?? CARD_SIZE),
     fonts: [{ name: "Bebas", data: font, style: "normal", weight: 400 }],
     headers: {
       "Cache-Control": "public, max-age=300, s-maxage=300",
