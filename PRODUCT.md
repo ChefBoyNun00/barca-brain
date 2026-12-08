@@ -25,7 +25,7 @@ Two things together, neither of which FotMob or ESPN offers:
 
 ## Operating Context
 
-- Pages: Home, News, Matches, Table (also /season), Squad, The club (/club story), Ask (Ask Blaugrana). Also a match card (/card), shirt page, calendar feed (calendar.ics), credits.
+- Pages: Home, News, Matches, Table (also /season), Squad, The club (/club story), Ask (Ask Blaugrana). Also a match card (/card), calendar feed (calendar.ics), credits.
 - Every screen works in English and Hebrew (RTL), switched with the language toggle.
 - Data refreshes on its own: daily football ingest, news runs (read, translate, write Hebrew), and a Matchday Room refresh every 15 minutes on GitHub Actions.
 - Mostly used on phones around match time and for news catch-up.

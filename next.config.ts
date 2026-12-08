@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/stats", destination: "/table#numbers", permanent: false },
       { source: "/history", destination: "/club#nights", permanent: false },
+      { source: "/shirt", destination: "/squad", permanent: false },
     ];
   },
   turbopack: {

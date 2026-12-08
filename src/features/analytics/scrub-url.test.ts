@@ -6,9 +6,9 @@ describe("scrubAnalyticsUrl", () => {
     expect(scrubAnalyticsUrl("https://x.app/ask?q=who%20scored")).toBe("https://x.app/ask");
   });
 
-  it("removes a name typed into the shirt maker", () => {
-    expect(scrubAnalyticsUrl("https://x.app/shirt?name=Daniel&number=10")).toBe(
-      "https://x.app/shirt",
+  it("removes the name an old shirt link carries to the squad page", () => {
+    expect(scrubAnalyticsUrl("https://x.app/squad?name=Daniel&number=10")).toBe(
+      "https://x.app/squad",
     );
   });
 
