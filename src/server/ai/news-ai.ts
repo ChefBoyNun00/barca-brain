@@ -9,7 +9,7 @@ import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
-} from "./prompts/hebrew.v3";
+} from "./prompts/hebrew.v4";
 import { WRITE_STORY_PROMPT } from "./prompts/stories.v3";
 import { SAME_STORIES_PROMPT } from "./prompts/topics.v1";
 
@@ -69,6 +69,21 @@ export function assertCleanHebrew(value: unknown): void {
   const text = JSON.stringify(value);
   const found = FOREIGN_SCRIPT.exec(text);
   if (found) throw new Error(`Hebrew text contains a letter from another alphabet: "${found[0]}"`);
+}
+
+/**
+ * The model sometimes drops the space after "את" ("אתשער", "אתההתקפה"). Real words that start with
+ * these letters (אתלטיקו, אתר, אתגר, אתמול, אתכם...) are left alone; add one here if it ever gets split.
+ */
+const GLUED_ET = /(?<![א-ת׳״])את(?!לט|ר|ג|מול|נחתא|ונה|יופ|אר|ני|נו)(?=[א-ת]{3})/g;
+
+export function splitGluedEt<T>(value: T): T {
+  if (typeof value === "string") return value.replace(GLUED_ET, "את ") as T;
+  if (Array.isArray(value)) return value.map(splitGluedEt) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, splitGluedEt(item)])) as T;
+  }
+  return value;
 }
 
 /** Structured output guarantees the shape. A refusal or cut-off leaves it empty. */
@@ -138,7 +153,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         messages: [{ role: "user", content: JSON.stringify({ articles: headlines }) }],
       });
       // One bad headline should not cost the batch: drop it, and it is asked for again next run.
-      return requireParsed(response.parsed_output, response.stop_reason).articles.filter((headline) => {
+      return splitGluedEt(requireParsed(response.parsed_output, response.stop_reason).articles).filter((headline) => {
         try {
           assertCleanHebrew(headline);
           return true;
@@ -156,7 +171,9 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(WriteupTextSchema) },
         messages: [{ role: "user", content: JSON.stringify(story) }],
       });
-      const hebrew = requireParsed(response.parsed_output, response.stop_reason);
+      const translated = splitGluedEt(requireParsed(response.parsed_output, response.stop_reason));
+      // The model sometimes adds a last paragraph that is only a full stop.
+      const hebrew = { ...translated, body: translated.body.filter((text) => /\p{L}/u.test(text)) };
       assertCleanHebrew(hebrew);
       // A translation that lost paragraphs is worse than English: refuse it, retry next run.
       if (hebrew.body.length !== story.body.length) {
@@ -173,7 +190,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(BriefingSchema) },
         messages: [{ role: "user", content: JSON.stringify(briefing) }],
       });
-      const hebrew = requireParsed(response.parsed_output, response.stop_reason);
+      const hebrew = splitGluedEt(requireParsed(response.parsed_output, response.stop_reason));
       assertCleanHebrew(hebrew);
       // Topics are keys that link bullets to stories: always the English ones, whatever came back.
       return {

@@ -9,6 +9,10 @@
 export const HEBREW_SPELLINGS: { match: RegExp; write: string }[] = [
   { match: /רא?פיניי?ה/g, write: "ראפיניה" },
   { match: /(?:האנסי|הנסי|האנזי) פליק/g, write: "הנזי פליק" },
+  { match: /אוריאן גורן/g, write: "אוריין גורן" },
+  { match: /גוורדיול|גבארדיול/g, write: "גווארדיול" },
+  { match: /האולנד|האלאנד/g, write: "הולאנד" },
+  { match: /בארסה אטלטיק(?![א-ת])/g, write: "בארסה אתלטיק" },
 ];
 
 export const oneSpelling = (text: string): string =>
