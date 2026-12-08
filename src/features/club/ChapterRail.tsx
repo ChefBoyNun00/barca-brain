@@ -6,8 +6,8 @@ export type RailStop = { id: string; numeral: string; label: string };
 
 /**
  * The chapters down the side of a wide screen, with the one you are reading lit in gold.
- * Each one is a link, so it doubles as a table of contents. It only shows while the story fills
- * the middle of the screen, so it never floats over the footer. On a phone it hides, and a thin
+ * Each one is a link, so it doubles as a table of contents. It only shows while the story reaches
+ * three quarters down the screen, below the rail's last numeral, so it never floats over the footer. On a phone it hides, and a thin
  * progress line across the top (in CSS) does the job instead.
  */
 export function ChapterRail({ stops, label }: { stops: readonly RailStop[]; label: string }) {
@@ -31,7 +31,7 @@ export function ChapterRail({ stops, label }: { stops: readonly RailStop[]; labe
     );
     const storyBand = new IntersectionObserver(
       ([entry]) => setInStory(entry?.isIntersecting ?? false),
-      { rootMargin: "-50% 0px -50% 0px" },
+      { rootMargin: "-75% 0px -25% 0px" },
     );
     storyBand.observe(story);
 

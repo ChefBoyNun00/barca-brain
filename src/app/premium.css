@@ -465,12 +465,13 @@ body {
   }
 }
 
-/* While data arrives: the crest alone, filling the screen so the footer waits below it. */
+/* While data arrives: the crest alone. A whole window tall, counted with a phone's browser bars
+   hidden (lvh), so the footer waits below the edge even when those bars slide away. */
 .page-loader {
   display: grid;
   place-content: center;
-  min-height: calc(100svh - var(--hdr-h));
-  padding-bottom: 20svh;
+  min-height: 100lvh;
+  padding-bottom: var(--hdr-h);
 }
 
 .page-loader[data-tone="night"] {
@@ -483,6 +484,21 @@ body {
 .page-loader img {
   width: 3.5rem;
   height: 3.5rem;
+}
+
+/* The crest stands in the exact middle of the window on every page, with or without a title above
+   it, so it never shifts from one page to the next. It is measured from the top of <main>, which is
+   always the header's bottom edge. Very short windows (a phone on its side) keep it under the title. */
+@media (min-height: 500px) {
+  .page-enter > main:has(> .page-loader) {
+    position: relative;
+  }
+
+  .page-enter > main > .page-loader img {
+    position: absolute;
+    top: calc(50svh - var(--hdr-h) - 1.75rem);
+    left: calc(50% - 1.75rem);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -763,8 +779,7 @@ body {
 /* ---------- Dark surfaces ---------- */
 
 .hero,
-.poster,
-.site-foot {
+.poster {
   background-color: var(--night);
 }
 
@@ -953,75 +968,48 @@ body {
   letter-spacing: 0.2em;
 }
 
-/* A line of the motto that slides as you scroll past. The whole band opens the story. */
+/* The motto, once, on a photo. The whole band opens the club's story. */
 .motto-band {
   position: relative;
   display: block;
   overflow: hidden;
-  padding-block: clamp(2.5rem, 6vw, 4.5rem);
-  color: var(--text-heading);
+  padding-block: clamp(4rem, 9vw, 7rem);
+  color: var(--ivory);
+  background: var(--night);
   text-decoration: none;
-  border-bottom: 1px solid var(--line-warm);
 }
 
-.motto-track {
+.motto-band .backdrop img {
+  opacity: 0.45;
+}
+
+.motto-inner {
+  position: relative;
   display: flex;
-  width: max-content;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
 }
 
-.motto-track > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 2.5rem;
-  padding-inline-end: 2.5rem;
-  color: transparent;
+.motto-line {
   font-family: var(--font-display);
-  font-size: clamp(4rem, 12vw, 10rem);
+  font-size: clamp(2.5rem, 12vw, 7rem);
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.95;
   text-transform: uppercase;
-  -webkit-text-stroke: 1.5px var(--text-heading);
-  transition: color 0.6s var(--ease-premium);
-}
-
-.motto-track > span:nth-child(even) {
-  color: var(--barca-garnet);
-  -webkit-text-stroke-color: transparent;
-}
-
-.motto-dot {
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background: var(--gold-soft);
-}
-
-.motto-band:hover .motto-track > span:nth-child(odd) {
-  color: var(--text-heading);
 }
 
 .motto-cta {
-  position: absolute;
-  inset-block-end: 1rem;
-  inset-inline-end: clamp(1rem, 3vw, 2.5rem);
-  font-family: var(--font-caption);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  padding-bottom: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-bottom: 2px solid var(--barca-gold);
+  transition: color var(--dur-fast) var(--ease-smooth);
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .motto-track {
-      animation: slideAcross linear both;
-      animation-timeline: view();
-    }
-
-    [dir="rtl"] .motto-track {
-      animation-name: slideAcrossRtl;
-    }
-  }
+.motto-band:hover .motto-cta {
+  color: var(--barca-gold);
 }
 
 .surface-stone {
@@ -1141,16 +1129,6 @@ body {
   }
 }
 
-@keyframes slideAcross {
-  from { transform: translateX(0); }
-  to { transform: translateX(-35%); }
-}
-
-@keyframes slideAcrossRtl {
-  from { transform: translateX(0); }
-  to { transform: translateX(35%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hdr,
   .menu,
@@ -1252,12 +1230,6 @@ body {
 /* The floating Ask button steps aside while the menu is open (it would cover the language switch). */
 :root[data-menu-open] .ask-launch {
   visibility: hidden;
-}
-
-/* ---------- Scrolling stays light ----------
-   Endless animations with blend modes repaint on every frame you scroll past them. */
-.mosaic-band::after {
-  display: none;
 }
 
 /* ==========================================================================
@@ -2571,60 +2543,10 @@ body {
   position: relative;
 }
 
-/* Home's motto band, on a photo: it turns night, and the letters turn ivory. */
-.motto-band[data-photo] {
-  color: var(--ivory);
-  background: var(--night);
-  border-bottom: 0;
-}
-
-.motto-band[data-photo] .backdrop img {
-  opacity: 0.45;
-}
-
-.motto-band[data-photo] .motto-track {
-  position: relative;
-}
-
-.motto-band[data-photo] .motto-track > span {
-  -webkit-text-stroke-color: var(--ivory);
-}
-
-.motto-band[data-photo] .motto-track > span:nth-child(even) {
-  color: var(--ivory);
-}
-
-.motto-band[data-photo]:hover .motto-track > span:nth-child(odd) {
-  color: var(--ivory);
-}
-
-.motto-band[data-photo] .motto-cta {
-  z-index: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .backdrop img {
     animation: none;
   }
-}
-
-/* ---------- Alignment pass (2026-11-22) ----------
-   One left edge for everything: header, page titles, sections and footer all sit on the
-   .page-gutter box (1200px wide, 1rem padding). */
-
-.site-foot {
-  padding-inline: 0;
-}
-
-.site-foot-inner {
-  padding-inline: 1rem;
-}
-
-/* The fine print's hairline should start and end on the same edge as the text, so the row is
-   narrowed instead of padded. */
-.site-foot-fine {
-  width: calc(100% - 2rem);
-  max-width: calc(1200px - 2rem);
 }
 
 /* Tall sections (the great nights, the pinned matchday) would stretch a photo to thousands of

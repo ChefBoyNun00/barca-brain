@@ -135,8 +135,8 @@ export const DEFAULT_LANGUAGE = "he";
  * world. Checked on 2026-11-09; the club has no Hebrew site, so every language gets English.
  */
 export const CLUB_LINKS = [
-  { id: "site", href: "https://www.fcbarcelona.com/en/", icon: "external" },
-  { id: "tickets", href: "https://www.fcbarcelona.com/en/tickets", icon: "ticket" },
-  { id: "shop", href: "https://store.fcbarcelona.com/", icon: "bag" },
-  { id: "video", href: "https://www.youtube.com/@fcbarcelona", icon: "play" },
+  { id: "site", href: "https://www.fcbarcelona.com/en/" },
+  { id: "tickets", href: "https://www.fcbarcelona.com/en/tickets" },
+  { id: "shop", href: "https://store.fcbarcelona.com/" },
+  { id: "video", href: "https://www.youtube.com/@fcbarcelona" },
 ] as const;

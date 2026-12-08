@@ -27,14 +27,6 @@
   background: var(--st-night);
 }
 
-/* The story runs on under the footer's mosaic band (4rem gap + 7rem band in globals.css), so
-   the band's jagged top sits on night instead of a pale strip. Not body:has(): Next keeps a
-   visited page hidden in the DOM, which would turn every other page dark too. */
-.story {
-  margin-bottom: -11rem;
-  padding-bottom: 11rem;
-}
-
 /* Film grain over the whole page: the difference between flat and printed. Under the nav. */
 .story::before {
   content: "";

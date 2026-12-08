@@ -96,18 +96,15 @@ export async function HomeDashboard() {
       )}
 
       {/* One quiet door into the club's story. */}
-      <Link href="/club" className="motto-band" data-photo>
+      <Link href="/club" className="motto-band">
         <PhotoBackdrop moment={BACKDROPS.home.motto} />
-        <span aria-hidden="true" className="motto-track">
-          {Array.from({ length: 4 }, (_, index) => (
-            <span key={index}>
-              <T k="motto.line" />
-              <span className="motto-dot" />
-            </span>
-          ))}
-        </span>
-        <span className="motto-cta">
-          <T k="motto.cta" /> <T k="arrow.forward" />
+        <span className="page-gutter motto-inner">
+          <span className="motto-line" lang="ca" dir="ltr">
+            <T k="motto.line" />
+          </span>
+          <span className="motto-cta">
+            <T k="motto.cta" /> <T k="arrow.forward" />
+          </span>
         </span>
       </Link>
 
