@@ -15,7 +15,8 @@ import {
 } from "@/features/news/stories";
 import type { NewsArticle } from "@/domain/news";
 import type { NewsStory } from "@/features/news/stories";
-import { assertCleanHebrew } from "@/server/ai/news-ai";
+import { oneSpelling } from "@/config/names-he";
+import { assertCleanHebrew, splitGluedEt } from "@/server/ai/news-ai";
 import { makeDedupeKey, prepareArticles } from "@/server/news/prepare";
 import { createRssProvider } from "@/server/providers/rss/provider";
 
@@ -139,6 +140,21 @@ describe("the Israeli press", () => {
     expect(() => assertCleanHebrew({ body: ["מתאו מורטו, שדיבר ב־DAZN"] })).not.toThrow();
     expect(() => assertCleanHebrew({ body: ["מתאו מוретו"] })).toThrow(/another alphabet/);
     expect(() => assertCleanHebrew({ headline: "בארסה ניצחה α" })).toThrow();
+  });
+
+  it("puts back a space the model dropped after את, and leaves real words alone", () => {
+    expect(splitGluedEt({ body: ["גאבי פתח אתשער המשחק", "ז׳סוס מוביל אתההתקפה"], whatsNext: null })).toEqual({
+      body: ["גאבי פתח את שער המשחק", "ז׳סוס מוביל את ההתקפה"],
+      whatsNext: null,
+    });
+    const fine = "אתלטיקו ואתלטיק, אתר, אתרים, אתרי, אתגר, אתמול, אתכם, אתם, אתה, שאתלטיקו, את השער";
+    expect(splitGluedEt(fine)).toBe(fine);
+  });
+
+  it("spells Orian Goren and others as the Israeli press does", () => {
+    expect(oneSpelling("אוריאן גורן מבארסה אטלטיק מול גוורדיול והאולנד")).toBe(
+      "אוריין גורן מבארסה אתלטיק מול גווארדיול והולאנד",
+    );
   });
 
   it("asks Google News in Hebrew with the current language code", () => {
