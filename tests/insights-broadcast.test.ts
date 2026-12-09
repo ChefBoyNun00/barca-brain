@@ -156,6 +156,11 @@ describe("buildStakes", () => {
     expect(buildStakes(fixture(), behind)?.ifLoss).toBe(-5);
   });
 
+  it("stays quiet when the teams are too far apart for one result to matter", () => {
+    const farApart = [row("fcb", 1, 45, true), row("mal", 20, 5)];
+    expect(buildStakes(fixture({ opponent: { id: "mal", name: "Málaga", logoUrl: null } }), farApart)).toBeNull();
+  });
+
   it("has nothing to say for a cup match, or an opponent outside the table", () => {
     expect(buildStakes(fixture({ isLeague: false }), table)).toBeNull();
     expect(buildStakes(fixture({ opponent: { id: "bay", name: "Bayern", logoUrl: null } }), table)).toBeNull();
@@ -341,6 +346,15 @@ describe("buildTrends", () => {
       xgFor: false,
       xgAgainst: true,
     });
+  });
+
+  it("calls a tiny move no change, not better or worse", () => {
+    const trends = buildTrends(
+      { pointsPerMatch: 3, goalsFor: 3.6, goalsAgainst: 1.2, xgFor: null, xgAgainst: null },
+      { pointsPerMatch: 2.6, goalsFor: 3.88, goalsAgainst: 1.19, xgFor: null, xgAgainst: null },
+    );
+    expect(trends.find((t) => t.key === "goalsAgainst")?.better).toBeNull();
+    expect(trends.find((t) => t.key === "goalsFor")?.better).toBe(false);
   });
 
   it("is empty before there is anything to compare with", () => {

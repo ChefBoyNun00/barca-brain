@@ -16,6 +16,8 @@ import {
   FORM_RECENT_MIN_APPS,
   FORM_WINDOW,
   GOAL_TIME_BUCKETS,
+  STAKES_MAX_GAP,
+  TREND_SAME_SHARE,
 } from "@/config/match-stats";
 import type { LeagueRow, SeasonMatch } from "@/domain/home";
 import type { PlayerMatch, Shot } from "@/domain/match-stats";
@@ -45,6 +47,9 @@ export function buildStakes(next: SeasonMatch | null, table: LeagueRow[]): Stake
   const them = table.find((row) => row.teamId === opponentId);
   if (!us || !them) return null;
   const gap = us.points - them.points;
+  // 43 points clear after a win, 37 after a defeat: when the teams are this far apart the result
+  // moves nothing between them, so the strip would only fill space.
+  if (Math.abs(gap) > STAKES_MAX_GAP) return null;
   return {
     usRank: us.rank,
     themRank: them.rank,
@@ -282,7 +287,9 @@ export function buildTrends(
     if (r === null || b === null) return [];
     const recentRounded = round(r, key === "points" ? 1 : 2) ?? 0;
     const beforeRounded = round(b, key === "points" ? 1 : 2) ?? 0;
-    const better = recentRounded === beforeRounded ? null : recentRounded > beforeRounded === higherIsBetter;
+    // 1.19 → 1.20 goals conceded is noise, not "worse": small moves count as no change.
+    const same = Math.abs(recentRounded - beforeRounded) < Math.abs(beforeRounded) * TREND_SAME_SHARE || recentRounded === beforeRounded;
+    const better = same ? null : recentRounded > beforeRounded === higherIsBetter;
     return [{ key, before: beforeRounded, recent: recentRounded, better }];
   });
 }

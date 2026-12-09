@@ -84,3 +84,23 @@ export const FINISHING_MIN_SHOTS = 12;
 /** …and goals this far from their xG. */
 export const FINISHING_MIN_GAP = 2;
 export const FINISHING_SHOWN = 2;
+
+/* ---------- The deeper analysis (analysis.ts) ---------- */
+
+/** A match's regular length. Stoppage time is folded into the end of each half. */
+export const MATCH_MINUTES = 90;
+/** The xG trend's rolling average covers this many matches. */
+export const XG_TREND_WINDOW = 5;
+/** …and a change of at least this much in (xG made − xG allowed) per match counts as a real change. */
+export const XG_TREND_SWING = 0.3;
+/** Ahead / level / behind: rates per 90 are shown only after this many minutes in that state. */
+export const GAME_STATE_MIN_MINUTES = 90;
+/** "Who drives the attack": players with at least this many minutes, and this many of them. */
+export const DRIVERS_MIN_MINUTES = 450;
+export const DRIVERS_SHOWN = 5;
+/** The last match's best players, by FotMob rating. */
+export const LAST_MATCH_STARS = 3;
+/** "What's at stake" is shown only when the two teams are this close in points: beyond it, one result changes nothing. */
+export const STAKES_MAX_GAP = 9;
+/** Last 5 against before: a change smaller than this share of the old value counts as no change. */
+export const TREND_SAME_SHARE = 0.05;

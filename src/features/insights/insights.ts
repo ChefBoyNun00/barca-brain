@@ -37,7 +37,7 @@ export const round = (value: number | null, places = 1): number | null =>
 
 /* ---------- Momentum: are we on the rise? ---------- */
 
-/** Per-match averages over a stretch of matches. xG is null when no match in it has numbers. */
+/** Per-match averages over a stretch of matches. xG is null unless every match in it has numbers. */
 export type Rates = {
   matches: number;
   pointsPerMatch: number;
@@ -59,8 +59,9 @@ export function getRates(played: PlayedMatch[], reports: Map<string, MatchReport
     pointsPerMatch: mean(played.map((match) => POINTS[match.outcome])) ?? 0,
     goalsFor: mean(played.map((match) => match.goalsFor)) ?? 0,
     goalsAgainst: mean(played.map((match) => match.goalsAgainst)) ?? 0,
-    xgFor: mean(withXg.map((xg) => xg.for)),
-    xgAgainst: mean(withXg.map((xg) => xg.against)),
+    // xG only when every match in the stretch has it: "last 5" must not quietly mean the 3 with numbers.
+    xgFor: withXg.length === played.length ? mean(withXg.map((xg) => xg.for)) : null,
+    xgAgainst: withXg.length === played.length ? mean(withXg.map((xg) => xg.against)) : null,
   };
 }
 
@@ -102,7 +103,9 @@ export function buildMomentum(matches: SeasonMatch[], reports: Map<string, Match
       recent.xgFor !== null && recent.xgAgainst !== null && before.xgFor !== null && before.xgAgainst !== null
         ? recent.xgFor - recent.xgAgainst - (before.xgFor - before.xgAgainst)
         : null;
-    if (Math.abs(pointsSwing) >= FORM_SWING_PPG) {
+    // Winning every recent match is a rise even when the rate before was already high (2.6 → 3.0).
+    const perfect = recent.matches === FORM_WINDOW && recent.pointsPerMatch === 3 && before.pointsPerMatch < 3;
+    if (Math.abs(pointsSwing) >= FORM_SWING_PPG || perfect) {
       verdict = pointsSwing > 0 ? "rising" : "dipping";
       reason = "points";
     } else if (xgSwing !== null && Math.abs(xgSwing) >= FORM_SWING_XG) {
