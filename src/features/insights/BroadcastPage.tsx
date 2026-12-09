@@ -15,10 +15,13 @@ import {
   FORM_RATING_SWING,
   FORM_WINDOW,
   FORM_MIN_MATCHES,
+  DRIVERS_MIN_MINUTES,
+  DRIVERS_SHOWN,
+  LAST_MATCH_STARS,
+  XG_TREND_WINDOW,
 } from "@/config/match-stats";
 import { STADIUM_PHOTO } from "@/config/photos";
 import type { LeagueRow } from "@/domain/home";
-import type { PitchPoint, Shot } from "@/domain/match-stats";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
 import {
@@ -36,9 +39,37 @@ import {
 } from "./broadcast";
 import { Crest, Face } from "./Face";
 import { crestFinder, matchPhotos } from "./faces";
+import { buildAttack, buildDeserved, buildDrivers, buildGameStates, buildRace, buildXgTrend } from "./analysis";
+import {
+  AttackBigs,
+  AttackMap,
+  DeservedBigs,
+  DeservedCallout,
+  DeservedChart,
+  DeservedKey,
+  Drivers,
+  DriversKey,
+  GameStateCallout,
+  GameStateTable,
+  GoalList,
+  LanesStrip,
+  LuckLines,
+  MatchHead,
+  OddsBar,
+  OddsVerdictLine,
+  RaceChart,
+  RaceLegend,
+  ScoredSpells,
+  ScoredTypes,
+  Stars,
+  TrendCallout,
+  TrendChart,
+  TrendKey,
+} from "./AnalysisSections";
 import { getInsightsData } from "./get-insights-data";
-import { buildGameState, buildMomentum, summariseHeadToHead, type GameState } from "./insights";
-import { Competition, FormCrests, Kickoff, MeetingList, Team, TextWithTeam, type CrestResult } from "./Localized";
+import { Big, Card, fixed, Segment, ShotDots, ShotKey, Tape, type TapeRow } from "./parts";
+import { buildGameState, buildMomentum, getPlayed, summariseHeadToHead, type GameState } from "./insights";
+import { Competition, FormCrests, Kickoff, MatchDay, MatchList, MeetingList, Team, TextWithTeam, type CrestResult } from "./Localized";
 import { Person, TextWithPeople } from "./Person";
 import { BlockMap, FormationPicture, Pitch, pitchPercent, PressingPicture, shortNames, spreadPlayers, TiltPicture } from "./pitch";
 import {
@@ -53,77 +84,10 @@ import {
   type TeamStyle,
 } from "./tactics";
 
-const fixed = (value: number | null, places: number) => (value === null ? "–" : value.toFixed(places));
 const outcomeOf = (goalsFor: number, goalsAgainst: number) => (goalsFor > goalsAgainst ? "W" : goalsFor < goalsAgainst ? "L" : "D");
 const meanOf = (values: number[]) => (values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length);
 
 /* ---------- Building blocks ---------- */
-
-function Segment({
-  id,
-  index,
-  title,
-  lede,
-  children,
-}: {
-  id: string;
-  index: string;
-  title: ReactNode;
-  lede?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="bc-seg" aria-labelledby={`${id}-title`}>
-      <header className="page-gutter bc-seg-head">
-        <span className="bc-seg-index" aria-hidden="true">
-          {index}
-        </span>
-        <div>
-          <h2 id={`${id}-title`} className="bc-seg-title">
-            {title}
-          </h2>
-          {lede && <p className="bc-seg-lede">{lede}</p>}
-        </div>
-      </header>
-      <div className="page-gutter bc-seg-body">{children}</div>
-    </section>
-  );
-}
-
-function Card({
-  title,
-  note,
-  children,
-  className,
-  tone,
-}: {
-  title?: ReactNode;
-  note?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  tone?: "gold" | "garnet" | "blue";
-}) {
-  return (
-    <article className={`bc-card ${className ?? ""}`} data-tone={tone}>
-      {title && <h3 className="bc-card-title">{title}</h3>}
-      {note && <p className="bc-card-note">{note}</p>}
-      {children}
-    </article>
-  );
-}
-
-/** A broadcast figure: a huge number, its label under it, an optional line of context. */
-function Big({ value, label, hint, accent }: { value: string; label: ReactNode; hint?: ReactNode; accent?: boolean }) {
-  return (
-    <div className="bc-big" data-accent={accent ? "" : undefined}>
-      <span className="bc-big-num" dir="ltr">
-        {value}
-      </span>
-      <span className="bc-big-label">{label}</span>
-      {hint && <span className="bc-big-hint">{hint}</span>}
-    </div>
-  );
-}
 
 /* ---------- The hero: match night ---------- */
 
@@ -171,57 +135,6 @@ function RankPlate({ row }: { row: LeagueRow | undefined }) {
 }
 
 /* ---------- Segment 1: the next opponent ---------- */
-
-type TapeRow = { key: TextKey; us: number | null; them: number | null; places: number; suffix?: string; lowerIsBetter?: boolean };
-
-function Tape({ rows, opponent, opponentCrest }: { rows: TapeRow[]; opponent: string; opponentCrest: string | null }) {
-  return (
-    <div className="bc-tape">
-      <div className="bc-tape-head">
-        <span className="bc-tape-side">
-          <Crest url={BARCA_CREST_URL} size={28} />
-          <Team name="Barça" />
-        </span>
-        <span className="bc-tape-side" data-side="them">
-          <Team name={opponent} />
-          <Crest url={opponentCrest} size={28} />
-        </span>
-      </div>
-      {rows
-        .filter((row) => row.us !== null && row.them !== null)
-        .map((row) => {
-          const us = row.us as number;
-          const them = row.them as number;
-          const usText = `${us.toFixed(row.places)}${row.suffix ?? ""}`;
-          const themText = `${them.toFixed(row.places)}${row.suffix ?? ""}`;
-          const usRounded = Number(us.toFixed(row.places));
-          const themRounded = Number(them.toFixed(row.places));
-          const better = usRounded === themRounded ? null : usRounded > themRounded !== Boolean(row.lowerIsBetter) ? "us" : "them";
-          const total = us + them;
-          const share = total > 0 ? (us / total) * 100 : 50;
-          return (
-            <div key={row.key} className="bc-tape-row">
-              <span className="bc-tape-value" data-better={better === "us" ? "" : undefined} dir="ltr">
-                {usText}
-              </span>
-              <div className="bc-tape-mid">
-                <span className="bc-tape-label">
-                  <T k={row.key} />
-                </span>
-                <span className="bc-tape-bar" aria-hidden="true" style={{ "--share": `${share}%` } as CSSProperties}>
-                  <span data-side="us" />
-                  <span data-side="them" />
-                </span>
-              </div>
-              <span className="bc-tape-value" data-side="them" data-better={better === "them" ? "" : undefined} dir="ltr">
-                {themText}
-              </span>
-            </div>
-          );
-        })}
-    </div>
-  );
-}
 
 function StatLine({ items }: { items: { label: TextKey; value: string }[] }) {
   return (
@@ -346,45 +259,6 @@ function Dangerman({ player, matches }: { player: PlayerProfile; matches: number
         )}
       </ul>
     </Card>
-  );
-}
-
-/** Shots on the half they attack, seen from the shooter. Bigger = better chance; filled = goal. */
-function ShotDots({ shots, side, labelledBy }: { shots: Shot[]; side: "for" | "against"; labelledBy: string }) {
-  const sorted = [...shots].sort((a, b) => b.xg - a.xg);
-  const X = (at: PitchPoint) => at.across * 68;
-  const Y = (at: PitchPoint) => (1 - at.along) * 105;
-  return (
-    <Pitch half labelledBy={labelledBy} className="bc-pitch bc-pitch-shots">
-      <g data-side={side}>
-        {sorted.map((shot, index) => (
-          <circle
-            key={index}
-            cx={X(shot.at)}
-            cy={Y(shot.at)}
-            r={0.45 + Math.sqrt(shot.xg) * 2.3}
-            className="shot"
-            data-result={shot.result}
-          />
-        ))}
-      </g>
-    </Pitch>
-  );
-}
-
-function ShotKey() {
-  return (
-    <p className="bc-legend">
-      <span className="bc-key" data-key="goal">
-        <T k="tac.shots.goal" />
-      </span>
-      <span className="bc-key" data-key="miss">
-        <T k="tac.shots.noGoal" />
-      </span>
-      <span className="bc-key-size">
-        <T k="tac.shots.size" />
-      </span>
-    </p>
   );
 }
 
@@ -675,6 +549,27 @@ export async function BroadcastPage() {
   const stakes = buildStakes(next, table);
   const h2h = summariseHeadToHead(headToHead);
 
+  // The deeper analysis: every match with numbers, all competitions.
+  const deserved = buildDeserved(barca);
+  const xgTrend = buildXgTrend(barca);
+  const gameStates = buildGameStates(barca);
+  const attack = buildAttack(barca);
+  const drivers = buildDrivers(barca, DRIVERS_MIN_MINUTES, DRIVERS_SHOWN);
+  const last = barca.at(-1) ?? null;
+  const lastFixture = last ? matches.find((m) => m.id === last.id) : undefined;
+  const race = last?.report.shots && last.report.goals ? buildRace(last.report.shots, last.report.goals) : null;
+  const lastOdds = last ? (deserved.matches.find((m) => m.id === last.id)?.odds ?? null) : null;
+  const stars = last
+    ? [...(last.report.players ?? [])]
+        .filter((p) => p.rating !== null)
+        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+        .slice(0, LAST_MATCH_STARS)
+    : [];
+  // Played matches whose numbers have not come in: the page says so rather than calling its totals "the season".
+  const missing = getPlayed(matches)
+    .filter((m) => !reports.has(m.id))
+    .map((m) => ({ name: m.opponent?.name ?? "", date: m.kickoffAt }));
+
   const opponentName = next?.opponent?.name ?? "";
   const crestOf = crestFinder(crests);
   const opponentCrest = next?.opponent?.logoUrl ?? (opponentName ? crestOf(opponentName) : null);
@@ -697,6 +592,8 @@ export async function BroadcastPage() {
       ...swings.falling.map((s) => s.name),
       ...finishing.above.map((f) => f.name),
       ...finishing.below.map((f) => f.name),
+      ...stars.map((p) => p.name),
+      ...drivers.map((d) => d.name),
     ],
     squad,
   );
@@ -738,9 +635,38 @@ export async function BroadcastPage() {
   ];
 
   const hasData = barca.length > 0;
-  // Without reports on the next opponent the first part is left out, and the rest count from 01.
-  const hasMatchSegment = hasData && scouted.length > 0;
-  const segmentIndex = (position: number) => String(hasMatchSegment ? position : position - 1).padStart(2, "0");
+  // Without reports on the next opponent the first part is left out; the parts shown count from 01.
+  const hasMatchSegment = hasData && scouted.length > 0 && Boolean(theirStyle && theirConceding);
+  const segments = [
+    hasMatchSegment && "match",
+    hasData && last && "last",
+    hasData && deserved.matches.length > 0 && "deserved",
+    hasData && "form",
+    hasData && "dna",
+    hasData && "attack",
+    hasData && "defence",
+  ].filter((id): id is string => Boolean(id));
+  const segmentIndex = (id: string) => String(segments.indexOf(id) + 1).padStart(2, "0");
+  const navKey: Record<string, TextKey> = {
+    match: "bc.nav.match",
+    last: "bc.nav.last",
+    deserved: "bc.nav.deserved",
+    form: "bc.nav.form",
+    dna: "bc.nav.dna",
+    attack: "bc.nav.attack",
+    defence: "bc.nav.defence",
+  };
+  const lastCrest = last ? (lastFixture?.opponent?.logoUrl ?? crestOf(last.opponent)) : null;
+  const lastRows: TapeRow[] = last
+    ? [
+        { key: "bc.lm.xg", us: last.report.team.xg, them: last.report.opponent.xg, places: 2 },
+        { key: "bc.lm.shots", us: last.report.team.shots, them: last.report.opponent.shots, places: 0 },
+        { key: "bc.lm.onTarget", us: last.report.team.shotsOnTarget, them: last.report.opponent.shotsOnTarget, places: 0 },
+        { key: "bc.lm.big", us: last.report.team.bigChances, them: last.report.opponent.bigChances, places: 0 },
+        { key: "bc.lm.box", us: last.report.team.touchesInOppositionBox, them: last.report.opponent.touchesInOppositionBox, places: 0 },
+        { key: "bc.lm.possession", us: last.report.team.possession, them: last.report.opponent.possession, places: 0, suffix: "%" },
+      ]
+    : [];
   const coachName = coach.coach;
   const rotationCore = coach.mostStarted.slice(0, 6);
   const before = momentum.before;
@@ -813,30 +739,25 @@ export async function BroadcastPage() {
           <T k="bc.nav.label" />
         </span>
         <ol className="page-gutter">
-          {hasMatchSegment && (
-            <li>
-              <a href="#match">
-                <span aria-hidden="true">{segmentIndex(1)}</span> <T k="bc.nav.match" />
+          {segments.map((id) => (
+            <li key={id}>
+              <a href={`#${id}`}>
+                <span aria-hidden="true">{segmentIndex(id)}</span> <T k={navKey[id] ?? "bc.nav.form"} />
               </a>
             </li>
-          )}
-          <li>
-            <a href="#form">
-              <span aria-hidden="true">{segmentIndex(2)}</span> <T k="bc.nav.form" />
-            </a>
-          </li>
-          <li>
-            <a href="#dna">
-              <span aria-hidden="true">{segmentIndex(3)}</span> <T k="bc.nav.dna" />
-            </a>
-          </li>
-          <li>
-            <a href="#defence">
-              <span aria-hidden="true">{segmentIndex(4)}</span> <T k="bc.nav.defence" />
-            </a>
-          </li>
+          ))}
         </ol>
       </nav>
+
+      {hasData && last && missing.length > 0 && (
+        <p className="page-gutter bc-fresh" role="note">
+          <span className="bc-fresh-dot" aria-hidden="true" />
+          <span>
+            <TextWithTeam k="bc.fresh.upTo" opponent={last.opponent} /> (<MatchDay date={last.kickoffAt} />).{" "}
+            <T k="bc.fresh.missing" /> <MatchList matches={missing} />. <T k="bc.fresh.why" />
+          </span>
+        </p>
+      )}
 
       {!hasData && (
         <p className="page-gutter bc-seg-lede">
@@ -844,11 +765,11 @@ export async function BroadcastPage() {
         </p>
       )}
 
-      {/* ---------- 01 How to beat them ---------- */}
-      {hasData && next?.opponent && theirStyle && theirConceding && (
+      {/* ---------- How to beat them ---------- */}
+      {hasMatchSegment && next?.opponent && theirStyle && theirConceding && (
         <Segment
           id="match"
-          index={segmentIndex(1)}
+          index={segmentIndex("match")}
           title={<TextWithTeam k="bc.match.title" opponent={next.opponent.name} />}
           lede={<TextWithTeam k="bc.match.lede" opponent={next.opponent.name} vars={{ ours: barca.length, theirs: scouted.length }} />}
         >
@@ -928,11 +849,98 @@ export async function BroadcastPage() {
         </Segment>
       )}
 
-      {/* ---------- 02 Form ---------- */}
+      {/* ---------- The last match ---------- */}
+      {hasData && last && (
+        <Segment
+          id="last"
+          index={segmentIndex("last")}
+          title={<T k="bc.last.title" />}
+          lede={
+            <>
+              {lastFixture && (
+                <>
+                  <Competition name={lastFixture.competition} /> ·{" "}
+                </>
+              )}
+              <MatchDay date={last.kickoffAt} /> · <TextWithTeam k="bc.last.lede" opponent={last.opponent} />
+            </>
+          }
+        >
+          <div className="bc-grid bc-grid-2">
+            {race && (
+              <Card title={<T k="bc.race.title" />} note={<T k="bc.race.note" />} tone="gold">
+                <figure className="bc-figure an-figure" aria-labelledby="an-race-caption">
+                  <figcaption id="an-race-caption" className="sr-only">
+                    <TextWithTeam k="bc.race.caption" opponent={last.opponent} />
+                  </figcaption>
+                  <RaceChart race={race} labelledBy="an-race-caption" />
+                  <RaceLegend opponent={last.opponent} />
+                </figure>
+                {race.goals.length > 0 && <GoalList race={race} opponent={last.opponent} />}
+              </Card>
+            )}
+            <Card title={<T k="bc.odds.title" />} note={<T k="bc.odds.note" />}>
+              <MatchHead opponent={last.opponent} opponentCrest={lastCrest} goalsFor={last.goalsFor} goalsAgainst={last.goalsAgainst} />
+              {lastOdds && (
+                <>
+                  <OddsBar odds={lastOdds} />
+                  <OddsVerdictLine goalsFor={last.goalsFor} goalsAgainst={last.goalsAgainst} odds={lastOdds} />
+                </>
+              )}
+              <h4 className="bc-subhead">
+                <T k="bc.lm.numbers" />
+              </h4>
+              <Tape rows={lastRows} opponent={last.opponent} opponentCrest={lastCrest} />
+            </Card>
+          </div>
+          {stars.length > 0 && (
+            <Card title={<T k="bc.stars.title" />} note={<T k="bc.stars.note" />} className="bc-card-wide">
+              <Stars players={stars} photos={photos} />
+            </Card>
+          )}
+        </Segment>
+      )}
+
+      {/* ---------- Deserved? ---------- */}
+      {hasData && deserved.matches.length > 0 && (
+        <Segment
+          id="deserved"
+          index={segmentIndex("deserved")}
+          title={<T k="bc.deserved.title" />}
+          lede={<T k="bc.deserved.lede" vars={{ count: deserved.matches.length }} />}
+        >
+          <DeservedBigs deserved={deserved} />
+          <div className="bc-grid bc-grid-2">
+            <Card title={<T k="bc.xpts.chart.title" />} note={<T k="bc.xpts.chart.note" />} tone="gold">
+              <span id="an-xpts-title" className="sr-only">
+                <T k="bc.xpts.chart.title" />
+              </span>
+              <DeservedChart deserved={deserved} crestOf={crestOf} />
+              <DeservedKey />
+              <DeservedCallout deserved={deserved} />
+              <LuckLines deserved={deserved} />
+            </Card>
+            {xgTrend.points.length >= 2 && (
+              <Card title={<T k="bc.xgtrend.title" />} note={<T k="bc.xgtrend.note" vars={{ window: XG_TREND_WINDOW }} />} tone="blue">
+                <figure className="bc-figure an-figure" aria-labelledby="an-trend-caption">
+                  <figcaption id="an-trend-caption" className="sr-only">
+                    <T k="bc.xgtrend.title" />
+                  </figcaption>
+                  <TrendChart trend={xgTrend} labelledBy="an-trend-caption" />
+                  <TrendKey />
+                </figure>
+                <TrendCallout trend={xgTrend} />
+              </Card>
+            )}
+          </div>
+        </Segment>
+      )}
+
+      {/* ---------- Form ---------- */}
       {hasData && (
         <Segment
           id="form"
-          index={segmentIndex(2)}
+          index={segmentIndex("form")}
           title={<T k="bc.form.title" />}
           lede={
             before ? (
@@ -1069,11 +1077,11 @@ export async function BroadcastPage() {
         </Segment>
       )}
 
-      {/* ---------- 03 Fingerprints ---------- */}
+      {/* ---------- Fingerprints ---------- */}
       {hasData && (
         <Segment
           id="dna"
-          index={segmentIndex(3)}
+          index={segmentIndex("dna")}
           title={
             coachName ? <TextWithPeople k="bc.dna.title" people={{ coach: coachName }} short /> : <T k="bc.nav.dna" />
           }
@@ -1178,12 +1186,58 @@ export async function BroadcastPage() {
               <ShapeBoard shape={shape} photos={photos} />
             </Card>
           )}
+
+          {gameStates.matches > 0 && (
+            <Card title={<T k="bc.state.title" />} note={<T k="bc.state.note" vars={{ count: gameStates.matches }} />} className="bc-card-wide" tone="garnet">
+              <GameStateTable states={gameStates} />
+              <GameStateCallout states={gameStates} />
+            </Card>
+          )}
         </Segment>
       )}
 
-      {/* ---------- 04 Defending ---------- */}
+      {/* ---------- Attack ---------- */}
       {hasData && (
-        <Segment id="defence" index={segmentIndex(4)} title={<T k="bc.def.title" />} lede={<T k="bc.def.lede" vars={{ count: conceding.matches }} />}>
+        <Segment id="attack" index={segmentIndex("attack")} title={<T k="bc.att.title" />} lede={<T k="bc.att.lede" vars={{ count: attack.matches }} />}>
+          <AttackBigs attack={attack} />
+          <div className="bc-grid bc-grid-2">
+            <Card title={<T k="bc.att.map" />}>
+              <AttackMap attack={attack} />
+            </Card>
+            <Card title={<T k="bc.goals.title" />}>
+              <ScoredTypes attack={attack} />
+              <h4 className="bc-subhead">
+                <T k="bc.att.spell.title" />
+              </h4>
+              <p className="bc-card-note">
+                <T k="bc.att.spell.note" />
+              </p>
+              <ScoredSpells attack={attack} />
+              {attack.lanes && (
+                <>
+                  <h4 className="bc-subhead">
+                    <T k="bc.lanes.title" />
+                  </h4>
+                  <p className="bc-card-note">
+                    <T k="bc.lanes.note" vars={{ count: attack.laneMatches }} />
+                  </p>
+                  <LanesStrip lanes={attack.lanes} />
+                </>
+              )}
+            </Card>
+          </div>
+          {drivers.length > 0 && (
+            <Card title={<T k="bc.drivers.title" />} note={<T k="bc.drivers.note" vars={{ minutes: DRIVERS_MIN_MINUTES }} />} className="bc-card-wide" tone="blue">
+              <Drivers drivers={drivers} photos={photos} />
+              <DriversKey />
+            </Card>
+          )}
+        </Segment>
+      )}
+
+      {/* ---------- Defending ---------- */}
+      {hasData && (
+        <Segment id="defence" index={segmentIndex("defence")} title={<T k="bc.def.title" />} lede={<T k="bc.def.lede" vars={{ count: conceding.matches }} />}>
           <div className="bc-bigs bc-bigs-wide">
             <Big value={String(conceding.conceded)} label={<T k="bc.def.conceded" />} accent />
             <Big value={String(conceding.cleanSheets)} label={<T k="bc.leak.cleanSheets" />} />

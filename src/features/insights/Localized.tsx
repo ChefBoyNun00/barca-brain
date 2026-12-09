@@ -143,3 +143,23 @@ export function FormCrests({ results, compact = false }: { results: CrestResult[
     </ol>
   );
 }
+
+/** A match day, short: "2 Dec" in English, in Hebrew month names in Hebrew. */
+export function MatchDay({ date }: { date: Date }) {
+  return <bdi>{formatMatchDate(date, useLanguage())}</bdi>;
+}
+
+/** "Atleti (2 Dec), Celta (5 Dec)": played matches whose numbers have not come in. */
+export function MatchList({ matches }: { matches: { name: string; date: Date }[] }) {
+  const language = useLanguage();
+  return (
+    <>
+      {matches.map((match, index) => (
+        <span key={`${match.name}-${match.date.toISOString()}`}>
+          {index > 0 && ", "}
+          <bdi>{displayTeam(match.name, language)}</bdi> (<bdi>{formatMatchDate(match.date, language)}</bdi>)
+        </span>
+      ))}
+    </>
+  );
+}

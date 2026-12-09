@@ -71,4 +71,7 @@ export const PERSON_NAMES_HE: Record<string, HebrewName> = {
   "Jonathan David": { full: "ג׳ונתן דייוויד" },
   "Rodrigo Mendoza": { full: "רודריגו מנדוסה" },
   "Ademola Lookman": { full: "אדמולה לוקמן" },
+
+  // Deportivo La Coruña (a scorer in the last match's goal list)
+  "Pierre-Emerick Aubameyang": { full: "פייר-אמריק אובמיאנג", short: "אובמיאנג" },
 };
