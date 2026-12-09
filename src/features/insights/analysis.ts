@@ -441,3 +441,201 @@ export function trendVerdict(trend: XgTrend): { verdict: TrendVerdict; change: n
   if (Math.abs(change) < XG_TREND_SWING) return { verdict: "steady", change };
   return { verdict: change > 0 ? "wider" : "narrower", change };
 }
+
+/* ---------- The player-of-the-season race ---------- */
+
+export type RaceEntrant = {
+  id: string;
+  name: string;
+  /** Running totals after each match, in match order. */
+  ga: number[];
+  xgxa: number[];
+};
+
+export type SeasonRace = {
+  matches: { id: string; opponent: string; kickoffAt: Date }[];
+  players: RaceEntrant[];
+};
+
+/** Running goals + assists and xG + xA for the leading players, match by match, oldest first. */
+export function buildSeasonRace(matches: ReportedMatch[], shown: number): SeasonRace {
+  const ordered = [...matches].sort((a, b) => a.kickoffAt.getTime() - b.kickoffAt.getTime());
+  const byPlayer = new Map<string, { name: string; ga: number[]; xgxa: number[] }>();
+  ordered.forEach((m, index) => {
+    for (const p of m.report.players ?? []) {
+      const entry = byPlayer.get(p.id) ?? { name: p.name, ga: new Array<number>(ordered.length).fill(0), xgxa: new Array<number>(ordered.length).fill(0) };
+      entry.ga[index] = p.goals + p.assists;
+      entry.xgxa[index] = p.xg + p.xa;
+      byPlayer.set(p.id, entry);
+    }
+  });
+  const running = (values: number[]) => {
+    let total = 0;
+    return values.map((v) => (total += v));
+  };
+  const players = [...byPlayer.entries()].map(([id, e]) => ({ id, name: e.name, ga: running(e.ga), xgxa: running(e.xgxa) }));
+  const last = (values: number[]) => values.at(-1) ?? 0;
+  return {
+    matches: ordered.map((m) => ({ id: m.id, opponent: m.opponent, kickoffAt: m.kickoffAt })),
+    players: players.sort((a, b) => last(b.ga) - last(a.ga) || last(b.xgxa) - last(a.xgxa)).slice(0, shown),
+  };
+}
+
+/* ---------- Winning the ball back ---------- */
+
+export type PressMatch = {
+  id: string;
+  opponent: string;
+  kickoffAt: Date;
+  goalsFor: number;
+  goalsAgainst: number;
+  /** Opponent passes per Barça tackle, interception or foul: lower = harder press. Same measure as the Fingerprints plate. */
+  ppda: number;
+  recoveries: number | null;
+};
+
+export type BallWinner = {
+  name: string;
+  minutes: number;
+  /** Per 90 minutes. */
+  tackles: number;
+  interceptions: number;
+  recoveries: number;
+  /** Duels won, 0 to 100. Null with too few duels. */
+  duelShare: number | null;
+};
+
+export type Pressing = {
+  matches: PressMatch[];
+  /** Per match. */
+  recoveries: number | null;
+  tackles: number | null;
+  interceptions: number | null;
+  /** Barça's share of all duels and of all aerial duels won in the match, 0 to 100. */
+  duelShare: number | null;
+  aerialShare: number | null;
+  winners: BallWinner[];
+};
+
+/** `exclude`: names left out of the ball winners (the goalkeepers, who collect loose balls rather than win them). */
+export function buildPressing(matches: ReportedMatch[], minMinutes: number, shown: number, exclude: Set<string> = new Set()): Pressing {
+  const ordered = [...matches].sort((a, b) => a.kickoffAt.getTime() - b.kickoffAt.getTime());
+  const rows: PressMatch[] = ordered.flatMap((m) => {
+    const t = m.report.team;
+    const passes = m.report.opponent.passes;
+    if (passes === null || t.tackles === null || t.interceptions === null) return [];
+    const actions = t.tackles + t.interceptions + (t.fouls ?? 0);
+    if (actions === 0) return [];
+    return [
+      {
+        id: m.id,
+        opponent: m.opponent,
+        kickoffAt: m.kickoffAt,
+        goalsFor: m.goalsFor,
+        goalsAgainst: m.goalsAgainst,
+        ppda: passes / actions,
+        recoveries: m.report.players ? sum(m.report.players.map((p) => p.recoveries)) : null,
+      },
+    ];
+  });
+  const share = (pick: (s: ReportedMatch["report"]["team"]) => number | null) => {
+    const usable = ordered.filter((m) => pick(m.report.team) !== null && pick(m.report.opponent) !== null);
+    const ours = sum(usable.map((m) => pick(m.report.team) ?? 0));
+    const all = ours + sum(usable.map((m) => pick(m.report.opponent) ?? 0));
+    return all > 0 ? Math.round((ours / all) * 100) : null;
+  };
+  const perMatchOf = (pick: (s: ReportedMatch["report"]["team"]) => number | null) => {
+    const values = ordered.map((m) => pick(m.report.team)).filter((v): v is number => v !== null);
+    return values.length > 0 ? round(sum(values) / values.length, 1) : null;
+  };
+  const recoveryValues = rows.map((r) => r.recoveries).filter((v): v is number => v !== null);
+
+  const byPlayer = new Map<string, { name: string; minutes: number; tackles: number; interceptions: number; recoveries: number; won: number; lost: number }>();
+  for (const m of ordered) {
+    for (const p of m.report.players ?? []) {
+      const e = byPlayer.get(p.id) ?? { name: p.name, minutes: 0, tackles: 0, interceptions: 0, recoveries: 0, won: 0, lost: 0 };
+      e.minutes += p.minutes;
+      e.tackles += p.tackles;
+      e.interceptions += p.interceptions;
+      e.recoveries += p.recoveries;
+      e.won += p.duelsWon;
+      e.lost += p.duelsLost;
+      byPlayer.set(p.id, e);
+    }
+  }
+  const per90 = (value: number, minutes: number) => (value / minutes) * 90;
+  const winners = [...byPlayer.values()]
+    .filter((e) => e.minutes >= minMinutes && !exclude.has(e.name))
+    .map((e) => ({
+      name: e.name,
+      minutes: e.minutes,
+      tackles: per90(e.tackles, e.minutes),
+      interceptions: per90(e.interceptions, e.minutes),
+      recoveries: per90(e.recoveries, e.minutes),
+      duelShare: e.won + e.lost >= 20 ? Math.round((e.won / (e.won + e.lost)) * 100) : null,
+    }))
+    .sort((a, b) => b.tackles + b.interceptions + b.recoveries - (a.tackles + a.interceptions + a.recoveries))
+    .slice(0, shown);
+
+  return {
+    matches: rows,
+    recoveries: recoveryValues.length > 0 ? round(sum(recoveryValues) / recoveryValues.length, 1) : null,
+    tackles: perMatchOf((s) => s.tackles),
+    interceptions: perMatchOf((s) => s.interceptions),
+    duelShare: share((s) => s.duelsWon),
+    aerialShare: share((s) => s.aerialsWon),
+    winners,
+  };
+}
+
+/* ---------- Home and away, La Liga and Europe ---------- */
+
+export type SplitKey = "home" | "away" | "league" | "europe";
+
+export type Split = {
+  key: SplitKey;
+  matches: number;
+  /** Per match. */
+  points: number;
+  xPts: number | null;
+  goalsFor: number;
+  goalsAgainst: number;
+  xgFor: number | null;
+  xgAgainst: number | null;
+  possession: number | null;
+};
+
+export type MatchPlace = { isHome: boolean; isLeague: boolean; competition: string };
+
+/** The same numbers for home, away, La Liga and the Champions League. Other cups are in home/away only. */
+export function buildSplits(matches: ReportedMatch[], places: Map<string, MatchPlace>, deserved: Deserved): Split[] {
+  const xPtsOf = new Map(deserved.matches.map((m) => [m.id, m.xPts]));
+  const groups: { key: SplitKey; test: (p: MatchPlace) => boolean }[] = [
+    { key: "home", test: (p) => p.isHome },
+    { key: "away", test: (p) => !p.isHome },
+    { key: "league", test: (p) => p.isLeague },
+    { key: "europe", test: (p) => /champions/i.test(p.competition) },
+  ];
+  return groups.flatMap(({ key, test }) => {
+    const group = matches.filter((m) => {
+      const place = places.get(m.id);
+      return place !== undefined && test(place);
+    });
+    if (group.length === 0) return [];
+    const avg = (values: (number | null)[]) =>
+      values.every((v) => v !== null) ? sum(values as number[]) / values.length : null;
+    return [
+      {
+        key,
+        matches: group.length,
+        points: sum(group.map((m) => pointsFor(m.goalsFor, m.goalsAgainst))) / group.length,
+        xPts: avg(group.map((m) => xPtsOf.get(m.id) ?? null)),
+        goalsFor: sum(group.map((m) => m.goalsFor)) / group.length,
+        goalsAgainst: sum(group.map((m) => m.goalsAgainst)) / group.length,
+        xgFor: avg(group.map((m) => m.report.team.xg)),
+        xgAgainst: avg(group.map((m) => m.report.opponent.xg)),
+        possession: avg(group.map((m) => m.report.team.possession)),
+      },
+    ];
+  });
+}

@@ -18,6 +18,9 @@ import {
   DRIVERS_MIN_MINUTES,
   DRIVERS_SHOWN,
   LAST_MATCH_STARS,
+  BALL_WINNERS_MIN_MINUTES,
+  BALL_WINNERS_SHOWN,
+  SEASON_RACE_PLAYERS,
   XG_TREND_WINDOW,
 } from "@/config/match-stats";
 import { STADIUM_PHOTO } from "@/config/photos";
@@ -39,7 +42,10 @@ import {
 } from "./broadcast";
 import { Crest, Face } from "./Face";
 import { crestFinder, matchPhotos } from "./faces";
-import { buildAttack, buildDeserved, buildDrivers, buildGameStates, buildRace, buildXgTrend } from "./analysis";
+import { buildAttack, buildDeserved, buildDrivers, buildGameStates, buildPressing, buildRace, buildSeasonRace, buildSplits, buildXgTrend, type MatchPlace } from "./analysis";
+import { SeasonRace } from "./SeasonRace";
+import { BallWinners, BallWinnersKey, PpdaChart, PressBigs, PressCallout, SplitCallout, SplitTable } from "./SeasonSections";
+import { TipLayer } from "./TipLayer";
 import {
   AttackBigs,
   AttackMap,
@@ -555,6 +561,11 @@ export async function BroadcastPage() {
   const gameStates = buildGameStates(barca);
   const attack = buildAttack(barca);
   const drivers = buildDrivers(barca, DRIVERS_MIN_MINUTES, DRIVERS_SHOWN);
+  const seasonRace = buildSeasonRace(barca, SEASON_RACE_PLAYERS);
+  const goalkeepers = new Set(players.filter((p) => p.position === "GK").map((p) => p.name));
+  const pressing = buildPressing(barca, BALL_WINNERS_MIN_MINUTES, BALL_WINNERS_SHOWN, goalkeepers);
+  const places = new Map<string, MatchPlace>(matches.map((m) => [m.id, { isHome: m.isHome, isLeague: m.isLeague, competition: m.competition }]));
+  const splits = buildSplits(barca, places, deserved);
   const last = barca.at(-1) ?? null;
   const lastFixture = last ? matches.find((m) => m.id === last.id) : undefined;
   const race = last?.report.shots && last.report.goals ? buildRace(last.report.shots, last.report.goals) : null;
@@ -594,6 +605,8 @@ export async function BroadcastPage() {
       ...finishing.below.map((f) => f.name),
       ...stars.map((p) => p.name),
       ...drivers.map((d) => d.name),
+      ...seasonRace.players.map((p) => p.name),
+      ...pressing.winners.map((w) => w.name),
     ],
     squad,
   );
@@ -643,8 +656,11 @@ export async function BroadcastPage() {
     hasData && deserved.matches.length > 0 && "deserved",
     hasData && "form",
     hasData && "dna",
+    hasData && seasonRace.players.length > 0 && "season",
     hasData && "attack",
     hasData && "defence",
+    hasData && pressing.matches.length > 0 && "press",
+    hasData && splits.length > 0 && "splits",
   ].filter((id): id is string => Boolean(id));
   const segmentIndex = (id: string) => String(segments.indexOf(id) + 1).padStart(2, "0");
   const navKey: Record<string, TextKey> = {
@@ -653,8 +669,11 @@ export async function BroadcastPage() {
     deserved: "bc.nav.deserved",
     form: "bc.nav.form",
     dna: "bc.nav.dna",
+    season: "bc.nav.season",
     attack: "bc.nav.attack",
     defence: "bc.nav.defence",
+    press: "bc.nav.press",
+    splits: "bc.nav.splits",
   };
   const lastCrest = last ? (lastFixture?.opponent?.logoUrl ?? crestOf(last.opponent)) : null;
   const lastRows: TapeRow[] = last
@@ -758,6 +777,13 @@ export async function BroadcastPage() {
           </span>
         </p>
       )}
+
+      {hasData && (
+        <p className="page-gutter bc-tiphint">
+          <T k="bc.tip.hint" />
+        </p>
+      )}
+      <TipLayer />
 
       {!hasData && (
         <p className="page-gutter bc-seg-lede">
@@ -1196,6 +1222,25 @@ export async function BroadcastPage() {
         </Segment>
       )}
 
+      {/* ---------- The player-of-the-season race ---------- */}
+      {segments.includes("season") && (
+        <Segment id="season" index={segmentIndex("season")} title={<T k="bc.srace.title" />} lede={<T k="bc.srace.lede" />}>
+          <Card note={<T k="bc.srace.note" vars={{ count: seasonRace.matches.length }} />} className="bc-card-wide" tone="gold">
+            <SeasonRace
+              data={{
+                matches: seasonRace.matches.map((m) => ({ opponent: m.opponent, date: m.kickoffAt.toISOString() })),
+                players: seasonRace.players.map((p) => ({
+                  name: p.name,
+                  photo: photos.get(p.name) ?? null,
+                  ga: p.ga,
+                  xgxa: p.xgxa.map((v) => Math.round(v * 100) / 100),
+                })),
+              }}
+            />
+          </Card>
+        </Segment>
+      )}
+
       {/* ---------- Attack ---------- */}
       {hasData && (
         <Segment id="attack" index={segmentIndex("attack")} title={<T k="bc.att.title" />} lede={<T k="bc.att.lede" vars={{ count: attack.matches }} />}>
@@ -1277,6 +1322,41 @@ export async function BroadcastPage() {
                 <T k="bc.def.leads" />
               </h4>
               <LeadLine state={state} />
+            </Card>
+          </div>
+        </Segment>
+      )}
+
+      {/* ---------- Winning the ball back ---------- */}
+      {segments.includes("press") && (
+        <Segment id="press" index={segmentIndex("press")} title={<T k="bc.press.title" />} lede={<T k="bc.press.lede" vars={{ count: pressing.matches.length }} />}>
+          <PressBigs pressing={pressing} ppda={style.ppda} />
+          <div className="bc-grid bc-grid-2">
+            <Card title={<span id="an-ppda-title"><T k="bc.press.chart" /></span>} note={<T k="bc.press.chartNote" />}>
+              <PpdaChart pressing={pressing} crestOf={crestOf} />
+              <PressCallout pressing={pressing} />
+            </Card>
+            {pressing.winners.length > 0 && (
+              <Card title={<T k="bc.press.winners" />} note={<T k="bc.press.winnersNote" vars={{ minutes: BALL_WINNERS_MIN_MINUTES }} />} tone="blue">
+                <BallWinners pressing={pressing} photos={photos} />
+                <BallWinnersKey />
+              </Card>
+            )}
+          </div>
+        </Segment>
+      )}
+
+      {/* ---------- Home, away, La Liga, Europe ---------- */}
+      {segments.includes("splits") && (
+        <Segment id="splits" index={segmentIndex("splits")} title={<T k="bc.split.title" />} lede={<T k="bc.split.lede" />}>
+          <div className="bc-grid bc-grid-2">
+            <Card title={<span id="an-split-place"><T k="bc.split.place.title" /></span>}>
+              <SplitTable splits={splits} pair={["home", "away"]} labelledBy="an-split-place" />
+              <SplitCallout splits={splits} pair={["home", "away"]} />
+            </Card>
+            <Card title={<span id="an-split-comp"><T k="bc.split.comp.title" /></span>} note={<T k="bc.split.note" />}>
+              <SplitTable splits={splits} pair={["league", "europe"]} labelledBy="an-split-comp" />
+              <SplitCallout splits={splits} pair={["league", "europe"]} />
             </Card>
           </div>
         </Segment>

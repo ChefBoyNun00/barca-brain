@@ -104,3 +104,8 @@ export const LAST_MATCH_STARS = 3;
 export const STAKES_MAX_GAP = 9;
 /** Last 5 against before: a change smaller than this share of the old value counts as no change. */
 export const TREND_SAME_SHARE = 0.05;
+/** The player-of-the-season race shows this many players. */
+export const SEASON_RACE_PLAYERS = 8;
+/** "Winning it back": players with this many minutes, and this many of them. */
+export const BALL_WINNERS_MIN_MINUTES = 450;
+export const BALL_WINNERS_SHOWN = 5;

@@ -24,11 +24,14 @@ import { Crest, Face } from "./Face";
 import { MatchDay, Score, Team, TextWithTeam } from "./Localized";
 import { Big, fixed, ShotDots, ShotKey } from "./parts";
 import { Person } from "./Person";
+import { tipProps, xgText } from "./tip";
 import type { SituationKey } from "./tactics";
 
 const signed = (value: number, places: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(places)}`;
 
 /* ---------- The xG race ---------- */
+
+const goalClock = (minute: number, added: number | null) => (added ? `${minute}+${added}′` : `${minute}′`);
 
 const RACE = { width: 340, height: 170, left: 26, right: 10, top: 10, bottom: 22 };
 
@@ -45,7 +48,7 @@ export function RaceChart({ race, labelledBy }: { race: Race; labelledBy: string
   const ticks = [0, 15, 30, 45, 60, 75, 90];
   const gridlines = Array.from({ length: top }, (_, i) => i + 1);
   return (
-    <svg viewBox={`0 0 ${RACE.width} ${RACE.height}`} className="an-race" role="img" aria-labelledby={labelledBy}>
+    <svg viewBox={`0 0 ${RACE.width} ${RACE.height}`} className="an-race" data-anim role="img" aria-labelledby={labelledBy}>
       {gridlines.map((g) => (
         <g key={g}>
           <line x1={RACE.left} x2={RACE.width - RACE.right} y1={y(g)} y2={y(g)} className="an-grid" />
@@ -66,7 +69,21 @@ export function RaceChart({ race, labelledBy }: { race: Race; labelledBy: string
       {race.goals.map((goal, i) => {
         const minute = Math.min(goal.minute, 90);
         const line = goal.forTeam ? race.ours : race.theirs;
-        return <circle key={i} cx={x(minute)} cy={y(valueAt(line, minute))} r={4.5} className="an-goal" data-side={goal.forTeam ? "us" : "them"} />;
+        return (
+          <circle
+            key={i}
+            cx={x(minute)}
+            cy={y(valueAt(line, minute))}
+            r={4.5}
+            className="an-goal"
+            data-side={goal.forTeam ? "us" : "them"}
+            {...tipProps(
+              goal.scorer
+                ? { person: goal.scorer, rows: [["tip.minute", goalClock(goal.minute, goal.addedMinute)], ["tip.xgSoFar", xgText(valueAt(line, minute))]] }
+                : { title: "bc.race.ownGoal", rows: [["tip.minute", goalClock(goal.minute, goal.addedMinute)]] },
+            )}
+          />
+        );
       })}
     </svg>
   );
@@ -87,8 +104,6 @@ export function RaceLegend({ opponent }: { opponent: string }) {
     </p>
   );
 }
-
-const goalClock = (minute: number, added: number | null) => (added ? `${minute}+${added}′` : `${minute}′`);
 
 /** The goals under the race: minute and scorer. Own goals have no shot, so no scorer. */
 export function GoalList({ race, opponent }: { race: Race; opponent: string }) {
@@ -121,7 +136,7 @@ export function OddsBar({ odds }: { odds: ResultOdds }) {
     { key: "loss", label: "bc.stakes.loss", value: pct.loss },
   ];
   return (
-    <div className="an-odds">
+    <div className="an-odds" data-anim>
       <div className="an-odds-bar" aria-hidden="true">
         {parts.map((part) => (
           <span key={part.key} data-part={part.key} style={{ flexGrow: Math.max(part.value, 0.5) } as CSSProperties} />
@@ -207,9 +222,26 @@ export function DeservedCallout({ deserved }: { deserved: Deserved }) {
 /** Each match: a bar for the points the chances were worth, a mark for the points won. Oldest on the left. */
 export function DeservedChart({ deserved, crestOf }: { deserved: Deserved; crestOf: (name: string) => string | null }) {
   return (
-    <div className="an-xpts" dir="ltr" role="img" aria-labelledby="an-xpts-title">
-      {deserved.matches.map((m) => (
-        <div key={m.id} className="an-xpts-col" data-points={m.points}>
+    <div className="an-xpts" data-anim dir="ltr" role="img" aria-labelledby="an-xpts-title">
+      {deserved.matches.map((m, i) => (
+        <div
+          key={m.id}
+          className="an-xpts-col"
+          style={{ "--i": i } as CSSProperties}
+          data-points={m.points}
+          {...tipProps({
+            team: m.opponent,
+            date: m.kickoffAt.toISOString(),
+            score: [m.goalsFor, m.goalsAgainst],
+            rows: [
+              ["tip.points", String(m.points)],
+              ["tip.xpts", m.xPts.toFixed(2)],
+              ["tip.win", `${oddsPercent(m.odds).win}%`],
+              ["tip.draw", `${oddsPercent(m.odds).draw}%`],
+              ["tip.loss", `${oddsPercent(m.odds).loss}%`],
+            ],
+          })}
+        >
           <span className="an-xpts-track">
             <span className="an-xpts-bar" style={{ "--h": `${(m.xPts / 3) * 100}%` } as CSSProperties} />
             <span className="an-xpts-mark" style={{ "--p": `${(m.points / 3) * 100}%` } as CSSProperties} />
@@ -280,7 +312,7 @@ export function TrendChart({ trend, labelledBy }: { trend: XgTrend; labelledBy: 
   const line = (pick: (p: XgTrend["points"][number]) => number) =>
     trend.points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(pick(p)).toFixed(1)}`).join("");
   return (
-    <svg viewBox={`0 0 ${TREND.width} ${TREND.height}`} className="an-trend" role="img" aria-labelledby={labelledBy}>
+    <svg viewBox={`0 0 ${TREND.width} ${TREND.height}`} className="an-trend" data-anim role="img" aria-labelledby={labelledBy}>
       {Array.from({ length: top }, (_, i) => i + 1).map((g) => (
         <g key={g}>
           <line x1={TREND.left} x2={TREND.width - TREND.right} y1={y(g)} y2={y(g)} className="an-grid" />
@@ -298,6 +330,27 @@ export function TrendChart({ trend, labelledBy }: { trend: XgTrend; labelledBy: 
       ))}
       <path d={line((p) => p.rollingAgainst)} className="an-line" data-side="them" />
       <path d={line((p) => p.rollingFor)} className="an-line" data-side="us" />
+      {trend.points.map((p, i) => (
+        <rect
+          key={`hit-${p.id}`}
+          x={x(i) - plotW / Math.max(n - 1, 1) / 2}
+          y={TREND.top}
+          width={plotW / Math.max(n - 1, 1)}
+          height={plotH}
+          className="an-hit"
+          {...tipProps({
+            team: p.opponent,
+            date: p.kickoffAt.toISOString(),
+            score: [p.goalsFor, p.goalsAgainst],
+            rows: [
+              ["tip.xgFor", xgText(p.xgFor)],
+              ["tip.xgAgainst", xgText(p.xgAgainst)],
+              ["tip.rollingFor", xgText(p.rollingFor)],
+              ["tip.rollingAgainst", xgText(p.rollingAgainst)],
+            ],
+          })}
+        />
+      ))}
     </svg>
   );
 }
@@ -345,7 +398,7 @@ export function TrendCallout({ trend }: { trend: XgTrend }) {
 export function GameStateTable({ states }: { states: GameStates }) {
   return (
     <div className="an-states">
-      <div className="an-states-share" aria-hidden="true">
+      <div className="an-states-share" data-anim aria-hidden="true">
         {states.lines.map((line) => (
           <span key={line.state} data-state={line.state} style={{ flexGrow: Math.max(line.share, 0.5) } as CSSProperties}>
             {line.share >= 8 ? `${line.share}%` : ""}
@@ -466,7 +519,7 @@ export function ScoredTypes({ attack }: { attack: Attack }) {
   ].filter((row) => row.count > 0);
   const most = Math.max(...rows.map((row) => row.count), 1);
   return (
-    <ul className="bc-bars an-bars-for">
+    <ul className="bc-bars an-bars-for" data-anim>
       {rows.map((row) => (
         <li key={row.key}>
           <span className="bc-bars-label">
@@ -487,9 +540,9 @@ export function ScoredSpells({ attack }: { attack: Attack }) {
   if (!spells) return null;
   const most = Math.max(...spells.map((s) => s.scored), 1);
   return (
-    <ol className="bc-spells an-spells-for" dir="ltr">
-      {spells.map((spell) => (
-        <li key={spell.from} data-worst={spell.scored === most ? "" : undefined}>
+    <ol className="bc-spells an-spells-for" data-anim dir="ltr">
+      {spells.map((spell, i) => (
+        <li key={spell.from} data-worst={spell.scored === most ? "" : undefined} style={{ "--i": i } as CSSProperties}>
           <span className="bc-spell-count">{spell.scored}</span>
           <span className="bc-spell-bar" style={{ "--h": `${(spell.scored / most) * 100}%` } as CSSProperties} aria-hidden="true" />
           <span className="bc-spell-time">
@@ -526,9 +579,21 @@ export function LanesStrip({ lanes }: { lanes: NonNullable<Attack["lanes"]> }) {
 export function Drivers({ drivers, photos }: { drivers: Driver[]; photos: Map<string, string> }) {
   const most = Math.max(...drivers.map((d) => d.xg90 + d.xa90), 0.01);
   return (
-    <ol className="an-drivers">
+    <ol className="an-drivers" data-anim>
       {drivers.map((d) => (
-        <li key={d.name}>
+        <li
+          key={d.name}
+          {...tipProps({
+            person: d.name,
+            rows: [
+              ["tip.minutes", String(d.minutes)],
+              ["tip.goals", String(d.goals)],
+              ["tip.assists", String(d.assists)],
+              ["tip.xg90", d.xg90.toFixed(2)],
+              ["tip.xa90", d.xa90.toFixed(2)],
+            ],
+          })}
+        >
           <Face name={d.name} photo={photos.get(d.name) ?? null} size={44} />
           <div className="an-drivers-main">
             <p className="an-drivers-name">

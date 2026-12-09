@@ -1998,6 +1998,340 @@ body:has(.bc) {
   color: var(--an-us);
 }
 
+/* ---------- Popups ---------- */
+
+.bc-tiphint {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--bc-faint);
+}
+
+.bc [data-tip] {
+  cursor: pointer;
+}
+
+.an-tip {
+  position: fixed;
+  z-index: 1000;
+  line-height: 1.35;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid var(--barca-gold);
+  border-radius: 10px;
+  background: rgba(10, 16, 38, 0.97);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  pointer-events: none;
+  animation: an-tip-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes an-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.an-tip[data-below] {
+  animation-name: an-tip-in-below;
+}
+
+@keyframes an-tip-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.an-tip-head {
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+
+.an-tip-sub {
+  margin-top: 0.125rem;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.an-tip-score {
+  font-weight: 800;
+  color: var(--barca-gold);
+}
+
+.an-tip-rows {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.an-tip-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.an-tip-rows dt {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.an-tip-rows dd {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.an-tip-note {
+  margin-top: 0.5rem;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* What can be pointed at shows it. */
+.an-xpts-col[data-tip] {
+  border-radius: 4px;
+  transition: background-color 120ms ease;
+}
+
+.an-xpts-col[data-tip]:hover,
+.an-xpts-col[data-tip]:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.an-hit {
+  fill: transparent;
+}
+
+.an-hit:hover,
+.an-hit:focus-visible {
+  fill: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.bc-pitch .shot[data-tip]:hover {
+  stroke: #ffffff;
+  stroke-width: 0.5;
+}
+
+.an-goal[data-tip]:hover,
+.an-goal[data-tip]:focus-visible {
+  stroke: #ffffff;
+  stroke-width: 2;
+  outline: none;
+}
+
+.an-drivers li[data-tip] {
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+
+.an-drivers li[data-tip]:hover,
+.an-drivers li[data-tip]:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Motion: charts draw in once, as they come into view ---------- */
+/* TipLayer sets data-motion only when the visitor has not asked for reduced motion. */
+
+.bc[data-motion] :is(.an-race, .an-trend)[data-anim] {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1100ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.bc[data-motion] :is(.an-race, .an-trend)[data-anim][data-in] {
+  clip-path: inset(0 0 0 0);
+}
+
+.bc[data-motion] .an-xpts[data-anim] .an-xpts-bar,
+.bc[data-motion] .an-xpts[data-anim] .an-xpts-mark,
+.bc[data-motion] .bc-spells[data-anim] .bc-spell-bar {
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 28ms);
+}
+
+.bc[data-motion] .an-xpts[data-anim] .an-xpts-mark {
+  transform: scaleY(1);
+  opacity: 0;
+  transition-property: opacity;
+  transition-delay: calc(400ms + var(--i, 0) * 28ms);
+}
+
+.bc[data-motion] [data-anim][data-in] :is(.an-xpts-bar, .bc-spell-bar) {
+  transform: none;
+}
+
+.bc[data-motion] .an-xpts[data-anim][data-in] .an-xpts-mark {
+  opacity: 1;
+}
+
+.bc[data-motion] :is(.an-odds-bar, .an-states-share, .an-drivers-bar, .bc-bars-track) {
+  transition: clip-path 800ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.bc[data-motion] [data-anim]:not([data-in]) :is(.an-odds-bar, .an-drivers-bar, .bc-bars-track),
+.bc[data-motion] .an-states-share[data-anim]:not([data-in]) {
+  clip-path: inset(0 100% 0 0);
+}
+
+.bc[data-motion] [data-anim]:not([data-in]) :is(.an-odds-bar, .an-drivers-bar, .bc-bars-track):dir(rtl),
+.bc[data-motion] .an-states-share[data-anim]:not([data-in]):dir(rtl) {
+  clip-path: inset(0 0 0 100%);
+}
+
+/* ---------- The player-of-the-season race ---------- */
+
+.an-srace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.an-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--bc-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.an-toggle button,
+.an-play {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bc-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.an-toggle button[aria-pressed="true"] {
+  background: var(--bc-gold);
+  color: #0a1026;
+}
+
+.an-play {
+  border: 1px solid var(--bc-line);
+  color: var(--bc-ink);
+}
+
+.an-play:hover {
+  border-color: var(--bc-gold);
+}
+
+.an-srace-when {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--bc-muted);
+}
+
+.an-srace-list {
+  --row: 2.75rem;
+  position: relative;
+  height: calc(var(--rows) * var(--row));
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.an-srace-list li {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: 2rem minmax(5.5rem, 8rem) minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.625rem;
+  height: var(--row);
+  transform: translateY(calc(var(--rank) * var(--row)));
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.an-srace-name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.an-srace-track {
+  height: 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.an-srace-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bc-blue), var(--bc-gold));
+  transition: width 380ms ease-out;
+}
+
+.an-srace-track:dir(rtl) span {
+  margin-inline-start: 0;
+  background: linear-gradient(270deg, var(--bc-blue), var(--bc-gold));
+}
+
+.an-srace-list li:first-child .an-srace-value,
+.an-srace-value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.an-srace-slider {
+  width: 100%;
+  margin-top: 0.75rem;
+  accent-color: var(--bc-gold);
+}
+
+/* ---------- Winning it back, home / away ---------- */
+
+.an-drivers-bar [data-part="rec"] {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.an-key[data-side="rec"]::before {
+  width: 0.75rem;
+  height: 0.5rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.an-ppda .an-xpts-bar {
+  background: linear-gradient(180deg, var(--bc-gold), rgba(237, 187, 0, 0.35));
+}
+
+.an-split td[data-better] {
+  color: var(--bc-gold);
+  font-weight: 800;
+}
+
+.an-split thead th .an-sub {
+  display: block;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .an-tip {
+    animation: none;
+  }
+
+  .an-srace-list li,
+  .an-srace-track span {
+    transition: none;
+  }
+}
+
 /* ---------- Phones ---------- */
 
 @media (max-width: 559px) {

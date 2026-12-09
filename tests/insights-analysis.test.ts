@@ -6,7 +6,10 @@ import {
   buildDeserved,
   buildDrivers,
   buildGameStates,
+  buildPressing,
   buildRace,
+  buildSeasonRace,
+  buildSplits,
   buildXgTrend,
   chancesOf,
   expectedPoints,
@@ -300,5 +303,58 @@ describe("buildMomentum", () => {
       halfTimeAgainst: null,
     }));
     expect(buildMomentum(fixtures, new Map()).verdict).toBe("rising");
+  });
+});
+
+/* ---------- Season race, pressing, splits ---------- */
+
+describe("buildSeasonRace", () => {
+  const p = (name: string, goals: number, assists: number, xg = 0, xa = 0): PlayerMatch =>
+    ({ id: name, name, minutes: 90, goals, assists, xg, xa }) as PlayerMatch;
+
+  it("keeps running totals match by match, zero when a player missed a match", () => {
+    const race = buildSeasonRace(
+      [reported(report({ players: [p("A", 1, 0, 0.5), p("B", 0, 1)] })), reported(report({ players: [p("A", 2, 1, 1)] }))],
+      5,
+    );
+    expect(race.players.map((x) => x.name)).toEqual(["A", "B"]);
+    expect(race.players[0]!.ga).toEqual([1, 4]);
+    expect(race.players[1]!.ga).toEqual([1, 1]);
+    close(race.players[0]!.xgxa[1]!, 1.5);
+  });
+});
+
+describe("buildPressing", () => {
+  it("measures PPDA per match the same way as the Fingerprints plate", () => {
+    const pressing = buildPressing(
+      [
+        reported(
+          report({
+            team: side({ tackles: 10, interceptions: 8, fouls: 2, duelsWon: 60, aerialsWon: 10 }),
+            opponent: side({ passes: 200, duelsWon: 40, aerialsWon: 10 }),
+          }),
+        ),
+      ],
+      0,
+      5,
+    );
+    expect(pressing.matches[0]!.ppda).toBe(10);
+    expect(pressing.duelShare).toBe(60);
+    expect(pressing.aerialShare).toBe(50);
+  });
+});
+
+describe("buildSplits", () => {
+  it("splits home, away, league and Champions League", () => {
+    const home = reported(report({ team: side({ xg: 2, possession: 60 }), opponent: side({ xg: 1 }) }), 2, 0);
+    const away = reported(report({ team: side({ xg: 1, possession: 50 }), opponent: side({ xg: 1 }) }), 1, 1);
+    const places = new Map([
+      [home.id, { isHome: true, isLeague: true, competition: "Primera Division" }],
+      [away.id, { isHome: false, isLeague: false, competition: "UEFA Champions League" }],
+    ]);
+    const splits = buildSplits([home, away], places, buildDeserved([home, away]));
+    expect(splits.map((s) => s.key)).toEqual(["home", "away", "league", "europe"]);
+    expect(splits.find((s) => s.key === "home")?.points).toBe(3);
+    expect(splits.find((s) => s.key === "europe")?.points).toBe(1);
   });
 });

@@ -9,6 +9,8 @@ import { T } from "@/i18n/language";
 import { Crest } from "./Face";
 import { Team } from "./Localized";
 import { Pitch } from "./pitch";
+import { SITUATION_GROUP } from "./tactics";
+import { tipProps, xgText } from "./tip";
 
 export const fixed = (value: number | null, places: number) => (value === null ? "–" : value.toFixed(places));
 
@@ -145,6 +147,18 @@ export function ShotDots({ shots, side, labelledBy }: { shots: Shot[]; side: "fo
             r={0.45 + Math.sqrt(shot.xg) * 2.3}
             className="shot"
             data-result={shot.result}
+            {...tipProps(
+              {
+                person: shot.player,
+                rows: [
+                  ["tip.minute", `${shot.minute}′`],
+                  ["tip.xg", xgText(shot.xg)],
+                  ["tip.situation", { k: `tac.situation.${SITUATION_GROUP[shot.situation]}` }],
+                  ["tip.result", { k: `tip.result.${shot.result}` }],
+                ],
+              },
+              false,
+            )}
           />
         ))}
       </g>
