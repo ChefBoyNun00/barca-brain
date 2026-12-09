@@ -29,6 +29,14 @@ export function getPlayed(matches: SeasonMatch[]): PlayedMatch[] {
   });
 }
 
+/**
+ * True when the match with this id is Barça's most recent played match. The "last match" part of
+ * Insights uses it so it never presents an older game as the latest one when newer results have no numbers.
+ */
+export function isLatestPlayed(matches: SeasonMatch[], id: string): boolean {
+  return getPlayed(matches).at(-1)?.id === id;
+}
+
 export const mean = (values: number[]): number | null =>
   values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;
 

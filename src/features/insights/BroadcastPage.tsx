@@ -74,7 +74,7 @@ import {
 } from "./AnalysisSections";
 import { getInsightsData } from "./get-insights-data";
 import { Big, Card, fixed, Segment, ShotDots, ShotKey, Tape, type TapeRow } from "./parts";
-import { buildGameState, buildMomentum, getPlayed, summariseHeadToHead, type GameState } from "./insights";
+import { buildGameState, buildMomentum, getPlayed, isLatestPlayed, summariseHeadToHead, type GameState } from "./insights";
 import { Competition, FormCrests, Kickoff, MatchDay, MatchList, MeetingList, Team, TextWithTeam, type CrestResult } from "./Localized";
 import { Person, TextWithPeople } from "./Person";
 import { BlockMap, FormationPicture, Pitch, pitchPercent, PressingPicture, shortNames, spreadPlayers, TiltPicture } from "./pitch";
@@ -567,6 +567,8 @@ export async function BroadcastPage() {
   const places = new Map<string, MatchPlace>(matches.map((m) => [m.id, { isHome: m.isHome, isLeague: m.isLeague, competition: m.competition }]));
   const splits = buildSplits(barca, places, deserved);
   const last = barca.at(-1) ?? null;
+  // The "last match" part only shows when Barça's actual latest match has numbers.
+  const showLast = last !== null && isLatestPlayed(matches, last.id);
   const lastFixture = last ? matches.find((m) => m.id === last.id) : undefined;
   const race = last?.report.shots && last.report.goals ? buildRace(last.report.shots, last.report.goals) : null;
   const lastOdds = last ? (deserved.matches.find((m) => m.id === last.id)?.odds ?? null) : null;
@@ -652,7 +654,7 @@ export async function BroadcastPage() {
   const hasMatchSegment = hasData && scouted.length > 0 && Boolean(theirStyle && theirConceding);
   const segments = [
     hasMatchSegment && "match",
-    hasData && last && "last",
+    hasData && showLast && "last",
     hasData && deserved.matches.length > 0 && "deserved",
     hasData && "form",
     hasData && "dna",
@@ -876,7 +878,7 @@ export async function BroadcastPage() {
       )}
 
       {/* ---------- The last match ---------- */}
-      {hasData && last && (
+      {hasData && last && showLast && (
         <Segment
           id="last"
           index={segmentIndex("last")}

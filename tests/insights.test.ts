@@ -15,6 +15,7 @@ import {
   buildMomentum,
   buildTalkingPoints,
   getTableContext,
+  isLatestPlayed,
   summariseHeadToHead,
 } from "@/features/insights/insights";
 import { shortNames } from "@/features/insights/pitch";
@@ -654,5 +655,22 @@ describe("buildCoach", () => {
       { minute: 46, count: 1, state: "leading" },
       { minute: 70, count: 2, state: "leading" },
     ]);
+  });
+});
+
+describe("isLatestPlayed", () => {
+  it("is true only for Barça's most recent played match", () => {
+    const older = W();
+    const latest = D();
+    const upcoming = match(0, 0, { status: "scheduled", goalsFor: null, goalsAgainst: null });
+    const matches = [older, latest, upcoming];
+    expect(isLatestPlayed(matches, latest.id)).toBe(true);
+    // An older match with numbers is not "the last match" once a newer result is in.
+    expect(isLatestPlayed(matches, older.id)).toBe(false);
+    expect(isLatestPlayed(matches, upcoming.id)).toBe(false);
+  });
+
+  it("is false when nothing has been played", () => {
+    expect(isLatestPlayed([], "m1")).toBe(false);
   });
 });
