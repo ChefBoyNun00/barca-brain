@@ -7,6 +7,8 @@ import { runIngest } from "@/server/ingest/runner";
 import { createFootballDataProvider } from "@/server/providers/football-data/provider";
 
 const MIGRATIONS_DIR = "supabase/migrations";
+/** First line of a migration that needs Supabase's own extensions (pg_cron, pg_net, Vault). */
+const SUPABASE_ONLY = "-- supabase-only";
 
 const RECORDED_BY_ENDPOINT: Record<string, string> = {
   "/v4/teams/81/matches": "team-matches",
@@ -22,7 +24,9 @@ export async function createEmptyDatabase(): Promise<{ pg: PGlite; database: Dat
   const pg = new PGlite({ extensions: { pgcrypto } });
   await pg.exec("create role anon nologin; create role authenticated nologin;");
   for (const file of readdirSync(MIGRATIONS_DIR).sort()) {
-    await pg.exec(readFileSync(`${MIGRATIONS_DIR}/${file}`, "utf8"));
+    const sql = readFileSync(`${MIGRATIONS_DIR}/${file}`, "utf8");
+    if (sql.startsWith(SUPABASE_ONLY)) continue;
+    await pg.exec(sql);
   }
   const asDb = (client: Pick<PGlite, "query">): Db => ({
     query: (text, params) => client.query(text, params),

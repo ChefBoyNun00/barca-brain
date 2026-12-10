@@ -281,3 +281,27 @@ export async function getStoryPage(db: Db, topic: string, limit: number) {
   ]);
   return { writeup: toWriteups(stories.rows)[0] ?? null, articles: toArticles(articles.rows) };
 }
+
+const FreshnessSchema = z.object({
+  newest_fetched_at: z.date().nullable(),
+  oldest_waiting_at: z.date().nullable(),
+});
+
+export type NewsFreshness = { newestFetchedAt: Date | null; oldestWaitingAt: Date | null };
+
+/**
+ * When the newest article was read, and when the oldest one still waiting for its translation was
+ * read. Only articles young enough to be translated count as waiting.
+ */
+export async function getNewsFreshness(db: Db, maxAgeDays: number): Promise<NewsFreshness> {
+  const { rows } = await db.query(
+    `select
+       (select max(fetched_at) from news_articles) as newest_fetched_at,
+       (select min(fetched_at) from news_articles
+         where translated_at is null and kind = 'article'
+           and published_at > now() - make_interval(days => $1)) as oldest_waiting_at`,
+    [maxAgeDays],
+  );
+  const row = FreshnessSchema.parse(rows[0]);
+  return { newestFetchedAt: row.newest_fetched_at, oldestWaitingAt: row.oldest_waiting_at };
+}

@@ -29,7 +29,7 @@ import {
 } from "@/server/db/queries/news";
 import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v4";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
-import { runNews } from "@/server/news/run-news";
+import { runNews, runStatus } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";
 import type { NewsAi, Translation } from "@/server/news/types";
 import { mapFeedItems, toPlainText } from "@/server/providers/rss/mapper";
@@ -549,7 +549,7 @@ describe("the news job", () => {
       },
     });
     const result = await run(providerOf(three), ai);
-    expect(result).toMatchObject({ status: "failed", storiesWritten: 2 });
+    expect(result).toMatchObject({ status: "partial", storiesWritten: 2 });
     expect(result.storyErrors).toEqual(["story-1: cut off"]);
   });
 
@@ -891,5 +891,41 @@ describe("the prompts", () => {
       expect(prompt).toContain("kick-off time and TV channel");
       expect(prompt).toContain("Raphinha = ראפיניה");
     }
+  });
+});
+
+describe("how a news run reports itself", () => {
+  const clean = {
+    allFeedsFailed: false,
+    translated: 5,
+    translationErrors: 0,
+    storiesWritten: 2,
+    storyErrors: 0,
+    briefing: "written" as const,
+  };
+
+  it("is green when nothing went wrong", () => {
+    expect(runStatus(clean)).toBe("success");
+  });
+
+  it("stays green but partial when one batch or story fails among others", () => {
+    expect(runStatus({ ...clean, translationErrors: 1 })).toBe("partial");
+    expect(runStatus({ ...clean, storyErrors: 1 })).toBe("partial");
+    expect(runStatus({ ...clean, briefing: "failed" })).toBe("partial");
+  });
+
+  it("is red when Claude failed every time, as with an empty credit balance", () => {
+    expect(runStatus({ ...clean, translated: 0, translationErrors: 3 })).toBe("failed");
+    expect(runStatus({ ...clean, storiesWritten: 0, storyErrors: 2 })).toBe("failed");
+  });
+
+  it("is red when every feed failed", () => {
+    expect(runStatus({ ...clean, allFeedsFailed: true })).toBe("failed");
+  });
+
+  it("is green on a quiet run with nothing new to do", () => {
+    expect(runStatus({ ...clean, translated: 0, storiesWritten: 0, briefing: "not needed" })).toBe(
+      "success",
+    );
   });
 });

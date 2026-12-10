@@ -452,6 +452,11 @@ export const NEWS_MAX_AGE_DAYS = 3;
 /** Podcasts post weekly, so an episode stays worth hearing for longer than a headline. */
 export const PODCAST_MAX_AGE_DAYS = 21;
 export const NEWS_KEEP_DAYS = 30;
+/**
+ * The daily health check fails (and GitHub emails Daniel) when the newest article read is older
+ * than this, or an article has waited this long for its translation: the timer or Claude stopped.
+ */
+export const NEWS_STALE_AFTER_HOURS = 6;
 export const NEWS_TRANSLATE_BATCH_SIZE = 15;
 // English feeds roughly double what each run reads.
 export const NEWS_TRANSLATE_PER_RUN = 90;
