@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
+import { FOTMOB_SHOWN } from "@/config/match-room";
 import { describeMatch } from "@/features/home/season-story";
 import { getMatchRoomData } from "@/features/match-room/get-match-room-data";
 import { MatchRoomView } from "@/features/match-room/MatchRoomView";
@@ -42,7 +43,11 @@ async function Detail({ params }: Props) {
       <div className="share-match">
         <MatchCard match={data.match} index={0} showShare={false} />
       </div>
-      <MatchRoomView match={data.match} room={roomToShow(data.room, data.match.kickoffAt, now)} now={now} />
+      <MatchRoomView
+        match={data.match}
+        room={FOTMOB_SHOWN ? roomToShow(data.room, data.match.kickoffAt, now) : null}
+        now={now}
+      />
       <MatchShare match={data.match} />
     </>
   );

@@ -1,9 +1,17 @@
+import { FOTMOB_SHOWN } from "./match-room";
+
 /** Link previews and the sitemap need full addresses. Vercel tells us the live one; locally it is localhost. */
 export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
 export const SITE_NAME = "Barça Brain";
+
+/**
+ * Where people ask for a photo or article to be taken down, shown on /credits. Use an address
+ * made for the site, not a personal one. While it is null the line is not shown at all.
+ */
+export const CONTACT_EMAIL: string | null = null;
 export const SITE_DESCRIPTION = "החדשות של בארסה מכל העיתונות, מסוכמות בעברית. תוצאות, טבלה ותובנות. חינם.";
 
 /** The app's night colour (--night in premium.css), for the phone's own bars and opening screen. */
@@ -11,5 +19,5 @@ export const SITE_COLOR = "#0b0a16";
 
 /** Pages search engines should know. Ask is left out while it needs an access code. */
 export const SITEMAP_PATHS = [
-  "/", "/news", "/matches", "/table", "/squad", "/insights", "/club", "/season", "/credits",
+  "/", "/news", "/matches", "/table", "/squad", ...(FOTMOB_SHOWN ? ["/insights"] : []), "/club", "/season", "/credits",
 ];

@@ -1,5 +1,13 @@
 // The Matchday Room: lineups, absences and match events from FotMob, plus where to watch in Israel.
 
+/**
+ * Show what is built from FotMob's unofficial data: the Insights page, and the match page's team
+ * news, lineups and events. Off for launch, because FotMob's terms forbid taking its data without
+ * written consent. Turning it on brings everything straight back; nothing was deleted.
+ * The FotMob jobs on GitHub still run while this is off.
+ */
+export const FOTMOB_SHOWN = false;
+
 export const FOTMOB = {
   baseUrl: "https://www.fotmob.com",
   /** FotMob's own id for FC Barcelona. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { ISRAEL_TV_CHANNELS } from "@/config/match-room";
+import { FOTMOB_SHOWN, ISRAEL_TV_CHANNELS } from "@/config/match-room";
 import type { SeasonMatch } from "@/domain/home";
 import type {
   Absence,
@@ -310,7 +310,10 @@ export function MatchRoomView({ match, room, now }: { match: SeasonMatch; room: 
     return (
       <div className="room">
         <Facts match={match} room={null} />
-        <p className="room-empty">{t(kickedOff ? "room.emptyPast" : "room.emptyUpcoming")}</p>
+        {/* With FotMob switched off no team news is coming, so it would promise something false. */}
+        {FOTMOB_SHOWN && (
+          <p className="room-empty">{t(kickedOff ? "room.emptyPast" : "room.emptyUpcoming")}</p>
+        )}
       </div>
     );
   }

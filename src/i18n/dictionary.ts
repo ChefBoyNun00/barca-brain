@@ -532,6 +532,7 @@ const en = {
   "credits.title": "Credits",
   "credits.disclaimer":
     "Barça Brain is an unofficial fan project. It is not affiliated with, or endorsed by, FC Barcelona, La Liga or UEFA. Club names and crests belong to their owners.",
+  "credits.contact": "Want a photo or article taken down, or spotted a mistake? Email",
   "credits.data": "Data",
   "credits.dataBefore": "Fixtures, tables, squads and scorers come from",
   "credits.dataAfter": ", which also supplies the crests.",
@@ -1739,6 +1740,7 @@ const he: Record<TextKey, string> = {
   "credits.title": "קרדיטים",
   "credits.disclaimer":
     "Barça Brain הוא פרויקט אוהדים לא רשמי. אין לו קשר ל־FC ברצלונה, ללה ליגה או לאופ״א, והם לא תומכים בו. שמות המועדונים והסמלים שייכים לבעליהם.",
+  "credits.contact": "רוצים שנוריד תמונה או כתבה, או מצאתם טעות? כתבו לנו:",
   "credits.data": "נתונים",
   "credits.dataBefore": "לוחות המשחקים, הטבלאות, הסגלים והכובשים מגיעים מ־",
   "credits.dataAfter": ", שמספק גם את הסמלים.",

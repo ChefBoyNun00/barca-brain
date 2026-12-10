@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
+import { CONTACT_EMAIL } from "@/config/site";
 import { T } from "@/i18n/language";
 import { CreditsList } from "@/features/credits/CreditsList";
 
@@ -21,6 +22,14 @@ export default function CreditsPage() {
         <p className="mt-4 max-w-2xl">
           <T k="credits.disclaimer" />
         </p>
+        {CONTACT_EMAIL && (
+          <p className="mt-2 max-w-2xl">
+            <T k="credits.contact" />{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+        )}
         <h2 className="credits-heading">
           <T k="credits.data" />
         </h2>
