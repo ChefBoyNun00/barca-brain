@@ -14,6 +14,7 @@ export type Section = { href: string; label: TextKey; also?: string[]; inBar?: b
 const ALL_SECTIONS: Section[] = [
   { href: "/", label: "nav.home", inBar: true },
   { href: "/news", label: "nav.news", inBar: true },
+  { href: "/today", label: "nav.today" },
   { href: "/insights", label: "nav.insights", inBar: true, fotmob: true },
   { href: "/matches", label: "nav.matches", inBar: true },
   { href: "/table", label: "nav.table", also: ["/season"], inBar: true },
