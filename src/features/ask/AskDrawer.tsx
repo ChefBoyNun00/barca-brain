@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { usePathname } from "next/navigation";
@@ -7,9 +8,12 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { ASK_IS_OPEN } from "@/config/ai";
 import { BARCA_CREST_URL } from "@/config/display";
 import { useT } from "@/i18n/language";
-import { AskChat } from "./AskChat";
 import { AskSoon } from "./AskSoon";
 import { suggestionsFor } from "./page-suggestions";
+
+// Downloaded only when someone first opens the panel: the chat and its answer formatting
+// (Markdown) are about a fifth of the script every page would otherwise load.
+const AskChat = dynamic(() => import("./AskChat").then((module) => module.AskChat));
 
 function Drawer() {
   const pathname = usePathname();
@@ -17,7 +21,7 @@ function Drawer() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [everOpened, setEverOpened] = useState(false);
 
-  // The chat is only loaded once someone opens it, then kept, so the conversation survives
+  // The chat is only rendered once someone opens it, then kept, so the conversation survives
   // moving between pages and closing the panel.
   const open = () => {
     setEverOpened(true);
