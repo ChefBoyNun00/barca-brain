@@ -12,6 +12,7 @@
     "verify:provider": "node --env-file-if-exists=.env.local --import tsx scripts/verify-provider.ts",
     "ingest": "node --env-file-if-exists=.env.local --import tsx scripts/ingest.ts",
     "news": "node --env-file-if-exists=.env.local --import tsx scripts/news.ts",
+    "news-health": "node --env-file-if-exists=.env.local --import tsx scripts/news-health.ts",
     "matchday": "node --env-file-if-exists=.env.local --import tsx scripts/match-room.ts",
     "after-match": "node --env-file-if-exists=.env.local --import tsx scripts/after-match.ts",
     "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts"

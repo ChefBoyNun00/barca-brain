@@ -60,8 +60,14 @@ export type FeedResult = {
   untrusted?: string[];
 };
 
+/**
+ * success: nothing went wrong. partial: some items failed and wait for the next run, while the rest
+ * was saved. failed: the run did no useful work, so the job turns red and GitHub emails Daniel.
+ */
+export type NewsRunStatus = "success" | "partial" | "failed";
+
 export type NewsRunResult = {
-  status: "success" | "failed";
+  status: NewsRunStatus;
   feeds: FeedResult[];
   translated: number;
   translationErrors: string[];
@@ -238,6 +244,26 @@ async function writeHebrew(db: Db, ai: NewsAi | null): Promise<NewsRunResult["he
   return result;
 }
 
+/**
+ * Red only when the run did nothing useful: every feed failed, or Claude failed every time it was
+ * asked (an empty credit balance, a rejected key). One story failing among several is "partial":
+ * it waits for the next run, and the job stays green so a real outage still stands out.
+ */
+export function runStatus(run: {
+  allFeedsFailed: boolean;
+  translated: number;
+  translationErrors: number;
+  storiesWritten: number;
+  storyErrors: number;
+  briefing: NewsRunResult["briefing"];
+}): NewsRunStatus {
+  const translationDead = run.translationErrors > 0 && run.translated === 0;
+  const storiesDead = run.storyErrors > 0 && run.storiesWritten === 0;
+  if (run.allFeedsFailed || translationDead || storiesDead) return "failed";
+  const anyError = run.translationErrors > 0 || run.storyErrors > 0 || run.briefing === "failed";
+  return anyError ? "partial" : "success";
+}
+
 /** One feed failing never stops the others, and nothing here touches football data. */
 export async function runNews({ db, provider, ai, feeds, now = new Date() }: NewsDeps) {
   const feedResults: FeedResult[] = [];
@@ -261,17 +287,18 @@ export async function runNews({ db, provider, ai, feeds, now = new Date() }: New
   const hebrew = await writeHebrew(db, ai);
   await deleteOldNews(db, NEWS_KEEP_DAYS);
 
-  const allFeedsFailed = feedResults.every((result) => result.error);
-  const failed =
-    allFeedsFailed ||
-    errors.length > 0 ||
-    stories.errors.length > 0 ||
-    briefing === "failed";
-  // A failed merge is reported but never fails the run either: the repeats show until next time.
-  // Hebrew errors are reported but never fail the run: the item shows in English meanwhile, and
-  // the next run (an hour later) retries it. A red job for that would only cry wolf.
+  const status = runStatus({
+    allFeedsFailed: feedResults.every((result) => result.error),
+    translated,
+    translationErrors: errors.length,
+    storiesWritten: stories.written,
+    storyErrors: stories.errors.length,
+    briefing,
+  });
+  // A failed merge or Hebrew error never changes the status: the repeats show, or the item shows
+  // in English, until the next run (an hour later) retries it. A red job for that would cry wolf.
   return {
-    status: failed ? "failed" : "success",
+    status,
     feeds: feedResults,
     translated,
     translationErrors: errors,

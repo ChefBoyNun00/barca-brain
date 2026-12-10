@@ -33,3 +33,9 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
           DAILY_REQUEST_BUDGET: ${{ secrets.DAILY_REQUEST_BUDGET }}
+      # Runs even when the ingest failed: a red job here means fans would see stale news.
+      - name: Check the news is fresh
+        if: always()
+        run: npm run news-health
+        env:
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
