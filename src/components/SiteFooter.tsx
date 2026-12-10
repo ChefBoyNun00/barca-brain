@@ -62,6 +62,9 @@ export function SiteFooter() {
               {t("footer.calendar")}
             </a>
             <Link href="/credits">{t("footer.credits")}</Link>
+            <Link href="/privacy">{t("footer.privacy")}</Link>
+            <Link href="/terms">{t("footer.terms")}</Link>
+            <Link href="/accessibility">{t("footer.accessibility")}</Link>
           </p>
         </div>
       </div>

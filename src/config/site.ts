@@ -20,4 +20,5 @@ export const SITE_COLOR = "#0b0a16";
 /** Pages search engines should know. Ask is left out while it needs an access code. */
 export const SITEMAP_PATHS = [
   "/", "/news", "/matches", "/table", "/squad", ...(FOTMOB_SHOWN ? ["/insights"] : []), "/club", "/season", "/credits",
+  "/privacy", "/terms", "/accessibility",
 ];
