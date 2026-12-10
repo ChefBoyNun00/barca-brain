@@ -19,15 +19,20 @@ const RECORDED_BY_ENDPOINT: Record<string, string> = {
   "/v4/competitions/CL/scorers": "scorers-cl",
 };
 
-/** A throwaway Postgres with the real migrations and no data. */
-export async function createEmptyDatabase(): Promise<{ pg: PGlite; database: Database }> {
-  const pg = new PGlite({ extensions: { pgcrypto } });
-  await pg.exec("create role anon nologin; create role authenticated nologin;");
+/** Runs the real migrations in order, leaving out those only Supabase itself can run. */
+export async function applyMigrations(pg: Pick<PGlite, "exec">): Promise<void> {
   for (const file of readdirSync(MIGRATIONS_DIR).sort()) {
     const sql = readFileSync(`${MIGRATIONS_DIR}/${file}`, "utf8");
     if (sql.startsWith(SUPABASE_ONLY)) continue;
     await pg.exec(sql);
   }
+}
+
+/** A throwaway Postgres with the real migrations and no data. */
+export async function createEmptyDatabase(): Promise<{ pg: PGlite; database: Database }> {
+  const pg = new PGlite({ extensions: { pgcrypto } });
+  await pg.exec("create role anon nologin; create role authenticated nologin;");
+  await applyMigrations(pg);
   const asDb = (client: Pick<PGlite, "query">): Db => ({
     query: (text, params) => client.query(text, params),
   });

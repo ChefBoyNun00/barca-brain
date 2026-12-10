@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,9 +8,9 @@ import { INGEST_JOBS } from "@/server/ingest/jobs";
 import { runIngest } from "@/server/ingest/runner";
 import { createFootballDataProvider } from "@/server/providers/football-data/provider";
 import type { PlayerPhotoProvider, ProviderHooks } from "@/server/providers/types";
+import { applyMigrations } from "./helpers/ingested-database";
 
 // Real migrations and jobs on a throwaway Postgres, fed by recorded API replies.
-const MIGRATIONS_DIR = "supabase/migrations";
 const target: IngestTarget = { teamId: "81", competitionIds: ["PD", "CL"] };
 
 const recorded = (name: string): unknown =>
@@ -79,9 +79,7 @@ const ingest = (
 beforeEach(async () => {
   pg = new PGlite({ extensions: { pgcrypto } });
   await pg.exec("create role anon nologin; create role authenticated nologin;");
-  for (const file of readdirSync(MIGRATIONS_DIR).sort()) {
-    await pg.exec(readFileSync(`${MIGRATIONS_DIR}/${file}`, "utf8"));
-  }
+  await applyMigrations(pg);
   const asDb = (client: Pick<PGlite, "query">): Db => ({
     query: (text, params) => client.query(text, params),
   });
