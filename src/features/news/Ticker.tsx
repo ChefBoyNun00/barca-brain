@@ -41,16 +41,7 @@ export function Ticker({ stories, now, breaking }: { stories: NewsStory[]; now: 
         {breaking && <span className="nf-pulse" aria-hidden="true" />}
         {t(breaking ? "news.breaking" : "news.latest")}
       </h2>
-      <div className="nf-ticker-window">
-        <div
-          className="nf-ticker-belt"
-          style={{ "--ticker-time": `${stories.length * SECONDS_PER_HEADLINE}s` } as CSSProperties}
-        >
-          {run(false)}
-          {/* The same headlines again, so the loop has no gap. */}
-          {run(true)}
-        </div>
-      </div>
+      {/* Beside the title, not at the far end: on a phone the Ask button floats over that corner. */}
       <button
         type="button"
         className="nf-ticker-button"
@@ -61,6 +52,16 @@ export function Ticker({ stories, now, breaking }: { stories: NewsStory[]; now: 
           <path d={paused ? "M8 5.5v13l10.5-6.5z" : "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"} />
         </svg>
       </button>
+      <div className="nf-ticker-window">
+        <div
+          className="nf-ticker-belt"
+          style={{ "--ticker-time": `${stories.length * SECONDS_PER_HEADLINE}s` } as CSSProperties}
+        >
+          {run(false)}
+          {/* The same headlines again, so the loop has no gap. */}
+          {run(true)}
+        </div>
+      </div>
     </section>
   );
 }

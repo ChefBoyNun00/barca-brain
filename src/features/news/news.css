@@ -520,7 +520,7 @@
   place-items: center;
   inline-size: var(--tap);
   block-size: var(--tap);
-  margin-inline-end: -0.75rem;
+  margin-inline: -0.875rem -1rem;
   color: #fff;
   background: none;
   border: 0;
