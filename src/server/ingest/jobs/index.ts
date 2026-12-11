@@ -1,3 +1,4 @@
+import { competitionMatchesJob } from "./competition-matches";
 import { fixturesJob } from "./fixtures";
 import { playerPhotosJob } from "./player-photos";
 import { scorersJob } from "./scorers";
@@ -11,6 +12,7 @@ export const INGEST_JOBS: readonly IngestJob[] = [
   squadJob,
   scorersJob,
   standingsJob,
+  competitionMatchesJob,
   playerPhotosJob,
 ];
 

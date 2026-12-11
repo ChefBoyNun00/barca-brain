@@ -15,7 +15,7 @@ const ALL_SECTIONS: Section[] = [
   { href: "/", label: "nav.home", inBar: true },
   { href: "/news", label: "nav.news", inBar: true },
   { href: "/today", label: "nav.today" },
-  { href: "/insights", label: "nav.insights", inBar: true, fotmob: true },
+  { href: "/insights", label: "nav.insights", inBar: true },
   { href: "/matches", label: "nav.matches", inBar: true },
   { href: "/table", label: "nav.table", also: ["/season"], inBar: true },
   { href: "/squad", label: "nav.squad", inBar: true },

@@ -17,6 +17,8 @@ export interface FootballProvider {
   getStandings(competitionId: string, season: number): Promise<DomainStanding[]>;
   /** Every listed scorer in the competition, not only one team's. */
   getSeasonScorers(competitionId: string, season: number): Promise<DomainScorer[]>;
+  /** Every match of the competition's season, not only one team's: the raw material for profiling any opponent. */
+  getCompetitionFixtures(competitionId: string, season: number): Promise<DomainFixture[]>;
 }
 
 /** Finds a freely licensed photo. Null means none could be matched with confidence. */

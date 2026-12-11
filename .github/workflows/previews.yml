@@ -1,0 +1,35 @@
+name: Match previews
+
+on:
+  schedule:
+    # Half an hour after the daily ingest (02:07 UTC), so the previews read that night's results.
+    # Off the hour because GitHub delays jobs most at the top of each hour.
+    - cron: "37 2 * * *"
+  workflow_dispatch: # adds a "Run workflow" button for manual runs
+
+# Never let two runs overlap: they would write the same rows.
+concurrency:
+  group: previews
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Scripts are skipped so the Supabase CLI binary is not downloaded: this job does not need it.
+      - run: npm ci --ignore-scripts
+      # Writes a preview only for a match whose numbers changed, so most nights cost no Claude call.
+      - run: npm run previews
+        env:
+          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
