@@ -1346,6 +1346,11 @@ const en = {
   "brain.count.seconds": "Sec",
   "brain.count.started": "Under way",
   "brain.count.aria": "Kick-off in {days} days, {hours} hours and {minutes} minutes",
+  "brain.pulse.title": "The season, beat by beat",
+  "brain.pulse.won": "Won",
+  "brain.pulse.drawn": "Drawn",
+  "brain.pulse.lost": "Lost",
+  "brain.pulse.goals": "Goals",
 } as const;
 
 export type TextKey = keyof typeof en;
@@ -2682,6 +2687,11 @@ const he: Record<TextKey, string> = {
   "brain.count.seconds": "שניות",
   "brain.count.started": "המשחק התחיל",
   "brain.count.aria": "שריקת הפתיחה בעוד {days} ימים, {hours} שעות ו־{minutes} דקות",
+  "brain.pulse.title": "העונה, פעימה אחר פעימה",
+  "brain.pulse.won": "ניצחונות",
+  "brain.pulse.drawn": "תיקו",
+  "brain.pulse.lost": "הפסדים",
+  "brain.pulse.goals": "שערים",
 };
 
 export const DICTIONARY: Record<Language, Record<TextKey, string>> = { en, he };

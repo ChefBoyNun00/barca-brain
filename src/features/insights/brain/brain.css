@@ -1155,3 +1155,301 @@
     transform: scale(0.6) rotate(-25deg);
   }
 }
+
+/* ---------- Broadcast ticker ---------- */
+
+.br-ticker {
+  /* Edge to edge in both directions of reading. */
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  border-block-end: 1px solid rgb(237 187 0 / 0.35);
+  background: rgb(6 11 31 / 0.72);
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+.br-ticker-belt {
+  display: flex;
+  inline-size: max-content;
+}
+.br-ticker-run {
+  display: flex;
+  flex: none;
+  list-style: none;
+}
+.br-ticker-run li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.br-ticker-run li::after {
+  content: "";
+  inline-size: 0.35rem;
+  block-size: 0.35rem;
+  margin-inline-start: 1.95rem;
+  border-radius: 50%;
+  background: var(--barca-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-ticker-belt {
+    animation: br-belt var(--seconds) linear infinite;
+  }
+  .br-ticker:hover .br-ticker-belt {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-ticker {
+    overflow-x: auto;
+  }
+  .br-ticker-run[aria-hidden] {
+    display: none;
+  }
+}
+/* One copy's width, towards the start of the line: left in English, right in Hebrew. */
+@keyframes br-belt {
+  to {
+    transform: translateX(calc(-50% * var(--br-dir)));
+  }
+}
+
+/* ---------- The season's heartbeat ---------- */
+
+.br-pulse {
+  margin-block: 0 clamp(1.75rem, 4vw, 2.75rem);
+}
+.br-pulse-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+.br-pulse-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  line-height: 1.05;
+}
+.br-pulse-totals {
+  display: flex;
+  gap: clamp(1rem, 3vw, 1.75rem);
+}
+.br-pulse-totals > div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.br-pulse-totals dt {
+  font-size: 0.8rem;
+  color: var(--br-muted);
+}
+.br-pulse-totals dd {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  line-height: 1;
+}
+.br-pulse-totals [data-total="won"] dd {
+  color: var(--barca-gold);
+}
+.br-pulse-totals [data-total="lost"] dd {
+  color: var(--br-danger);
+}
+.br-pulse-monitor {
+  position: relative;
+  margin-block-start: 3.25rem;
+  block-size: clamp(8.5rem, 22vw, 13rem);
+}
+.br-pulse-line {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+/* The season runs the way the visitor reads. */
+[dir="rtl"] .br-pulse-line {
+  transform: scaleX(-1);
+}
+.br-pulse-trace,
+.br-pulse-glow {
+  fill: none;
+  stroke: var(--barca-gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.br-pulse-glow {
+  stroke-width: 9;
+  opacity: 0.28;
+  filter: blur(6px);
+}
+.br-pulse-beat {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 100%);
+  inset-block-start: calc(var(--y) * 100%);
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-inline-start: -0.75rem;
+  margin-block-start: -0.75rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.br-pulse-beat::after {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border-radius: 50%;
+  background: var(--br-ink);
+  border: 2px solid var(--barca-gold);
+  transition: scale var(--dur-base) var(--br-in);
+}
+.br-pulse-beat[data-outcome="L"]::after {
+  border-color: var(--br-danger);
+  background: var(--br-danger);
+}
+.br-pulse-beat[data-outcome="D"]::after {
+  border-color: var(--br-draw);
+}
+.br-pulse-beat[data-active]::after,
+.br-pulse-beat:hover::after {
+  scale: 1.9;
+}
+.br-pulse-card {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(100% + 0.35rem);
+  inset-inline-start: calc(var(--x) * 100%);
+  /* Centred over its beat, but pulled in near either edge so it never leaves the screen. */
+  translate: calc(var(--x) * -100% * var(--br-dir)) 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgb(6 11 31 / 0.9);
+  border: 1px solid rgb(237 187 0 / 0.5);
+  inline-size: max-content;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.br-pulse-card[data-outcome="L"] {
+  border-color: var(--br-danger);
+}
+.br-pulse-card-score {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.br-pulse-card-team {
+  display: grid;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.br-pulse-card-team small {
+  font-weight: 500;
+  color: var(--br-faint);
+}
+.br-pulse-now {
+  position: absolute;
+  inset-inline-end: -0.45rem;
+  inset-block-start: calc(var(--y) * 100% - 0.45rem);
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 50%;
+  background: var(--barca-gold);
+}
+.br-pulse-now::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--barca-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-pulse-trace,
+  .br-pulse-glow {
+    stroke-dasharray: 1;
+    animation: br-trace 3.2s linear 400ms both;
+  }
+  /* Each beat lights up as the line reaches it. */
+  .br-pulse-beat::after {
+    animation: br-pop 420ms var(--br-in) both;
+    animation-delay: calc(400ms + var(--x) * 3.2s);
+  }
+  .br-pulse-now {
+    animation: br-lub-dub 1.5s ease-in-out 3.4s infinite;
+  }
+  .br-pulse-now::after {
+    animation: br-ripple 1.5s ease-out 3.4s infinite;
+  }
+}
+@keyframes br-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes br-pop {
+  from {
+    transform: scale(0);
+  }
+}
+/* Two quick beats, then rest: a heart, not a blinking light. */
+@keyframes br-lub-dub {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.55);
+  }
+  22% {
+    transform: scale(1.05);
+  }
+  30% {
+    transform: scale(1.35);
+  }
+}
+@keyframes br-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+/* ---------- Floodlight: a beam crosses the matchup as a match opens ---------- */
+
+.br-matchup::after {
+  content: "";
+  position: absolute;
+  inset-block: -20%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.13) 50%, transparent);
+  transform: translateX(-120%) skewX(-14deg);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-panel:not([hidden]) .br-matchup::after {
+    animation: br-beam 1500ms cubic-bezier(0.4, 0, 0.2, 1) 500ms both;
+  }
+}
+@keyframes br-beam {
+  to {
+    transform: translateX(340%) skewX(-14deg);
+  }
+}

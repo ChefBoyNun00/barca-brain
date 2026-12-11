@@ -21,10 +21,13 @@ import { Competition, FormCrests, Kickoff, Team, type CrestResult } from "../Loc
 import { buildBarcaView, buildBreakdowns, isFullBreakdown, type BrainData, type Breakdown, type SideView, type ThinBreakdown } from "./build";
 import { FixtureTabs } from "./FixtureTabs";
 import { CountUp, Countdown } from "./Motion";
+import { Heartbeat } from "./Heartbeat";
+import { seasonOf } from "./season-pulse";
 import { loadBrainData } from "./load";
 import { teamMatches } from "./profile";
 import { METRICS, type Rank } from "./ranks";
 import { Read } from "./Read";
+import { Ticker, type TickerItem } from "./Ticker";
 import { AfterHalfTime, Block, HalvesMatchup, HalvesSolo, RankBoard, Records, Scorers, WdlKey, type BoardRow } from "./Visuals";
 import { KeySentence, MetricName, MetricValue, RankText, WithCompetition, WithTeam } from "./Words";
 
@@ -43,6 +46,7 @@ export async function BrainPage() {
   // Barça's scorers in squad photos (freely licensed, from Wikimedia). Opponents have none.
   const scorerNames = [...new Set(breakdowns.flatMap((b) => (isFullBreakdown(b) ? b.barca.scorers : [])).concat(barca?.scorers ?? []).map((s) => s.name))];
   const photos = matchPhotos(scorerNames, squad);
+  const season = data ? seasonOf(data.results, data.barcaId) : null;
 
   return (
     <div className="br">
@@ -50,6 +54,7 @@ export async function BrainPage() {
       <div className="br-stage" aria-hidden="true">
         <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
       </div>
+      <Ticker items={tickerItems(breakdowns, barca)} />
       <header className="br-hero">
         <h1 className="br-title">
           <T k="brain.hero.title" />
@@ -62,6 +67,8 @@ export async function BrainPage() {
           )}
         </p>
       </header>
+
+      {season && season.beats.length > 0 && <Heartbeat season={season} />}
 
       {data && breakdowns.length > 0 && (
         <FixtureTabs
@@ -81,6 +88,45 @@ export async function BrainPage() {
       </p>
     </div>
   );
+}
+
+/* ---------- The ticker's facts: keys of the next matches, Barça's strengths, the scorers ---------- */
+
+/** How many keys of each match run in the ticker. */
+const TICKER_KEYS_PER_MATCH = 2;
+
+function tickerItems(breakdowns: (Breakdown | ThinBreakdown)[], barca: ReturnType<typeof buildBarcaView>): TickerItem[] {
+  const keys: TickerItem[] = breakdowns.filter(isFullBreakdown).flatMap((b) =>
+    b.keys.slice(0, TICKER_KEYS_PER_MATCH).map((key) => ({
+      key: `${b.match.id}-${key.id}`,
+      crest: b.match.opponent?.logoUrl ?? null,
+      text: <KeySentence matchKey={key} opponent={b.match.opponent?.name ?? ""} />,
+    })),
+  );
+  const strengths: TickerItem[] = (barca?.strengths ?? []).map((rank) => ({
+    key: `strength-${rank.key}`,
+    crest: BARCA_CREST_URL,
+    text: (
+      <>
+        <MetricName metric={rank.key} />: <RankText rank={rank} />
+      </>
+    ),
+  }));
+  const scorers: TickerItem[] = (barca?.scorers ?? []).map((scorer) => ({
+    key: `scorer-${scorer.name}`,
+    crest: BARCA_CREST_URL,
+    text: (
+      <>
+        <Person name={scorer.name} />:{" "}
+        {scorer.goals === 1 ? <T k="brain.scorers.goalsOne" /> : <T k="brain.scorers.goals" vars={{ goals: scorer.goals }} />}
+      </>
+    ),
+  }));
+  // Dealt in turn, so Barça facts and opponents' facts alternate along the belt.
+  const barcaFacts = [...scorers, ...strengths];
+  return Array.from({ length: Math.max(keys.length, barcaFacts.length) }, (_, i) => [barcaFacts[i], keys[i]])
+    .flat()
+    .filter((item): item is TickerItem => item !== undefined);
 }
 
 /* ---------- The switcher's tab: who, where, when ---------- */

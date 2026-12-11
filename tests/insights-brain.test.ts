@@ -11,6 +11,7 @@ import type { Database } from "@/server/db/client";
 import { getMatchPreviews } from "@/server/db/queries/brain";
 import { hashBrief, runPreviews } from "@/server/previews/run-previews";
 import { createIngestedDatabase } from "./helpers/ingested-database";
+import { beatHeight, heartbeatPath, MONITOR } from "@/features/insights/brain/season-pulse";
 
 /* ---------- A small made-up league ---------- */
 
@@ -298,5 +299,27 @@ describe("keys need enough matches", () => {
     expect(
       buildMatchKeys({ barca: a, opponent: b, barcaRanks: undefined, opponentRanks: undefined, barcaAtHome: true, opponentScorers: [] }),
     ).toEqual([]);
+  });
+});
+
+describe("the season's heartbeat", () => {
+  const beat = (outcome: "W" | "D" | "L", goalsFor: number, goalsAgainst: number) => ({ outcome, goalsFor, goalsAgainst });
+
+  it("jumps higher the more Barça score, drops for a defeat, and flutters for a draw", () => {
+    expect(beatHeight(beat("W", 5, 1))).toBeGreaterThan(beatHeight(beat("W", 1, 0)));
+    expect(beatHeight(beat("W", 1, 0))).toBeGreaterThan(beatHeight(beat("D", 2, 2)));
+    expect(beatHeight(beat("L", 0, 1))).toBeLessThan(0);
+    expect(beatHeight(beat("L", 0, 4))).toBeLessThan(beatHeight(beat("L", 0, 1)));
+  });
+
+  it("gives every match one peak, in order, inside the monitor", () => {
+    const { peaks, d } = heartbeatPath([beat("W", 9, 0), beat("L", 0, 9), beat("D", 1, 1)]);
+    expect(peaks).toHaveLength(3);
+    expect(peaks.map((p) => p.x)).toEqual([...peaks.map((p) => p.x)].sort((a, b) => a - b));
+    for (const peak of peaks) {
+      expect(peak.y).toBeGreaterThanOrEqual(0);
+      expect(peak.y).toBeLessThanOrEqual(MONITOR.height);
+    }
+    expect(d).not.toContain("NaN");
   });
 });
