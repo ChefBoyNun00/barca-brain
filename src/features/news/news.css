@@ -1,0 +1,1459 @@
+/* The news: the front (nf-) and the story page (ns-). The same night as Insights: the stadium
+   dark, the display face, gold for what matters, the club's garnet and blue for everything loud.
+   The idea is the stand: every outlet running a story is one card held up, as in a Camp Nou
+   mosaic. Logical properties throughout, so Hebrew mirrors on its own. */
+
+.nf-page {
+  /* --night as numbers, for washes of it over photos. */
+  --nf-night: 11 10 22;
+  --nf-ink: #f3f5fb;
+  --nf-muted: rgb(243 245 251 / 0.74);
+  --nf-faint: rgb(243 245 251 / 0.6);
+  --nf-line: rgb(243 245 251 / 0.14);
+  --nf-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --nf-dir: 1;
+  --nf-cover-h: max(37rem, min(100svh - var(--hdr-h) - 3.25rem, 56rem));
+
+  /* One colour for each press side, the same in every stand and in the names under it. */
+  --side-barcelona: #e0246f;
+  --side-official: #ff8a3d;
+  --side-national: var(--barca-gold);
+  --side-english: #4d9bff;
+  --side-israel: #7fdcff;
+  --side-madrid: #f3f5fb;
+  --side-unknown: rgb(243 245 251 / 0.3);
+
+  --text-heading: var(--nf-ink);
+  --text-secondary: var(--nf-muted);
+  --line-warm: var(--nf-line);
+
+  position: relative;
+  isolation: isolate;
+  padding-block-end: clamp(4rem, 10vw, 7rem);
+  color: var(--nf-muted);
+  background: var(--night);
+  /* The column keeps the site's edges; the night runs out to both sides of the window. */
+  box-shadow: 0 0 0 100vmax var(--night);
+  clip-path: inset(0 -100vmax);
+}
+[dir="rtl"] .nf-page {
+  --nf-dir: -1;
+}
+.page-enter:has(> .nf-page) {
+  overflow-x: clip;
+}
+.nf-page ::selection {
+  color: var(--night);
+  background: var(--barca-gold);
+}
+.nf-page .rd-photo {
+  background: #141630;
+}
+.nf-page a {
+  color: inherit;
+  text-decoration: none;
+}
+.nf-page :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--barca-gold);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+.nf-page :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:is(
+  .nf-masthead-title,
+  .nf-cover-title,
+  .nf-section-title,
+  .nf-poster-title,
+  .nf-row-title,
+  .nf-city-headline,
+  .nf-face-name,
+  .ns-title,
+  .ns-next-title,
+  .ns-quote blockquote
+) {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  color: var(--nf-ink);
+  text-wrap: balance;
+}
+
+/* ---------- Masthead ---------- */
+
+.nf-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 1.5rem;
+  padding-block: clamp(1rem, 2.5vw, 1.75rem) 0.25rem;
+}
+.nf-masthead-title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1;
+}
+.nf-masthead-date {
+  color: var(--nf-muted);
+  font-size: 0.875rem;
+}
+
+.nf-page .edition-switch {
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  border-block-end: 1px solid var(--nf-line);
+}
+.nf-page .edition-switch .edition-tab,
+.nf-page .edition-switch .edition-tab[aria-current="page"] {
+  min-height: var(--tap);
+}
+.nf-page .edition-switch .edition-tab[aria-current="page"] {
+  border-block-end-color: var(--barca-gold);
+}
+
+/* ---------- The floodlights: a photo behind the top of the page, edge to edge ---------- */
+
+.nf-lights {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  left: 50%;
+  width: 100vw;
+  height: calc(var(--nf-cover-h) + 1rem);
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nf-lights :is(.rd-photo, .duo) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+.nf-lights img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+@media (max-width: 899px) {
+  /* A wide photo cropped to a whole phone is one giant cheek: keep it to the top, faces above
+     the headline, and let the night take the words. */
+  .nf-lights {
+    height: min(var(--nf-cover-h), 30rem);
+  }
+}
+/* Dark under the masthead and under the words, clear across the faces in between. */
+.nf-lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--nf-night) / 0.86) 0,
+    rgb(var(--nf-night) / 0.5) 8.5rem,
+    rgb(var(--nf-night) / 0.06) 15rem,
+    rgb(var(--nf-night) / 0.12) 48%,
+    rgb(var(--nf-night) / 0.8) 76%,
+    var(--night) 98%
+  );
+}
+.nf-lights .rd-credit,
+.ns-next-picture .rd-credit {
+  inset: auto;
+  inset-block-start: 9.5rem;
+  inset-inline-end: 1rem;
+  z-index: 1;
+  color: rgb(243 245 251 / 0.85);
+  background: rgb(var(--nf-night) / 0.6);
+  border-radius: var(--radius-xs);
+}
+
+@media (min-width: 900px) {
+  .nf-lights img {
+    object-position: 50% 18%;
+  }
+  .nf-lights::after {
+    background:
+      linear-gradient(to bottom, rgb(var(--nf-night) / 0.8) 0, rgb(var(--nf-night) / 0.25) 9rem, transparent 14rem, transparent 45%, var(--night) 97%),
+      linear-gradient(to right, rgb(var(--nf-night) / 0.9) 0, rgb(var(--nf-night) / 0.62) 38%, transparent 72%);
+  }
+  [dir="rtl"] .nf-lights::after {
+    background:
+      linear-gradient(to bottom, rgb(var(--nf-night) / 0.8) 0, rgb(var(--nf-night) / 0.25) 9rem, transparent 14rem, transparent 45%, var(--night) 97%),
+      linear-gradient(to left, rgb(var(--nf-night) / 0.9) 0, rgb(var(--nf-night) / 0.62) 38%, transparent 72%);
+  }
+}
+
+/* The page's one authored moment: the lights come on. The photo is dark, catches once, then
+   floods, while the headline walks up out of the night. Two changes in two seconds: no strobe. */
+@media (prefers-reduced-motion: no-preference) {
+  .nf-lights img {
+    animation:
+      nf-floodlights 2.1s var(--nf-in) both,
+      nf-drift 40s ease-in-out 2.1s infinite alternate;
+  }
+  :is(.nf-cover-words, .ns-words) > * {
+    animation: nf-rise 1s var(--nf-in) both;
+  }
+  :is(.nf-cover-words, .ns-words) > :first-child {
+    animation-name: nf-headline;
+    animation-duration: 1.2s;
+    animation-delay: 0.15s;
+  }
+  :is(.nf-cover-words, .ns-words) > :nth-child(2) {
+    animation-delay: 0.4s;
+  }
+  :is(.nf-cover-words, .ns-words) > :nth-child(3) {
+    animation-delay: 0.55s;
+  }
+}
+@keyframes nf-floodlights {
+  0% {
+    filter: brightness(0.12) saturate(0.3);
+    transform: scale(1.1);
+  }
+  22% {
+    filter: brightness(0.7) saturate(0.7);
+  }
+  34% {
+    filter: brightness(0.4) saturate(0.5);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+    transform: scale(1.03);
+  }
+}
+@keyframes nf-drift {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.1) translate3d(0, -1.2%, 0);
+  }
+}
+@keyframes nf-headline {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+    filter: blur(10px);
+  }
+}
+@keyframes nf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* ---------- The cover ---------- */
+
+.nf-cover {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--nf-cover-h) - 7rem);
+  padding-block-end: 1.5rem;
+}
+.nf-cover-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.nf-cover-words {
+  max-width: 46rem;
+  padding-block-start: 13.5rem;
+}
+.nf-cover-title {
+  font-size: clamp(2.75rem, 11.5vw, 4rem);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 28px rgb(var(--nf-night) / 0.6);
+}
+[dir="rtl"] :is(.nf-cover-title, .ns-title) {
+  font-size: clamp(2.375rem, 10vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: 0;
+}
+.nf-cover-summary {
+  max-width: 38rem;
+  margin-block-start: 0.875rem;
+  color: rgb(243 245 251 / 0.88);
+  font-size: clamp(1rem, 1.5vw, 1.1875rem);
+  line-height: 1.5;
+}
+.nf-cover-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-block-start: 1.25rem;
+}
+.nf-cover-foot > div {
+  display: grid;
+  gap: 0.625rem;
+}
+@media (max-width: 899px) {
+  /* The headline carries the cover on a phone; its summary keeps to three lines. */
+  .nf-cover-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+@media (min-width: 900px) {
+  .nf-cover-words {
+    padding-block-start: 7rem;
+  }
+  /* Sized by the window's height too, so the way in stays above the fold on a laptop. */
+  .nf-cover-title {
+    font-size: clamp(3.25rem, min(6.4vw, 9svh), 6rem);
+  }
+  [dir="rtl"] :is(.nf-cover-title, .ns-title) {
+    font-size: clamp(3rem, min(5.6vw, 8svh), 5.25rem);
+  }
+}
+
+.nf-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  color: var(--night);
+  background: var(--barca-gold);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition:
+    background-color var(--dur-base) var(--nf-in),
+    transform var(--dur-base) var(--nf-in);
+}
+:is(.nf-cover-link:hover .nf-read, button.nf-read:hover) {
+  background: #ffd43a;
+}
+:is(.nf-cover-link:active .nf-read, button.nf-read:active) {
+  transform: scale(0.97);
+}
+
+.nf-new-count {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.625rem;
+  margin-block-start: 1.25rem;
+  color: var(--nf-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.nf-pulse {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--barca-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nf-pulse {
+    animation: nf-pulse 1.8s ease-in-out infinite;
+  }
+}
+@keyframes nf-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+/* ---------- Facts under a headline ---------- */
+
+.nf-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  color: var(--nf-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.nf-topic {
+  color: var(--nf-ink);
+  font-weight: 700;
+}
+.nf-new {
+  padding: 0.0625rem 0.4375rem;
+  color: var(--night);
+  background: var(--barca-gold);
+  border-radius: var(--radius-xs);
+  font-weight: 700;
+}
+
+/* ---------- The stand ---------- */
+
+.nf-stand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  perspective: 300px;
+}
+.nf-stand > span {
+  inline-size: 0.625rem;
+  block-size: 0.875rem;
+  background: var(--side-unknown);
+  border-radius: 1px;
+}
+.nf-stand[data-size="large"] {
+  gap: clamp(4px, 0.6vw, 7px);
+}
+.nf-stand[data-size="large"] > span {
+  inline-size: clamp(1.375rem, 3.2vw, 2.25rem);
+  block-size: clamp(1.875rem, 4.4vw, 3.125rem);
+  border-radius: 2px;
+}
+.nf-page [data-side="barcelona"] {
+  --side: var(--side-barcelona);
+}
+.nf-page [data-side="official"] {
+  --side: var(--side-official);
+}
+.nf-page [data-side="national"] {
+  --side: var(--side-national);
+}
+.nf-page [data-side="english"] {
+  --side: var(--side-english);
+}
+.nf-page [data-side="israel"] {
+  --side: var(--side-israel);
+}
+.nf-page [data-side="madrid"] {
+  --side: var(--side-madrid);
+}
+.nf-stand > [data-side]:not([data-side="unknown"]) {
+  background: var(--side);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nf-cover .nf-stand > span {
+    animation: nf-card-up 0.55s var(--nf-in) calc(0.9s + min(var(--i), 30) * 28ms) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .nf-stand[data-size="large"] > span {
+      animation: nf-card-up linear backwards;
+      animation-timeline: view();
+      animation-range: entry calc(20% + min(var(--i), 40) * 1.2%) entry calc(80% + min(var(--i), 40) * 1.2%);
+    }
+  }
+}
+@keyframes nf-card-up {
+  from {
+    opacity: 0.15;
+    transform: translateY(60%) rotateX(-100deg);
+  }
+}
+
+/* ---------- The ticker: the board along the touchline ---------- */
+
+.nf-ticker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.25rem;
+  color: #fff;
+  background: var(--barca-garnet);
+  box-shadow: 0 0 0 100vmax var(--barca-garnet);
+  clip-path: inset(0 -100vmax);
+}
+.nf-ticker-title {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.nf-ticker-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+.nf-ticker-belt {
+  display: flex;
+  inline-size: max-content;
+}
+.nf-page .nf-ticker-run {
+  display: flex;
+}
+.nf-ticker-run a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--tap);
+  padding-inline: 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nf-ticker-run a:hover bdi {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.nf-ticker-run a:focus-visible {
+  outline-offset: -4px;
+}
+.nf-ticker-age {
+  color: #ffd9e7;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.nf-ticker-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  margin-inline-end: -0.75rem;
+  color: #fff;
+  background: none;
+  border: 0;
+}
+.nf-ticker-button svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nf-ticker-belt {
+    animation: nf-ticker var(--ticker-time, 60s) linear infinite;
+  }
+  .nf-ticker:is([data-paused], :hover, :has(a:focus-visible)) .nf-ticker-belt {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-ticker-window {
+    overflow-x: auto;
+  }
+  .nf-page .nf-ticker-run[aria-hidden],
+  .nf-ticker-button {
+    display: none;
+  }
+}
+@keyframes nf-ticker {
+  to {
+    transform: translateX(calc(-50% * var(--nf-dir)));
+  }
+}
+
+/* ---------- Section heads ---------- */
+
+.nf-section-head {
+  display: grid;
+  gap: 0.375rem;
+  margin-block-end: clamp(1rem, 2.5vw, 1.5rem);
+}
+.nf-section-head p {
+  max-width: 60ch;
+}
+.nf-section-title {
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+[dir="rtl"] .nf-section-title {
+  letter-spacing: 0;
+}
+:is(.nf-top, .nf-cities, .nf-faces, .nf-rest) {
+  margin-block-start: clamp(3rem, 8vw, 6rem);
+}
+
+/* ---------- Top stories: posters ---------- */
+
+.nf-posters {
+  display: grid;
+  gap: 0.75rem;
+}
+.nf-poster {
+  container-type: inline-size;
+  position: relative;
+}
+.nf-poster-link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 19rem;
+  height: 100%;
+  overflow: hidden;
+  padding: 1.125rem;
+  background: #0d1533;
+  border-radius: var(--radius-lg);
+}
+.nf-poster:first-child .nf-poster-link {
+  min-height: 27rem;
+}
+.nf-poster-picture {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.nf-poster-picture :is(.rd-photo, .duo, .nf-colours) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nf-poster-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  transition: transform 900ms var(--nf-in);
+}
+.nf-poster-link:hover .nf-poster-picture img {
+  transform: scale(1.045);
+}
+.nf-poster-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(var(--nf-night) / 0.96) 4%, rgb(var(--nf-night) / 0.78) 34%, transparent 72%);
+}
+.nf-poster-picture .rd-credit {
+  inset: auto;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  border-radius: var(--radius-xs);
+}
+.nf-poster-words {
+  display: grid;
+  gap: 0.625rem;
+}
+.nf-poster-title {
+  font-size: clamp(1.75rem, 8cqi, 2.25rem);
+  line-height: 1;
+}
+[dir="rtl"] .nf-poster-title {
+  font-size: clamp(1.625rem, 7.6cqi, 2.5rem);
+  line-height: 1.08;
+}
+.nf-poster-link:hover .nf-poster-title,
+.nf-row-link:hover .nf-row-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--barca-gold);
+}
+.nf-crest {
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.5));
+}
+.nf-poster-link > .nf-crest {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+}
+
+/* No photo: the shirt's two colours and one enormous crest running off the poster. */
+.nf-colours {
+  display: block;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 80% at 85% 0%, rgb(224 36 111 / 0.55), transparent 70%),
+    linear-gradient(160deg, var(--barca-garnet), #3a1550 48%, var(--barca-blue));
+}
+.nf-colours[data-topic="match"],
+.nf-colours[data-topic="club"] {
+  background:
+    radial-gradient(90% 80% at 85% 0%, rgb(77 155 255 / 0.5), transparent 70%),
+    linear-gradient(160deg, var(--barca-blue), #1b2a6b 48%, #5a0f3c);
+}
+.nf-poster-picture .nf-colours img {
+  position: absolute;
+  inset-block-start: -6%;
+  inset-inline-end: -14%;
+  width: 78%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  opacity: 0.5;
+}
+.nf-poster[data-plain] .nf-poster-picture::after {
+  background: linear-gradient(to top, rgb(var(--nf-night) / 0.82), rgb(var(--nf-night) / 0.35) 60%, transparent);
+}
+
+@media (min-width: 900px) {
+  .nf-posters {
+    gap: 1rem;
+  }
+  .nf-posters[data-count="2"] {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .nf-posters[data-count="3"] {
+    grid-template-columns: 1.55fr 1fr;
+    grid-template-rows: repeat(2, minmax(18rem, 1fr));
+  }
+  .nf-posters[data-count="3"] .nf-poster:first-child {
+    grid-row: 1 / -1;
+  }
+  .nf-poster-link {
+    padding: 1.5rem;
+  }
+  .nf-faces-row {
+    grid-auto-columns: minmax(13.5rem, 17rem);
+    gap: 1rem;
+  }
+  .nf-poster:first-child .nf-poster-title {
+    font-size: clamp(2.5rem, 7.6cqi, 3.75rem);
+  }
+}
+
+/* ---------- One story, two cities ---------- */
+
+.nf-cities-link {
+  position: relative;
+  display: grid;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  overflow: hidden;
+}
+.nf-city {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  gap: 0.875rem;
+  overflow: hidden;
+  min-height: 17rem;
+  padding: 2rem max(1rem, calc(50vw - 600px + 1rem));
+}
+.nf-city[data-city="barcelona"] {
+  padding-block-end: 4.5rem;
+  background: linear-gradient(120deg, var(--barca-garnet) 10%, #6b1150 55%, #123a86);
+}
+.nf-city[data-city="madrid"] {
+  margin-block-start: -2.5rem;
+  padding-block: 4.5rem 6rem;
+  background: #eef1f8;
+  clip-path: polygon(0 2.5rem, 100% 0, 100% 100%, 0 100%);
+}
+[dir="rtl"] .nf-city[data-city="madrid"] {
+  clip-path: polygon(0 0, 100% 2.5rem, 100% 100%, 0 100%);
+}
+.nf-city-crest {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 50%;
+  inset-inline-end: -2.5rem;
+  inline-size: 15rem;
+  block-size: 15rem;
+  object-fit: contain;
+  opacity: 0.28;
+  translate: 0 -50%;
+}
+.nf-city-headline {
+  max-width: 17ch;
+  margin: 0;
+  font-size: clamp(1.875rem, 8vw, 2.5rem);
+  line-height: 1;
+}
+[dir="rtl"] .nf-city-headline {
+  max-width: 19ch;
+  font-size: clamp(1.75rem, 7.2vw, 2.375rem);
+  line-height: 1.08;
+}
+.nf-city-outlet {
+  color: rgb(255 255 255 / 0.86);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.nf-city[data-city="madrid"] .nf-city-headline {
+  color: var(--barca-navy);
+}
+.nf-city[data-city="madrid"] .nf-city-outlet {
+  color: #47506b;
+}
+.nf-cities-read {
+  position: absolute;
+  inset-block-end: 1.75rem;
+  inset-inline-start: max(1rem, calc(50vw - 600px + 1rem));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding-inline: 1.25rem;
+  color: #fff;
+  background: var(--night);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color var(--dur-base) var(--nf-in);
+}
+.nf-cities-link:hover .nf-cities-read {
+  background: var(--barca-garnet);
+}
+@media (min-width: 900px) {
+  .nf-cities-link {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nf-city {
+    min-height: 27rem;
+  }
+  .nf-city[data-city="barcelona"] {
+    /* Under the slanted seam, so the night never shows through it. */
+    margin-inline-end: -6rem;
+    padding-block: 3rem;
+    padding-inline-end: 9rem;
+  }
+  .nf-city[data-city="madrid"],
+  [dir="rtl"] .nf-city[data-city="madrid"] {
+    margin-block-start: 0;
+    padding-block: 3rem;
+    padding-inline-start: 9rem;
+    clip-path: polygon(6rem 0, 100% 0, 100% 100%, 0 100%);
+  }
+  [dir="rtl"] .nf-city[data-city="madrid"] {
+    clip-path: polygon(0 0, calc(100% - 6rem) 0, 100% 100%, 0 100%);
+  }
+  .nf-city-headline,
+  [dir="rtl"] .nf-city-headline {
+    font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  }
+  .nf-city-crest {
+    inline-size: 24rem;
+    block-size: 24rem;
+  }
+  .nf-city[data-city="barcelona"] .nf-city-crest {
+    inset-inline-end: 1rem;
+  }
+}
+/* The two sides come out to meet each other, each from its own end. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-city-headline,
+    .nf-city-outlet {
+      animation: nf-city-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .nf-city[data-city="barcelona"] {
+      --from: calc(-3.5rem * var(--nf-dir));
+    }
+    .nf-city[data-city="madrid"] {
+      --from: calc(3.5rem * var(--nf-dir));
+    }
+  }
+}
+@keyframes nf-city-in {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+/* ---------- Players in the news ---------- */
+
+.nf-faces-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(15.5rem, 64vw);
+  gap: 0.75rem;
+  margin-inline: -1rem !important;
+  padding-inline: 1rem !important;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+.nf-faces-row > li {
+  scroll-snap-align: start;
+}
+.nf-face {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4.3;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.nf-face:focus-visible {
+  outline-offset: -4px !important;
+}
+.nf-face-photo {
+  position: absolute !important;
+  z-index: -1;
+  inset: 0;
+}
+.nf-face:hover .nf-face-photo img {
+  transform: scale(1.04);
+}
+/* In colour under the pointer: the tint makes a set of them, the hover makes one his own. */
+.nf-face:hover .nf-face-photo::after {
+  opacity: 0;
+}
+.nf-face-words {
+  display: grid;
+  gap: 0.375rem;
+  padding: 5rem 1rem 1rem;
+  background: linear-gradient(to top, rgb(var(--nf-night) / 0.96) 30%, rgb(var(--nf-night) / 0.6) 65%, transparent);
+}
+.nf-face-name {
+  font-size: 2.125rem;
+  line-height: 0.95;
+}
+.nf-face-headline {
+  display: -webkit-box;
+  overflow: hidden;
+  color: rgb(243 245 251 / 0.88);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ---------- Everything else, with the table ---------- */
+
+.nf-rest {
+  display: grid;
+  gap: 3.5rem;
+}
+@media (min-width: 1024px) {
+  .nf-rest:has(.nt):has(.nf-rows) {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 4rem;
+    align-items: start;
+  }
+  .nf-rest > .nt {
+    position: sticky;
+    top: calc(var(--hdr-h) + 1.5rem);
+  }
+}
+.nf-row + .nf-row,
+.nf-rows + .nf-rows,
+.rd-more-list .nf-row {
+  border-block-start: 1px solid var(--nf-line);
+}
+.nf-row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.125rem;
+}
+.nf-row-words {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.nf-row-title {
+  font-size: clamp(1.375rem, 5.6vw, 1.75rem);
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+[dir="rtl"] .nf-row-title {
+  font-size: clamp(1.3125rem, 5.2vw, 1.625rem);
+  line-height: 1.16;
+}
+.nf-row-picture {
+  position: relative;
+  flex: none;
+  inline-size: clamp(6rem, 27vw, 11rem);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.nf-row-picture :is(.rd-photo, .duo) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nf-row-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  transition: transform 700ms var(--nf-in);
+}
+.nf-row-link:hover .nf-row-picture img {
+  transform: scale(1.05);
+}
+.nf-row-picture .rd-credit {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nf-row-crest {
+  flex: none;
+}
+.nf-page .rd-more {
+  display: block;
+  inline-size: 100%;
+  min-height: 3.25rem;
+  margin-block-start: 1rem;
+  color: var(--nf-ink);
+  background: transparent;
+  border: 1px solid rgb(243 245 251 / 0.35);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  transition: background-color var(--dur-base) var(--nf-in);
+}
+.nf-page .rd-more:hover {
+  color: var(--night);
+  background: var(--nf-ink);
+}
+
+/* The league table on the night: the same table, the club's row lit. */
+.nf-page .nt {
+  padding: 0;
+  border: 0;
+}
+.nf-page .nt-title {
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.nf-page .nt-full {
+  color: var(--barca-gold);
+  font-size: 0.875rem;
+}
+.nf-page .nt-table :is(th, td) {
+  padding-block: 0.4375rem;
+}
+.nf-page .nt tr[data-barca="true"] > * {
+  color: var(--nf-ink);
+  background: rgb(237 187 0 / 0.16);
+}
+.nf-page .nt tr[data-barca="true"] > :first-child {
+  box-shadow: none;
+}
+
+.nf-brief {
+  margin-block-start: clamp(3rem, 8vw, 6rem);
+}
+.nf-page .rd-brief-headline {
+  margin-block: 1rem;
+  color: var(--nf-ink);
+}
+
+/* ---------- Nothing yet, and nothing loaded ---------- */
+
+.nf-empty-words {
+  margin-block-start: auto;
+  color: var(--nf-ink);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.nf-error {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.5rem;
+  min-height: 70svh;
+}
+
+/* ==========================================================================
+   The story page
+   ========================================================================== */
+
+.ns-progress {
+  position: fixed;
+  z-index: 71;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: var(--barca-gold);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+[dir="rtl"] .ns-progress {
+  transform-origin: 100% 50%;
+}
+@supports (animation-timeline: scroll()) {
+  .ns-progress {
+    animation: ns-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes ns-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ns-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--nf-cover-h) - 4rem);
+}
+.ns-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  margin-block-start: 0.5rem;
+  color: var(--nf-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.nf-page .ns-back:hover {
+  color: var(--barca-gold);
+}
+.ns-words {
+  max-width: 52rem;
+  margin-block-start: auto;
+  padding-block-start: 15.5rem;
+}
+.ns-title {
+  font-size: clamp(2.75rem, 11vw, 4rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 28px rgb(var(--nf-night) / 0.6);
+}
+.ns-summary {
+  max-width: 42rem;
+  margin-block-start: 1rem;
+  color: rgb(243 245 251 / 0.9);
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  line-height: 1.5;
+}
+.ns-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-block-start: 1.25rem;
+}
+@media (min-width: 900px) {
+  .ns-words {
+    padding-block-start: 7rem;
+  }
+  .ns-title {
+    font-size: clamp(3.25rem, min(5.8vw, 9svh), 5.5rem);
+  }
+}
+
+.nf-page .meter-segment {
+  background: rgb(243 245 251 / 0.28);
+}
+.nf-page .meter-segment[data-on="true"] {
+  background: var(--barca-gold);
+}
+.nf-page .meter-label {
+  color: var(--nf-ink);
+}
+
+.ns-layout {
+  display: grid;
+  gap: 2.5rem;
+  margin-block-start: clamp(2rem, 5vw, 3.5rem);
+}
+@media (min-width: 1000px) {
+  .ns-layout {
+    grid-template-columns: minmax(0, 42rem) minmax(0, 20rem);
+    justify-content: space-between;
+    gap: 4rem;
+  }
+  .ns-side {
+    position: sticky;
+    top: calc(var(--hdr-h) + 1.5rem);
+    align-self: start;
+  }
+}
+.ns-side {
+  display: grid;
+  gap: 2rem;
+}
+
+.ns-body {
+  display: grid;
+  gap: 1.5rem;
+}
+.ns-body > p {
+  max-width: 66ch;
+  color: rgb(243 245 251 / 0.88);
+  font-size: 1.125rem;
+  line-height: 1.72;
+}
+.ns-body > p:first-child {
+  color: var(--nf-ink);
+  font-size: 1.3125rem;
+  line-height: 1.58;
+}
+[dir="rtl"] .ns-body > p {
+  line-height: 1.8;
+}
+
+.ns-quote {
+  position: relative;
+  margin: 1rem 0;
+  padding-block: 1.75rem;
+  border-block: 1px solid var(--nf-line);
+}
+.ns-quote blockquote {
+  margin: 0;
+  font-size: clamp(2rem, 7.6vw, 3rem);
+  line-height: 1.02;
+}
+[dir="rtl"] .ns-quote blockquote {
+  font-size: clamp(1.875rem, 6.8vw, 2.75rem);
+  line-height: 1.1;
+}
+.ns-quote figcaption {
+  margin-block-start: 1rem;
+  color: var(--nf-muted);
+  font-size: 0.9375rem;
+}
+.ns-quote cite {
+  font-style: normal;
+}
+.ns-quote-face {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  margin-block-end: 1rem;
+  border-radius: 50%;
+}
+
+:is(.ns-key-facts, .ns-whats-next) h2 {
+  color: var(--nf-ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.ns-key-facts li {
+  padding-block: 0.875rem;
+  color: var(--nf-ink);
+  line-height: 1.45;
+}
+.ns-key-facts li + li {
+  border-block-start: 1px solid var(--nf-line);
+}
+.ns-key-facts ul {
+  margin-block-start: 0.5rem;
+}
+.ns-whats-next {
+  margin-block-start: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(130deg, rgb(165 0 68 / 0.55), rgb(0 77 152 / 0.5));
+  border-radius: var(--radius-lg);
+}
+.ns-whats-next p {
+  margin-block-start: 0.75rem;
+  color: var(--nf-ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.ns-note,
+.ns-writing {
+  max-width: 60ch;
+  color: var(--nf-faint);
+  font-size: 0.875rem;
+}
+.ns-note {
+  margin-block-start: 2rem;
+}
+.ns-reports {
+  margin-block-start: 1rem !important;
+}
+.ns-reports > li {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1.25rem;
+}
+.ns-reports > li + li {
+  border-block-start: 1px solid var(--nf-line);
+}
+.ns-report-title {
+  color: var(--nf-ink);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.ns-report-outlet {
+  color: var(--nf-faint);
+  font-size: 0.875rem;
+}
+
+.ns-players {
+  display: grid;
+  gap: 0.75rem;
+}
+.ns-players a {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--nf-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.nf-page .ns-players a:hover {
+  color: var(--barca-gold);
+}
+.ns-player-photo {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 50%;
+}
+.ns-player-photo .duo-initials {
+  font-size: 1.25rem;
+}
+.nf-page .ns-ask {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1.25rem;
+  color: var(--night);
+  background: var(--barca-gold);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+/* ---------- Who is running it ---------- */
+
+.ns-coverage {
+  margin-block-start: clamp(3.5rem, 9vw, 6.5rem);
+}
+.ns-blocks {
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  margin-block-start: 2rem;
+}
+@media (min-width: 640px) {
+  .ns-blocks {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+}
+.ns-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--nf-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+/* The same card as in the stand above: the name's colour, not only a word. */
+.ns-block h3::before {
+  content: "";
+  inline-size: 0.75rem;
+  block-size: 1rem;
+  background: var(--side);
+  border-radius: 1px;
+}
+.ns-outlets {
+  margin-block-start: 0.5rem !important;
+}
+.ns-outlets li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ns-outlets a {
+  padding-block: 0.4375rem;
+  color: var(--nf-ink);
+  text-decoration: underline;
+  text-decoration-color: rgb(243 245 251 / 0.35);
+  text-underline-offset: 0.25em;
+}
+.nf-page .ns-outlets a:hover {
+  text-decoration-color: var(--barca-gold);
+}
+.ns-outlets span {
+  flex: none;
+  color: var(--nf-faint);
+  font-size: 0.8125rem;
+}
+.ns-block summary {
+  min-height: var(--tap);
+  padding-block: 0.625rem;
+  color: var(--barca-gold);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ---------- Read next ---------- */
+
+.ns-next-up {
+  margin-block-start: clamp(3.5rem, 9vw, 6.5rem);
+}
+.ns-next-story {
+  margin-block: 1.25rem 1rem;
+}
+.ns-next-link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 26rem;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  padding: 1.5rem max(1rem, calc(50vw - 600px + 1rem));
+  overflow: hidden;
+}
+.ns-next-picture {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.ns-next-picture :is(.rd-photo, .duo) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ns-next-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  transition: transform 1200ms var(--nf-in);
+}
+.ns-next-link:hover img {
+  transform: scale(1.04);
+}
+.ns-next-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--night) 4%, rgb(var(--nf-night) / 0.7) 45%, rgb(var(--nf-night) / 0.15) 80%, rgb(var(--nf-night) / 0.5));
+}
+.ns-next-picture .rd-credit {
+  inset-block-start: 1rem;
+}
+.ns-next-words {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+.ns-next-title {
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 0.98;
+}
+[dir="rtl"] .ns-next-title {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  line-height: 1.06;
+}
+@media (min-width: 900px) {
+  .ns-next-link {
+    min-height: 34rem;
+    padding-block-end: 2.5rem;
+  }
+}

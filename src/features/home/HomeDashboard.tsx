@@ -6,7 +6,7 @@ import { ByLanguage, T } from "@/i18n/language";
 import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
-import { ReaderCard } from "../news/Reader";
+import { ReaderCard } from "../news/ReaderCard";
 import { orderForReader, type NewsStory } from "../news/stories";
 import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";

@@ -1225,6 +1225,18 @@ const en = {
   "bc.split.comp.firstTighter": "Europe is harder at the back: {b} xG allowed a match in the Champions League, against {a} in La Liga.",
   "bc.split.comp.secondTighter": "Barça are tighter in Europe: {b} xG allowed a match in the Champions League, against {a} in La Liga.",
   "bc.split.comp.points": "Points a match: {a} in La Liga, {b} in the Champions League.",
+  // The news front (src/features/news/NewsFront.tsx).
+  "news.newSince": "{count} new since your last visit",
+  "news.newSinceOne": "One new story since your last visit",
+  "news.new": "New",
+  "news.tickerPause": "Pause the headlines",
+  "news.tickerPlay": "Play the headlines",
+  "news.twoCities": "One story, two cities",
+  "news.twoCitiesNote": "The same news, as Barcelona's press and Madrid's press told it.",
+  "news.faces": "Players in the news",
+  "news.standNote": "Every card in the stand is an outlet running this story.",
+  "news.firstReport": "First to report it: {outlet}, {age}",
+  "news.readNext": "Read next",
 } as const;
 
 export type TextKey = keyof typeof en;
@@ -2440,6 +2452,18 @@ const he: Record<TextKey, string> = {
   "bc.split.comp.firstTighter": "באירופה קשה יותר בהגנה: {b} xG שאפשרה למשחק בליגת האלופות, מול {a} בלה ליגה.",
   "bc.split.comp.secondTighter": "בארסה הדוקה יותר באירופה: {b} xG שאפשרה למשחק בליגת האלופות, מול {a} בלה ליגה.",
   "bc.split.comp.points": "נקודות למשחק: {a} בלה ליגה, {b} בליגת האלופות.",
+  // The news front (src/features/news/NewsFront.tsx).
+  "news.newSince": "{count} כתבות חדשות מאז הביקור האחרון שלכם",
+  "news.newSinceOne": "כתבה חדשה אחת מאז הביקור האחרון שלכם",
+  "news.new": "חדש",
+  "news.tickerPause": "עצרו את הכותרות",
+  "news.tickerPlay": "הפעילו את הכותרות",
+  "news.twoCities": "סיפור אחד, שתי ערים",
+  "news.twoCitiesNote": "אותה ידיעה, כפי שסיפרו אותה בברצלונה ובמדריד.",
+  "news.faces": "שחקנים בכותרות",
+  "news.standNote": "כל כרטיס ביציע הוא כלי תקשורת שמסקר את הסיפור.",
+  "news.firstReport": "הראשונים לדווח: {outlet}, {age}",
+  "news.readNext": "הכתבה הבאה",
 };
 
 export const DICTIONARY: Record<Language, Record<TextKey, string>> = { en, he };

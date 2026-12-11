@@ -1,5 +1,7 @@
 // Where the news comes from and how it is handled. Change these here, never in logic.
 
+import { MOMENTS } from "./moments";
+
 export const PRESS_SIDES = ["barcelona", "madrid", "national", "english", "israel", "official"] as const;
 export type PressSide = (typeof PRESS_SIDES)[number];
 
@@ -508,10 +510,29 @@ export const NEWS_BRIEFING_FRESH_HOURS = 24;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */
 export const NEWS_LEAD_CANDIDATES = 5;
 /** The news page opens with this many stories; the rest wait behind "More stories".
- *  The lead and the three under it on the night stage, then rows of three and one feature. */
+ *  The lead on the cover, the top stories as posters, then rows. */
 export const NEWS_FIRST_STORIES = 12;
-/** How many stories sit under the lead on the night stage, before the white page starts. */
-export const NEWS_TOP_SIDE_STORIES = 3;
+/** How many stories are posters under the cover, before the rows start. */
+export const NEWS_TOP_STORIES = 3;
+/** How many headlines run past in the ticker, newest first. */
+export const NEWS_TICKER_STORIES = 8;
+/** The ticker says "Breaking" only while its newest story is this fresh; otherwise "Latest". */
+export const NEWS_BREAKING_HOURS = 2;
+/** Most players shown in "Players in the news", and the fewest worth a section of their own. */
+export const NEWS_FACES_LIMIT = 8;
+export const NEWS_FACES_MIN = 2;
+/** Where the browser remembers the last visit, to say what is new since. Two times, nothing else. */
+export const NEWS_VISIT_STORAGE_KEY = "barca-brain:news-visit";
+/** Coming back within this long is still the same visit, so a reload does not clear what is new. */
+export const NEWS_VISIT_GAP_MINUTES = 30;
+/** Our own photo behind a lead story that has none, by what the story is about. */
+export const NEWS_STAGE_MOMENTS = {
+  match: MOMENTS.campNouNight,
+  transfers: MOMENTS.campNouOutside,
+  club: MOMENTS.senyeraMosaic,
+  injuries: MOMENTS.campNouBowl,
+  other: MOMENTS.canaletes,
+} as const;
 /**
  * Stories written before this moment are written again by the news job while they are still on the
  * page, so a change to the writing style reaches them too. Move it to the moment new story prompts go

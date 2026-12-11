@@ -10,7 +10,7 @@ import {
   type PressSide,
   type ScoopJournalist,
 } from "@/config/news";
-import type { SquadPlayer } from "@/domain/home";
+import type { LeagueRow, SquadPlayer } from "@/domain/home";
 import type {
   NewsArticle,
   NewsCategory,
@@ -361,6 +361,72 @@ export function rankByHeat<S extends Story>(
   );
 }
 
+/** When the first outlet we read ran the story. */
+export const brokeAt = (story: Story): Date =>
+  new Date(Math.min(...story.coverage.map((article) => article.publishedAt.getTime())));
+
+/** Whoever ran it first, or null when only one outlet has it and "first" would say nothing. */
+export function firstReportOf(story: Story): NewsArticle | null {
+  if (story.outlets.length < 2) return null;
+  return story.coverage.reduce((first, article) =>
+    article.publishedAt < first.publishedAt ? article : first,
+  );
+}
+
+/** The order the press sides sit in the stand, so each makes one block of colour. */
+export const STAND_ORDER: readonly PressSide[] = [
+  "barcelona",
+  "official",
+  "national",
+  "english",
+  "israel",
+  "madrid",
+];
+
+/**
+ * The stand: one card per outlet running the story, in blocks by press side, like a mosaic the
+ * fans hold up at the Camp Nou. Outlets we only know the number of are null: a card, no colour.
+ */
+export function standOf(story: Story): (PressSide | null)[] {
+  const sides = newestPerOutlet(story.coverage)
+    .map((article) => article.pressSide)
+    .sort((a, b) => STAND_ORDER.indexOf(a) - STAND_ORDER.indexOf(b));
+  const uncoloured = Math.max(0, story.outletCount - sides.length);
+  return [...sides, ...Array.from({ length: uncoloured }, () => null)];
+}
+
+/** A player in the news and the story that puts him there. */
+export type Face<S extends Story = Story> = { player: SquadPlayer; story: S };
+
+/**
+ * The squad players today's stories are about, most important story first, one story each: a
+ * player whose only stories are already under someone else's face is left out, so no headline
+ * repeats. Only players we have a photo of: the row is about their faces.
+ */
+export function facesOf<S extends Story>(ranked: S[], squad: SquadPlayer[], limit: number): Face<S>[] {
+  const taken = new Set<string>();
+  return unique(ranked.flatMap((story) => story.players))
+    .flatMap((name) => {
+      const player = squad.find((candidate) => candidate.name === name && candidate.photo);
+      const story = ranked.find((candidate) => candidate.players.includes(name) && !taken.has(candidate.id));
+      if (!player || !story) return [];
+      taken.add(story.id);
+      return [{ player, story }];
+    })
+    .slice(0, limit);
+}
+
+const plainText = (text: string) =>
+  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/** The league clubs a headline names, besides Barça, so the story can carry their real crest. */
+export function rivalsIn(story: NewsStory, table: LeagueRow[], limit = 1): LeagueRow[] {
+  const headline = ` ${plainText(headlineOf(story)).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  return table
+    .filter((row) => !row.isBarca && row.logoUrl && headline.includes(` ${plainText(row.name)} `))
+    .slice(0, limit);
+}
+
 /** One city's take on a story: its newest headline from that city's press. */
 export type CityTake = {
   outlet: string;
@@ -387,6 +453,26 @@ export function spinsOf<S extends Story>(ranked: S[], limit: number) {
       return barcelona && madrid ? [{ story, barcelona, madrid }] : [];
     })
     .slice(0, limit);
+}
+
+/** A city's newest headline a reader of this language can read, or null when there is none yet. */
+function readableTake(story: Story, side: PressSide, language: Language): CityTake | null {
+  for (const article of story.coverage) {
+    if (article.pressSide !== side) continue;
+    const headline = language === "he" ? article.titleHe : article.titleEn;
+    if (headline) return { outlet: article.outlet, headline, language };
+  }
+  return null;
+}
+
+/** The hottest story both cities covered, told by each in the reader's language. */
+export function twoCitiesOf<S extends Story>(ranked: S[], language: Language) {
+  for (const story of ranked) {
+    const barcelona = readableTake(story, "barcelona", language);
+    const madrid = readableTake(story, "madrid", language);
+    if (barcelona && madrid) return { story, barcelona, madrid };
+  }
+  return null;
 }
 
 /**
