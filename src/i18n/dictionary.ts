@@ -1340,6 +1340,12 @@ const en = {
   "brain.key.flopVsTopOne": "{opponent} have taken 1 point from {played} matches against the top half of the table.",
   "brain.key.formDownOne": "{opponent} are out of form: 1 point from their last {played}, down from {before} per match before that.",
   "brain.scorers.goalsOne": "1 goal",
+  "brain.count.days": "Days",
+  "brain.count.hours": "Hours",
+  "brain.count.minutes": "Min",
+  "brain.count.seconds": "Sec",
+  "brain.count.started": "Under way",
+  "brain.count.aria": "Kick-off in {days} days, {hours} hours and {minutes} minutes",
 } as const;
 
 export type TextKey = keyof typeof en;
@@ -2670,6 +2676,12 @@ const he: Record<TextKey, string> = {
   "brain.key.flopVsTopOne": "{opponent} השיגה נקודה אחת ב־{played} משחקים מול קבוצות מהחצי העליון של הטבלה.",
   "brain.key.formDownOne": "{opponent} בכושר ירוד: נקודה אחת ב־{played} המשחקים האחרונים, לעומת {before} למשחק לפני כן.",
   "brain.scorers.goalsOne": "שער אחד",
+  "brain.count.days": "ימים",
+  "brain.count.hours": "שעות",
+  "brain.count.minutes": "דקות",
+  "brain.count.seconds": "שניות",
+  "brain.count.started": "המשחק התחיל",
+  "brain.count.aria": "שריקת הפתיחה בעוד {days} ימים, {hours} שעות ו־{minutes} דקות",
 };
 
 export const DICTIONARY: Record<Language, Record<TextKey, string>> = { en, he };

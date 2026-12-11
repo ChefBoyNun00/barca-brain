@@ -3,18 +3,24 @@
 // written preview is Claude's, checked against those numbers by the previews job.
 
 import type { CSSProperties, ReactNode } from "react";
+import Image from "next/image";
 import { connection } from "next/server";
 import { BARCA_CREST_URL } from "@/config/display";
 import { BRAIN_FORM_MATCHES, STRENGTH_TOP_RANK } from "@/config/insights";
-import type { MatchPreview } from "@/domain/brain";
+import { MOMENTS } from "@/config/moments";
+import type { CompetitionScorer, MatchPreview } from "@/domain/brain";
 import { T } from "@/i18n/language";
 import { getMatchPreviews } from "@/server/db/queries/brain";
 import { getAppDatabase } from "@/server/db/app-database";
+import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
-import { Crest } from "../Face";
+import { Crest, Face } from "../Face";
+import { matchPhotos } from "../faces";
+import { Person } from "../Person";
 import { Competition, FormCrests, Kickoff, Team, type CrestResult } from "../Localized";
 import { buildBarcaView, buildBreakdowns, isFullBreakdown, type BrainData, type Breakdown, type SideView, type ThinBreakdown } from "./build";
 import { FixtureTabs } from "./FixtureTabs";
+import { CountUp, Countdown } from "./Motion";
 import { loadBrainData } from "./load";
 import { teamMatches } from "./profile";
 import { METRICS, type Rank } from "./ranks";
@@ -25,17 +31,25 @@ import { KeySentence, MetricName, MetricValue, RankText, WithCompetition, WithTe
 export async function BrainPage() {
   await connection();
   const db = getAppDatabase();
+  const scope = getCurrentTeamScope();
   // A failed query throws to the app's error page, which offers a retry.
-  const data = await loadBrainData(db, getCurrentTeamScope());
+  const [data, squad] = await Promise.all([loadBrainData(db, scope), getSquad(db, scope)]);
   const breakdowns = data ? buildBreakdowns(data, new Date()) : [];
   const barca = data ? buildBarcaView(data) : null;
   const previews = await getMatchPreviews(
     db,
     breakdowns.map((b) => b.match.id),
   );
+  // Barça's scorers in squad photos (freely licensed, from Wikimedia). Opponents have none.
+  const scorerNames = [...new Set(breakdowns.flatMap((b) => (isFullBreakdown(b) ? b.barca.scorers : [])).concat(barca?.scorers ?? []).map((s) => s.name))];
+  const photos = matchPhotos(scorerNames, squad);
 
   return (
     <div className="br">
+      {/* The stage: the Camp Nou at night behind the headline and the match switcher. */}
+      <div className="br-stage" aria-hidden="true">
+        <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
+      </div>
       <header className="br-hero">
         <h1 className="br-title">
           <T k="brain.hero.title" />
@@ -55,12 +69,12 @@ export async function BrainPage() {
             <FixtureTab key={b.match.id} breakdown={b} />
           ))}
           panels={breakdowns.map((b) => (
-            <FixturePanel key={b.match.id} breakdown={b} data={data} preview={previews.get(b.match.id)} />
+            <FixturePanel key={b.match.id} breakdown={b} data={data} preview={previews.get(b.match.id)} photos={photos} />
           ))}
         />
       )}
 
-      {barca && <BarcaSection barca={barca} />}
+      {barca && <BarcaSection barca={barca} photos={photos} />}
 
       <p className="br-source">
         <T k="brain.source" />
@@ -77,7 +91,7 @@ function FixtureTab({ breakdown }: { breakdown: Breakdown | ThinBreakdown }) {
   return (
     <>
       <span className="br-tab-crest">
-        <Crest url={opponent?.logoUrl ?? null} size={28} fit />
+        <Crest url={opponent?.logoUrl ?? null} size={36} fit />
       </span>
       <span className="br-tab-text">
         <span className="br-tab-name">{opponent && <Team name={opponent.name} />}</span>
@@ -111,15 +125,20 @@ function Side({
   crest,
   side,
   form,
+  from,
 }: {
   name: ReactNode;
   crest: string | null;
   side: SideView;
   form: CrestResult[];
+  /** Which side of the stage the crest walks in from. */
+  from: "start" | "end";
 }) {
   return (
-    <div className="br-side">
-      <Crest url={crest} size={56} fit />
+    <div className="br-side" data-from={from}>
+      <span className="br-side-crest">
+        <Crest url={crest} size={120} fit />
+      </span>
       <p className="br-side-name">{name}</p>
       {side.standing && (
         <p className="br-side-rank">
@@ -135,10 +154,12 @@ function FixturePanel({
   breakdown,
   data,
   preview,
+  photos,
 }: {
   breakdown: Breakdown | ThinBreakdown;
   data: BrainData;
   preview: MatchPreview | undefined;
+  photos: Map<string, string>;
 }) {
   const { match } = breakdown;
   const opponentName = match.opponent?.name ?? "";
@@ -177,11 +198,13 @@ function FixturePanel({
           crest={BARCA_CREST_URL}
           side={barca}
           form={formOf(data, data.barcaId, competitionId)}
+          from="start"
         />
         <div className="br-matchup-mid">
           <p className="br-matchup-comp">
             <Competition name={match.competition} />
           </p>
+          <Countdown kickoff={match.kickoffAt.toISOString()} />
           <p className="br-matchup-when">
             <Kickoff date={match.kickoffAt} />
           </p>
@@ -194,6 +217,7 @@ function FixturePanel({
           crest={match.opponent?.logoUrl ?? null}
           side={opponent}
           form={formOf(data, opponentId, competitionId)}
+          from="end"
         />
       </header>
 
@@ -211,11 +235,15 @@ function FixturePanel({
             <ol className="br-key-list">
               {keys.map((key, index) => (
                 <li key={key.id} className="br-key" data-tone={key.tone} style={{ "--i": index } as CSSProperties}>
+                  {/* Whose key it is, in the crest behind it: theirs for a threat, Barça's otherwise. */}
+                  <span className="br-key-mark" aria-hidden="true">
+                    <Crest url={key.tone === "danger" ? (match.opponent?.logoUrl ?? null) : BARCA_CREST_URL} size={96} fit />
+                  </span>
                   <span className="br-key-tone">
                     <T k={`brain.keys.${key.tone}`} />
                   </span>
                   <span className="br-key-figure" dir="ltr">
-                    {key.figure}
+                    <CountUp text={key.figure} />
                   </span>
                   <p className="br-key-text">
                     <KeySentence matchKey={key} opponent={opponentName} />
@@ -229,7 +257,7 @@ function FixturePanel({
 
       <div className="br-grid">
         <Block title={<T k="brain.board.title" />} note={<T k="brain.board.note" />} wide>
-          <RankBoard rows={rows} opponent={opponentName} />
+          <RankBoard rows={rows} opponent={opponentName} opponentCrest={match.opponent?.logoUrl ?? null} />
         </Block>
         <Block
           title={<T k="brain.halves.title" />}
@@ -250,13 +278,13 @@ function FixturePanel({
               <p className="br-scorer-team">
                 <T k="brain.side.barca" />
               </p>
-              <Scorers scorers={barca.scorers} teamGoals={barca.profile.overall.goalsFor} />
+              <Scorers scorers={barca.scorers} teamGoals={barca.profile.overall.goalsFor} photos={photos} />
             </div>
             <div>
               <p className="br-scorer-team">
                 <Team name={opponentName} />
               </p>
-              <Scorers scorers={opponent.scorers} teamGoals={opponent.profile.overall.goalsFor} />
+              <Scorers scorers={opponent.scorers} teamGoals={opponent.profile.overall.goalsFor} tone="opponent" />
             </div>
           </div>
         </Block>
@@ -287,12 +315,54 @@ function RankList({ ranks }: { ranks: Rank[] }) {
   );
 }
 
-function BarcaSection({ barca }: { barca: NonNullable<ReturnType<typeof buildBarcaView>> }) {
+/** Barça's top scorers as big photo cards, the goals counting up. */
+function StarCards({ scorers, teamGoals, photos }: { scorers: CompetitionScorer[]; teamGoals: number; photos: Map<string, string> }) {
+  return (
+    <ol className="br-stars">
+      {scorers.map((scorer, index) => (
+        <li key={scorer.name} className="br-star" style={{ "--i": index } as CSSProperties}>
+          <span className="br-star-photo">
+            <Face name={scorer.name} photo={photos.get(scorer.name) ?? null} size={168} />
+          </span>
+          <span className="br-star-goals" dir="ltr">
+            <CountUp text={String(scorer.goals)} />
+          </span>
+          <span className="br-star-name">
+            <Person name={scorer.name} />
+          </span>
+          <span className="br-star-share">
+            {scorer.goals === 1 ? (
+              <T k="brain.scorers.goalsOne" />
+            ) : (
+              <T k="brain.scorers.goals" vars={{ goals: scorer.goals }} />
+            )}
+            {" · "}
+            <T k="brain.scorers.share" vars={{ share: Math.round(teamGoals === 0 ? 0 : (scorer.goals / teamGoals) * 100) }} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function BarcaSection({
+  barca,
+  photos,
+}: {
+  barca: NonNullable<ReturnType<typeof buildBarcaView>>;
+  photos: Map<string, string>;
+}) {
   const rows: BoardRow[] = METRICS.map((metric) => ({ metric: metric.key, barca: barca.ranks?.get(metric.key) }));
   const sides = [{ label: <T k="brain.side.barca" />, profile: barca.profile }];
   return (
     <section className="br-barca" aria-labelledby="br-barca-title">
+      <div className="br-band" aria-hidden="true">
+        <Image src={MOMENTS.campNouBowl.src} alt="" fill sizes="100vw" className="br-band-photo" />
+      </div>
       <header className="br-section-head">
+        <span className="br-section-crest" aria-hidden="true">
+          <Crest url={BARCA_CREST_URL} size={72} fit />
+        </span>
         <h2 id="br-barca-title" className="br-section-title">
           <T k="brain.barca.title" />
         </h2>
@@ -300,6 +370,13 @@ function BarcaSection({ barca }: { barca: NonNullable<ReturnType<typeof buildBar
           <WithCompetition k="brain.barca.lede" competition={barca.competition} vars={{ played: barca.profile.overall.played }} />
         </p>
       </header>
+
+      <section className="br-stars-block" aria-labelledby="br-stars-title">
+        <h3 id="br-stars-title" className="br-block-title">
+          <T k="brain.scorers.title" />
+        </h3>
+        <StarCards scorers={barca.scorers} teamGoals={barca.profile.overall.goalsFor} photos={photos} />
+      </section>
 
       <div className="br-sw">
         <div className="br-sw-col" data-tone="edge">
@@ -341,9 +418,6 @@ function BarcaSection({ barca }: { barca: NonNullable<ReturnType<typeof buildBar
         </Block>
         <Block title={<T k="brain.record.title" />} note={<T k="brain.record.noteBarca" />}>
           <Records sides={sides} />
-        </Block>
-        <Block title={<T k="brain.scorers.title" />}>
-          <Scorers scorers={barca.scorers} teamGoals={barca.profile.overall.goalsFor} />
         </Block>
       </div>
     </section>

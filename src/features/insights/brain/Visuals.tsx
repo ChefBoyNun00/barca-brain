@@ -5,6 +5,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { CompetitionScorer } from "@/domain/brain";
 import { T } from "@/i18n/language";
+import { BARCA_CREST_URL } from "@/config/display";
+import { Crest, Face } from "../Face";
 import { Person } from "../Person";
 import { Team } from "../Localized";
 import { pointsPerMatch, type HalfTimeState, type TeamProfile, type TeamRecord } from "./profile";
@@ -40,27 +42,40 @@ export type BoardRow = { metric: MetricKey; barca: Rank | undefined; opponent?: 
 /** Where along the line a rank sits: 0 at 1st, 1 at last. */
 const along = (rank: Rank) => (rank.of <= 1 ? 0 : (rank.rank - 1) / (rank.of - 1));
 
-function Marker({ rank, side, index }: { rank: Rank; side: "barca" | "opponent"; index: number }) {
+/** A club's crest riding along the line to its rank; a plain dot when the crest is missing. */
+function Marker({ rank, side, index, crest }: { rank: Rank; side: "barca" | "opponent"; index: number; crest: string | null }) {
   return (
     <span
       className="br-marker"
       data-side={side}
       style={{ "--at": along(rank), "--i": index } as CSSProperties}
       aria-hidden="true"
-    />
+    >
+      <Crest url={crest} size={22} fit />
+    </span>
   );
 }
 
-export function RankBoard({ rows, opponent }: { rows: BoardRow[]; opponent?: string }) {
+export function RankBoard({
+  rows,
+  opponent,
+  opponentCrest = null,
+}: {
+  rows: BoardRow[];
+  opponent?: string;
+  opponentCrest?: string | null;
+}) {
   const shown = rows.filter((row) => row.barca || row.opponent);
   return (
     <div className="br-board">
       {opponent !== undefined && (
         <p className="br-legend" aria-hidden="true">
           <span className="br-legend-item" data-side="barca">
+            <Crest url={BARCA_CREST_URL} size={20} fit />
             <T k="brain.side.barca" />
           </span>
           <span className="br-legend-item" data-side="opponent">
+            <Crest url={opponentCrest} size={20} fit />
             <Team name={opponent} />
           </span>
         </p>
@@ -72,8 +87,8 @@ export function RankBoard({ rows, opponent }: { rows: BoardRow[]; opponent?: str
               <MetricName metric={row.metric} />
             </span>
             <span className="br-track" aria-hidden="true">
-              {row.opponent && <Marker rank={row.opponent} side="opponent" index={index} />}
-              {row.barca && <Marker rank={row.barca} side="barca" index={index} />}
+              {row.opponent && <Marker rank={row.opponent} side="opponent" index={index} crest={opponentCrest} />}
+              {row.barca && <Marker rank={row.barca} side="barca" index={index} crest={BARCA_CREST_URL} />}
             </span>
             <span className="br-board-ranks">
               {row.barca && (
@@ -352,7 +367,18 @@ export function Records({
 
 /* ---------- Scorers ---------- */
 
-export function Scorers({ scorers, teamGoals }: { scorers: CompetitionScorer[]; teamGoals: number }) {
+export function Scorers({
+  scorers,
+  teamGoals,
+  photos,
+  tone,
+}: {
+  scorers: CompetitionScorer[];
+  teamGoals: number;
+  /** Squad photos by scorer name; only Barça's players have them. */
+  photos?: Map<string, string>;
+  tone?: "opponent";
+}) {
   if (scorers.length === 0) {
     return (
       <p className="br-faint">
@@ -366,6 +392,9 @@ export function Scorers({ scorers, teamGoals }: { scorers: CompetitionScorer[]; 
         const share = teamGoals === 0 ? 0 : scorer.goals / teamGoals;
         return (
           <li key={scorer.name} style={{ "--share": share } as CSSProperties}>
+            <span className="br-scorer-face">
+              <Face name={scorer.name} photo={photos?.get(scorer.name) ?? null} size={44} tone={tone} />
+            </span>
             <span className="br-scorer-name">
               <Person name={scorer.name} />
             </span>
