@@ -142,6 +142,34 @@ describe("the Israeli press", () => {
     expect(() => assertCleanHebrew({ headline: "בארסה ניצחה α" })).toThrow();
   });
 
+  it("refuses a Hebrew word with Latin letters inside it", () => {
+    const bad = [
+      "לapורטה", "מourinho", "ומourinho", "תומas", "לתומas", "אספART", "פermín", "קלאודia", "ההולandית",
+      "נou", "הuluם", "מako", "שהansi", "אזרבייג׳ub", "אזרבייג'ub", "הרivalry", "הgala", "הderby",
+      // The h of "hat-trick" turned into ה. With a hyphen or as a whole word it is only English, see below.
+      "הat-trick",
+      "VARים",
+      "לa\u200Fpורטה",
+    ];
+    for (const word of bad) {
+      expect(() => assertCleanHebrew({ body: [`הנה ${word} שוב`] }), word).toThrow(/inside a word/);
+    }
+    expect(() => assertCleanHebrew({ quotes: [{ text: "טקסט", speaker: "חואן לapורטה" }] })).toThrow('"לapורטה"');
+  });
+
+  it("allows a Hebrew prefix on a whole Latin name, and Latin names on their own", () => {
+    const good = [
+      "וSPORT", "כשSPORT", "ב־DAZN", "ל־DAZN", "לTUDN", "וbeIN", "הVIP", "וTransfermarkt", "וEl País", "ו־El País",
+      "ב-X", "ולה־VAR", "ו-footballmuse", "ה-hat-trick", "hat-trick", "FK-ברצלונה", "Mundo Deportivo", "ב־Betevé",
+      "ו\u200FSPORT", "ה\"Athletic\"", "ב'la Caixa'", "ג׳ורדי", "ז'ול קונדה", "עד גיל U17",
+    ];
+    for (const words of good) {
+      expect(() => assertCleanHebrew({ body: [`הנה ${words} שוב`] }), words).not.toThrow();
+    }
+    // A line break before a Hebrew word is not a Latin letter.
+    expect(() => assertCleanHebrew({ body: ["שורה\nהמשך\tועוד"], whatsNext: null })).not.toThrow();
+  });
+
   it("puts back a space the model dropped after את, and leaves real words alone", () => {
     expect(splitGluedEt({ body: ["גאבי פתח אתשער המשחק", "ז׳סוס מוביל אתההתקפה"], whatsNext: null })).toEqual({
       body: ["גאבי פתח את שער המשחק", "ז׳סוס מוביל את ההתקפה"],

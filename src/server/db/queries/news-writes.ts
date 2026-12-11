@@ -408,17 +408,21 @@ const StoryTextRowSchema = z.array(
   }),
 );
 
-/** Write-ups with no Hebrew yet (new, or rewritten since), the most recent first. */
+/**
+ * Write-ups with no Hebrew yet (new, or rewritten since), the most recent first. One written more than
+ * `retryHours` ago has been refused many times over, so it is left alone.
+ */
 export async function getStoriesWithoutHebrew(
   db: Db,
+  retryHours: number,
   limit: number,
 ): Promise<Array<WriteupText & { topic: string }>> {
   const { rows } = await db.query(
     `select topic, headline, standfirst, body, key_facts, quotes, whats_next from news_stories
-     where hebrew is null
+     where hebrew is null and written_at > now() - make_interval(hours => $1)
      order by latest_article_at desc
-     limit $1`,
-    [limit],
+     limit $2`,
+    [retryHours, limit],
   );
   return StoryTextRowSchema.parse(rows).map((row) => ({
     topic: row.topic,

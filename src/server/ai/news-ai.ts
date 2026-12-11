@@ -59,16 +59,53 @@ const WriteupTextSchema = z.object({
 });
 
 /**
- * Hebrew output may mix in Latin (outlet names such as AS or DAZN), never another alphabet.
+ * Hebrew output may mix in whole Latin words (outlet names such as AS or DAZN), never another alphabet.
  * The model once slipped Russian letters into a Hebrew name ("מוретו"); such text is refused,
  * so the item stays in English and is translated again next run.
  */
 const FOREIGN_SCRIPT = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Armenian}\p{Script=Georgian}]/u;
 
+/** Letters a Hebrew word may carry in front of a whole foreign one: "וSPORT", "כשSPORT", "הVIP". */
+const PREFIX_ON_LATIN = /^[משהוכלב]{1,4}(?=\p{Script=Latin})([\p{Script=Latin}\p{M}\d]+)$/u;
+const MIXED = /\p{Script=Hebrew}\p{M}*\p{Script=Latin}|\p{Script=Latin}\p{M}*\p{Script=Hebrew}/u;
+/** Marks that steer text direction. Invisible, so they must not hide a join. */
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
+/** The geresh of a foreign sound (ג׳, ז׳, צ׳) is part of the word: "אזרבייג׳ub". Elsewhere it is a quote mark. */
+const SOUND_GERESH = /(?<=[גדזחטעצץת])[׳'’]/g;
+
+/**
+ * Words with Latin letters inside the Hebrew ("לapורטה", "מourinho", "תומas"). A Hebrew prefix on a
+ * whole Latin name is fine, and so is anything joined by a hyphen ("ב־DAZN", "ה-hat-trick"). Without
+ * the hyphen the Latin part needs a capital letter: that tells "וbeIN" from "מourinho", where the
+ * first letter of the name itself was swapped, and from "הat-trick", which has lost its h. It also
+ * refuses plain English left in, such as "הderby".
+ */
+export function findMixedWords(text: string): string[] {
+  const words = text.replace(INVISIBLE, "").replace(SOUND_GERESH, "").match(/[\p{L}\p{M}\d]+/gu) ?? [];
+  return words.filter((word) => {
+    if (!MIXED.test(word)) return false;
+    const latin = PREFIX_ON_LATIN.exec(word)?.[1];
+    return !latin || !/\p{Lu}/u.test(latin);
+  });
+}
+
+/** Every piece of text in a value. Read one by one: in JSON, a line break is written with a Latin "n". */
+function textsIn(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (value && typeof value === "object") return Object.values(value).flatMap(textsIn);
+  return [];
+}
+
 export function assertCleanHebrew(value: unknown): void {
-  const text = JSON.stringify(value);
-  const found = FOREIGN_SCRIPT.exec(text);
-  if (found) throw new Error(`Hebrew text contains a letter from another alphabet: "${found[0]}"`);
+  const texts = textsIn(value);
+  for (const text of texts) {
+    const found = FOREIGN_SCRIPT.exec(text);
+    if (found) throw new Error(`Hebrew text contains a letter from another alphabet: "${found[0]}"`);
+  }
+  const mixed = [...new Set(texts.flatMap(findMixedWords))];
+  if (mixed.length > 0) {
+    throw new Error(`Hebrew text has Latin letters inside a word: ${mixed.map((word) => `"${word}"`).join(", ")}`);
+  }
 }
 
 /**
