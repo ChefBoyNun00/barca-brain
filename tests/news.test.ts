@@ -387,6 +387,30 @@ describe("the news job", () => {
     });
   });
 
+  it("reads the most reliable outlets first, even when others are newer", async () => {
+    await run(providerOf(three), null);
+    await created.pg.exec(`
+      with numbered as (select id, row_number() over (order by published_at desc, id) as n from news_articles)
+      update news_articles a set
+        outlet = (array['Barça Universal', 'SPORT', 'FC Barcelona Official Website'])[numbered.n],
+        published_at = now() - make_interval(hours => numbered.n::int)
+      from numbered where numbered.id = a.id`);
+    const read: string[] = [];
+    await run(
+      providerOf([]),
+      fakeAi({ translate: async (articles) => (read.push(...articles.map((a) => a.outlet)), []) }),
+    );
+    expect(read).toEqual(["FC Barcelona Official Website", "Barça Universal", "SPORT"]);
+  });
+
+  it("keeps the club's own site under its new name, and drops rumour and repost sites", () => {
+    const names = ["FC Barcelona Official Website", "The Sun", "El Nacional.cat", "Yahoo Sports"];
+    const found = names.map((outlet, n) =>
+      feedArticle({ url: `https://c.test/${n}`, title: `Barça ${n}`, outlet }),
+    );
+    expect(prepareArticles(found, googleFeed, now).map((a) => a.outlet)).toEqual([names[0]]);
+  });
+
   it("does not translate the same article twice", async () => {
     await run(providerOf(three), fakeAi());
     let calls = 0;

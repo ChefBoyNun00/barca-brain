@@ -10,6 +10,7 @@ import {
   HEBREW_STORY_RETRY_HOURS,
   NEWS_KEEP_DAYS,
   NEWS_MAX_AGE_DAYS,
+  NEWS_READ_FIRST,
   NEWS_RECENT_TOPICS_LIMIT,
   NEWS_STORIES_PER_RUN,
   NEWS_STYLE_SINCE,
@@ -111,7 +112,12 @@ async function collectFeed(db: Db, provider: NewsProvider, feed: NewsFeed, now: 
 }
 
 async function translateNew(db: Db, ai: NewsAi) {
-  const pending = await getUntranslatedArticles(db, NEWS_MAX_AGE_DAYS, NEWS_TRANSLATE_PER_RUN);
+  const pending = await getUntranslatedArticles(
+    db,
+    NEWS_MAX_AGE_DAYS,
+    NEWS_TRANSLATE_PER_RUN,
+    NEWS_READ_FIRST,
+  );
   const squad = await getSquadNames(db, CURRENT_SEASON);
   const errors: string[] = [];
   let translated = 0;
