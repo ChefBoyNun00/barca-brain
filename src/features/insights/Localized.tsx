@@ -163,3 +163,8 @@ export function MatchList({ matches }: { matches: { name: string; date: Date }[]
     </>
   );
 }
+
+/** A match day without the kick-off time: for matches already played. */
+export function MatchDate({ date }: { date: Date }) {
+  return <>{formatMatchDate(date, useLanguage())}</>;
+}

@@ -1,35 +1,37 @@
-// The brain: Barça's next matches broken down from every result this season, then Barça's own
-// strengths and weak spots. Every number comes from football-data.org through our database; the
-// written preview is Claude's, checked against those numbers by the previews job.
+// The Insights page, Barça's file: who they are (identity, league map, game plan, how games go,
+// pain points, match-winners, Europe), then the next matches broken down. Every number comes from
+// football-data.org through our database; the written preview is Claude's, checked against those
+// numbers by the previews job.
 
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
 import { BARCA_CREST_URL } from "@/config/display";
-import { BRAIN_FORM_MATCHES, STRENGTH_TOP_RANK } from "@/config/insights";
+import { BRAIN_FORM_MATCHES, MATCHUP_ROWS_SHOWN } from "@/config/insights";
 import { MOMENTS } from "@/config/moments";
-import type { CompetitionScorer, MatchPreview } from "@/domain/brain";
+import type { MatchPreview } from "@/domain/brain";
 import { T } from "@/i18n/language";
 import { getMatchPreviews } from "@/server/db/queries/brain";
 import { getAppDatabase } from "@/server/db/app-database";
 import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
-import { Crest, Face } from "../Face";
+import { Crest } from "../Face";
 import { matchPhotos } from "../faces";
-import { Person } from "../Person";
 import { Competition, FormCrests, Kickoff, Team, type CrestResult } from "../Localized";
-import { buildBarcaView, buildBreakdowns, isFullBreakdown, type BrainData, type Breakdown, type SideView, type ThinBreakdown } from "./build";
+import { buildBreakdowns, isFullBreakdown, type BrainData, type Breakdown, type SideView, type ThinBreakdown } from "./build";
+import { Europe, GamePlan, GameShape, Identity, Landscape, PainPoints, Winners } from "./Chapters";
+import { buildDossier, standingOf, type Dossier } from "./dossier";
 import { FixtureTabs } from "./FixtureTabs";
 import { CountUp, Countdown } from "./Motion";
 import { Heartbeat } from "./Heartbeat";
 import { seasonOf } from "./season-pulse";
 import { loadBrainData } from "./load";
 import { teamMatches } from "./profile";
-import { METRICS, type Rank } from "./ranks";
+import { METRICS } from "./ranks";
 import { Read } from "./Read";
-import { Ticker, type TickerItem } from "./Ticker";
-import { AfterHalfTime, Block, HalvesMatchup, HalvesSolo, RankBoard, Records, Scorers, WdlKey, type BoardRow } from "./Visuals";
-import { KeySentence, MetricName, MetricValue, RankText, WithCompetition, WithTeam } from "./Words";
+import { Person } from "../Person";
+import { Rail, Reveal, type RailItem } from "./Scroll";
+import { KeySentence, MetricName, MetricValue, RankText, WithTeam } from "./Words";
 
 export async function BrainPage() {
   await connection();
@@ -38,50 +40,72 @@ export async function BrainPage() {
   // A failed query throws to the app's error page, which offers a retry.
   const [data, squad] = await Promise.all([loadBrainData(db, scope), getSquad(db, scope)]);
   const breakdowns = data ? buildBreakdowns(data, new Date()) : [];
-  const barca = data ? buildBarcaView(data) : null;
+  const dossier = data ? buildDossier(data) : null;
   const previews = await getMatchPreviews(
     db,
     breakdowns.map((b) => b.match.id),
   );
-  // Barça's scorers in squad photos (freely licensed, from Wikimedia). Opponents have none.
-  const scorerNames = [...new Set(breakdowns.flatMap((b) => (isFullBreakdown(b) ? b.barca.scorers : [])).concat(barca?.scorers ?? []).map((s) => s.name))];
-  const photos = matchPhotos(scorerNames, squad);
+  // Barça's scorers in squad photos (freely licensed, from Wikimedia).
+  const photos = matchPhotos(dossier?.players.map((p) => p.name) ?? [], squad);
   const season = data ? seasonOf(data.results, data.barcaId) : null;
+  const hasNext = data !== null && breakdowns.length > 0;
+  const rail: RailItem[] = [
+    ...(dossier
+      ? ([
+          { id: "identity", label: "dossier.nav.identity" },
+          { id: "map", label: "dossier.nav.map" },
+          { id: "game", label: "dossier.nav.game" },
+          { id: "matches", label: "dossier.nav.matches" },
+          { id: "pain", label: "dossier.nav.pain" },
+          { id: "players", label: "dossier.nav.players" },
+          ...(dossier.competitions.some((c) => !c.isLeague) ? [{ id: "europe", label: "dossier.nav.europe" } as const] : []),
+        ] satisfies RailItem[])
+      : []),
+    ...(hasNext ? [{ id: "next", label: "dossier.nav.next" } as const] : []),
+  ];
 
   return (
-    <div className="br">
-      {/* The stage: the Camp Nou at night behind the headline and the match switcher. */}
-      <div className="br-stage" aria-hidden="true">
-        <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
-      </div>
-      <Ticker items={tickerItems(breakdowns, barca)} />
-      <header className="br-hero">
-        <h1 className="br-title">
-          <T k="brain.hero.title" />
-        </h1>
-        <p className="br-lede">
-          {breakdowns.length > 0 ? (
-            <T k="brain.hero.lede" vars={{ count: breakdowns.length }} />
-          ) : (
-            <T k="brain.hero.none" />
-          )}
-        </p>
-      </header>
-
+    <div className="br dz">
+      <Hero dossier={dossier} season={scope.season} />
       {season && season.beats.length > 0 && <Heartbeat season={season} />}
+      {rail.length > 0 && <Rail items={rail} />}
 
-      {data && breakdowns.length > 0 && (
-        <FixtureTabs
-          tabs={breakdowns.map((b) => (
-            <FixtureTab key={b.match.id} breakdown={b} />
-          ))}
-          panels={breakdowns.map((b) => (
-            <FixturePanel key={b.match.id} breakdown={b} data={data} preview={previews.get(b.match.id)} photos={photos} />
-          ))}
-        />
+      {dossier ? (
+        <>
+          <Identity dossier={dossier} />
+          <Landscape dossier={dossier} />
+          <GamePlan dossier={dossier} />
+          <GameShape dossier={dossier} />
+          <PainPoints dossier={dossier} />
+          <Winners dossier={dossier} photos={photos} />
+          <Europe dossier={dossier} />
+        </>
+      ) : (
+        <p className="dz-empty">
+          <T k="dossier.empty" />
+        </p>
       )}
 
-      {barca && <BarcaSection barca={barca} photos={photos} />}
+      {data && breakdowns.length > 0 && (
+        <Reveal id="next" className="dz-chapter" labelledBy="next-title">
+          <header className="dz-head">
+            <h2 id="next-title" className="dz-title">
+              <T k="dossier.next.title" />
+            </h2>
+            <p className="dz-note">
+              <T k="brain.hero.lede" vars={{ count: breakdowns.length }} />
+            </p>
+          </header>
+          <FixtureTabs
+            tabs={breakdowns.map((b) => (
+              <FixtureTab key={b.match.id} breakdown={b} />
+            ))}
+            panels={breakdowns.map((b) => (
+              <FixturePanel key={b.match.id} breakdown={b} data={data} preview={previews.get(b.match.id)} />
+            ))}
+          />
+        </Reveal>
+      )}
 
       <p className="br-source">
         <T k="brain.source" />
@@ -90,43 +114,58 @@ export async function BrainPage() {
   );
 }
 
-/* ---------- The ticker's facts: keys of the next matches, Barça's strengths, the scorers ---------- */
+/* ---------- The opening: who this Barça are, in four numbers ---------- */
 
-/** How many keys of each match run in the ticker. */
-const TICKER_KEYS_PER_MATCH = 2;
-
-function tickerItems(breakdowns: (Breakdown | ThinBreakdown)[], barca: ReturnType<typeof buildBarcaView>): TickerItem[] {
-  const keys: TickerItem[] = breakdowns.filter(isFullBreakdown).flatMap((b) =>
-    b.keys.slice(0, TICKER_KEYS_PER_MATCH).map((key) => ({
-      key: `${b.match.id}-${key.id}`,
-      crest: b.match.opponent?.logoUrl ?? null,
-      text: <KeySentence matchKey={key} opponent={b.match.opponent?.name ?? ""} />,
-    })),
+function Hero({ dossier, season }: { dossier: Dossier | null; season: number }) {
+  const figures = dossier
+    ? [
+        { k: "dossier.hero.position" as const, value: dossier.league.position === null ? "–" : String(dossier.league.position) },
+        { k: "dossier.hero.goals" as const, value: (dossier.total.goalsFor / dossier.total.played).toFixed(1) },
+        { k: "dossier.hero.conceded" as const, value: (dossier.total.goalsAgainst / dossier.total.played).toFixed(1) },
+        { k: "dossier.hero.wins" as const, value: `${Math.round((dossier.total.won / dossier.total.played) * 100)}%` },
+      ]
+    : [];
+  return (
+    <>
+      {/* The Camp Nou at night behind the opening. */}
+      <div className="br-stage" aria-hidden="true">
+        <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
+      </div>
+      <header className="br-hero dz-hero">
+        <p className="dz-eyebrow">
+          <T k="dossier.hero.season" />{" "}
+          <bdi dir="ltr">
+            {season}-{String((season + 1) % 100).padStart(2, "0")}
+          </bdi>
+        </p>
+        <h1 className="br-title">
+          <T k="dossier.hero.title" />
+        </h1>
+        {dossier && (
+          <>
+            <p className="br-lede">
+              <T
+                k="dossier.hero.lede"
+                vars={{ played: dossier.total.played, won: dossier.total.won, drawn: dossier.total.drawn, lost: dossier.total.lost }}
+              />
+            </p>
+            <dl className="dz-figures">
+              {figures.map((figure) => (
+                <div key={figure.k}>
+                  <dt>
+                    <T k={figure.k} />
+                  </dt>
+                  <dd dir="ltr">
+                    <CountUp text={figure.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
+      </header>
+    </>
   );
-  const strengths: TickerItem[] = (barca?.strengths ?? []).map((rank) => ({
-    key: `strength-${rank.key}`,
-    crest: BARCA_CREST_URL,
-    text: (
-      <>
-        <MetricName metric={rank.key} />: <RankText rank={rank} />
-      </>
-    ),
-  }));
-  const scorers: TickerItem[] = (barca?.scorers ?? []).map((scorer) => ({
-    key: `scorer-${scorer.name}`,
-    crest: BARCA_CREST_URL,
-    text: (
-      <>
-        <Person name={scorer.name} />:{" "}
-        {scorer.goals === 1 ? <T k="brain.scorers.goalsOne" /> : <T k="brain.scorers.goals" vars={{ goals: scorer.goals }} />}
-      </>
-    ),
-  }));
-  // Dealt in turn, so Barça facts and opponents' facts alternate along the belt.
-  const barcaFacts = [...scorers, ...strengths];
-  return Array.from({ length: Math.max(keys.length, barcaFacts.length) }, (_, i) => [barcaFacts[i], keys[i]])
-    .flat()
-    .filter((item): item is TickerItem => item !== undefined);
 }
 
 /* ---------- The switcher's tab: who, where, when ---------- */
@@ -200,12 +239,10 @@ function FixturePanel({
   breakdown,
   data,
   preview,
-  photos,
 }: {
   breakdown: Breakdown | ThinBreakdown;
   data: BrainData;
   preview: MatchPreview | undefined;
-  photos: Map<string, string>;
 }) {
   const { match } = breakdown;
   const opponentName = match.opponent?.name ?? "";
@@ -226,15 +263,6 @@ function FixturePanel({
 
   const { barca, opponent, keys, competitionId } = breakdown;
   const opponentId = match.opponent?.id ?? "";
-  const rows: BoardRow[] = METRICS.map((metric) => ({
-    metric: metric.key,
-    barca: barca.ranks?.get(metric.key),
-    opponent: opponent.ranks?.get(metric.key),
-  }));
-  const sides = [
-    { label: <T k="brain.side.barca" />, profile: barca.profile },
-    { label: <Team name={opponentName} />, profile: opponent.profile },
-  ];
 
   return (
     <div className="br-match">
@@ -267,8 +295,9 @@ function FixturePanel({
         />
       </header>
 
+      <Matchup barca={barca} opponent={opponent} name={opponentName} crest={match.opponent?.logoUrl ?? null} />
+
       <div className="br-lead">
-        <Read preview={preview} />
         <section className="br-keys">
           <h3 className="br-block-title">
             <T k="brain.keys.title" />
@@ -298,174 +327,77 @@ function FixturePanel({
               ))}
             </ol>
           )}
+          {opponent.scorers.length > 0 && (
+            <div className="dz-danger">
+              <h4>
+                <WithTeam k="dossier.next.danger" opponent={opponentName} />
+              </h4>
+              <ul>
+                {opponent.scorers.map((scorer) => (
+                  <li key={scorer.name}>
+                    <Person name={scorer.name} />
+                    <b>
+                      {scorer.goals === 1 ? <T k="brain.scorers.goalsOne" /> : <T k="brain.scorers.goals" vars={{ goals: scorer.goals }} />}
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
-      </div>
-
-      <div className="br-grid">
-        <Block title={<T k="brain.board.title" />} note={<T k="brain.board.note" />} wide>
-          <RankBoard rows={rows} opponent={opponentName} opponentCrest={match.opponent?.logoUrl ?? null} />
-        </Block>
-        <Block
-          title={<T k="brain.halves.title" />}
-          note={<T k="brain.halves.perMatch" />}
-        >
-          <HalvesMatchup barca={barca.profile} opponent={opponent.profile} name={opponentName} />
-        </Block>
-        <Block title={<T k="brain.ht.title" />} note={<T k="brain.ht.note" />}>
-          <AfterHalfTime sides={sides} />
-          <WdlKey />
-        </Block>
-        <Block title={<T k="brain.record.title" />} note={<T k="brain.record.note" />}>
-          <Records sides={sides} marked={{ 0: match.isHome ? "home" : "away", 1: match.isHome ? "away" : "home" }} />
-        </Block>
-        <Block title={<T k="brain.scorers.title" />}>
-          <div className="br-scorer-sides">
-            <div>
-              <p className="br-scorer-team">
-                <T k="brain.side.barca" />
-              </p>
-              <Scorers scorers={barca.scorers} teamGoals={barca.profile.overall.goalsFor} photos={photos} />
-            </div>
-            <div>
-              <p className="br-scorer-team">
-                <Team name={opponentName} />
-              </p>
-              <Scorers scorers={opponent.scorers} teamGoals={opponent.profile.overall.goalsFor} tone="opponent" />
-            </div>
-          </div>
-        </Block>
+        <Read preview={preview} />
       </div>
     </div>
   );
 }
 
-/* ---------- Barça, read the same way ---------- */
-
-function RankList({ ranks }: { ranks: Rank[] }) {
+/** Where the match will be decided: the measures on which the two teams are furthest apart. */
+function Matchup({ barca, opponent, name, crest }: { barca: SideView; opponent: SideView; name: string; crest: string | null }) {
+  const rows = METRICS.flatMap((metric) => {
+    const ours = barca.ranks?.get(metric.key);
+    const theirs = opponent.ranks?.get(metric.key);
+    return ours && theirs ? [{ metric: metric.key, ours, theirs, apart: Math.abs(standingOf(ours) - standingOf(theirs)) }] : [];
+  })
+    .sort((a, b) => b.apart - a.apart)
+    .slice(0, MATCHUP_ROWS_SHOWN);
+  if (rows.length === 0) return null;
   return (
-    <ul className="br-sw-list">
-      {ranks.map((rank) => (
-        <li key={rank.key}>
-          <span className="br-sw-name">
-            <MetricName metric={rank.key} />
-          </span>
-          <span className="br-sw-rank">
-            <RankText rank={rank} />
-          </span>
-          <span className="br-sw-value">
-            <MetricValue value={rank.value} format={rank.format} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Barça's top scorers as big photo cards, the goals counting up. */
-function StarCards({ scorers, teamGoals, photos }: { scorers: CompetitionScorer[]; teamGoals: number; photos: Map<string, string> }) {
-  return (
-    <ol className="br-stars">
-      {scorers.map((scorer, index) => (
-        <li key={scorer.name} className="br-star" style={{ "--i": index } as CSSProperties}>
-          <span className="br-star-photo">
-            <Face name={scorer.name} photo={photos.get(scorer.name) ?? null} size={168} />
-          </span>
-          <span className="br-star-goals" dir="ltr">
-            <CountUp text={String(scorer.goals)} />
-          </span>
-          <span className="br-star-name">
-            <Person name={scorer.name} />
-          </span>
-          <span className="br-star-share">
-            {scorer.goals === 1 ? (
-              <T k="brain.scorers.goalsOne" />
-            ) : (
-              <T k="brain.scorers.goals" vars={{ goals: scorer.goals }} />
-            )}
-            {" · "}
-            <T k="brain.scorers.share" vars={{ share: Math.round(teamGoals === 0 ? 0 : (scorer.goals / teamGoals) * 100) }} />
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function BarcaSection({
-  barca,
-  photos,
-}: {
-  barca: NonNullable<ReturnType<typeof buildBarcaView>>;
-  photos: Map<string, string>;
-}) {
-  const rows: BoardRow[] = METRICS.map((metric) => ({ metric: metric.key, barca: barca.ranks?.get(metric.key) }));
-  const sides = [{ label: <T k="brain.side.barca" />, profile: barca.profile }];
-  return (
-    <section className="br-barca" aria-labelledby="br-barca-title">
-      <div className="br-band" aria-hidden="true">
-        <Image src={MOMENTS.campNouBowl.src} alt="" fill sizes="100vw" className="br-band-photo" />
-      </div>
-      <header className="br-section-head">
-        <span className="br-section-crest" aria-hidden="true">
-          <Crest url={BARCA_CREST_URL} size={72} fit />
-        </span>
-        <h2 id="br-barca-title" className="br-section-title">
-          <T k="brain.barca.title" />
-        </h2>
-        <p className="br-lede">
-          <WithCompetition k="brain.barca.lede" competition={barca.competition} vars={{ played: barca.profile.overall.played }} />
-        </p>
-      </header>
-
-      <section className="br-stars-block" aria-labelledby="br-stars-title">
-        <h3 id="br-stars-title" className="br-block-title">
-          <T k="brain.scorers.title" />
-        </h3>
-        <StarCards scorers={barca.scorers} teamGoals={barca.profile.overall.goalsFor} photos={photos} />
-      </section>
-
-      <div className="br-sw">
-        <div className="br-sw-col" data-tone="edge">
-          <h3 className="br-block-title">
-            <T k="brain.sw.strengths" />
-          </h3>
-          {barca.strengths.length > 0 ? (
-            <RankList ranks={barca.strengths} />
-          ) : (
-            <p className="br-faint">
-              <T k="brain.sw.noStrength" vars={{ top: STRENGTH_TOP_RANK }} />
-            </p>
-          )}
-        </div>
-        <div className="br-sw-col" data-tone="watch">
-          <h3 className="br-block-title">
-            <T k="brain.sw.weak" />
-          </h3>
-          {barca.weakSpots.length > 0 ? (
-            <RankList ranks={barca.weakSpots} />
-          ) : barca.lowest ? (
-            <p className="br-faint">
-              <T k="brain.sw.noWeak" vars={{ rank: barca.lowest.rank, of: barca.lowest.of }} />
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="br-grid">
-        <Block title={<T k="brain.barca.ranks" />} note={<T k="brain.board.note" />} wide>
-          <RankBoard rows={rows} />
-        </Block>
-        <Block title={<T k="brain.halves.title" />} note={<T k="brain.halves.perMatch" />}>
-          <HalvesSolo profile={barca.profile} />
-        </Block>
-        <Block title={<T k="brain.ht.title" />} note={<T k="brain.ht.note" />}>
-          <AfterHalfTime sides={sides} />
-          <WdlKey />
-        </Block>
-        <Block title={<T k="brain.record.title" />} note={<T k="brain.record.noteBarca" />}>
-          <Records sides={sides} />
-        </Block>
-      </div>
+    <section className="dz-duel">
+      <h3 className="br-block-title">
+        <T k="dossier.next.duel" />
+      </h3>
+      <p className="dz-note">
+        <T k="dossier.next.duelNote" />
+      </p>
+      <ul>
+        {rows.map(({ metric, ours, theirs }) => (
+          <li key={metric}>
+            <h4>
+              <MetricName metric={metric} />
+            </h4>
+            {[
+              { who: "barca", rank: ours, label: <T k="brain.side.barca" />, url: BARCA_CREST_URL },
+              { who: "opponent", rank: theirs, label: <Team name={name} />, url: crest },
+            ].map((side) => (
+              <p key={side.who} className="dz-duel-row" data-who={side.who}>
+                <span className="dz-duel-team">
+                  <Crest url={side.url} size={20} fit />
+                  <span className="sr-only">{side.label}</span>
+                </span>
+                <span className="dz-duel-bar" aria-hidden="true">
+                  <i style={{ "--to": 0.06 + standingOf(side.rank) * 0.94 } as CSSProperties} />
+                </span>
+                <span className="dz-duel-value">
+                  <MetricValue value={side.rank.value} format={side.rank.format} />
+                  <small>
+                    <RankText rank={side.rank} />
+                  </small>
+                </span>
+              </p>
+            ))}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

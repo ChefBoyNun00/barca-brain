@@ -1,0 +1,1028 @@
+/* The dossier (Insights). Scoped to .dz, on top of the .br tokens in brain.css.
+   Barça is gold, the league or opponent is chalk. Logical properties, so Hebrew mirrors itself.
+   Scrolling stays smooth by moving only transform and opacity, with no blur and nothing pinned
+   but the chapter rail. */
+
+.dz {
+  --dz-top: 96px;
+  --dz-rail: 3.25rem;
+  --dz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Opening ---------- */
+
+.dz-hero {
+  padding-block: clamp(2.5rem, 9vw, 6rem) 1.5rem;
+}
+.dz-eyebrow {
+  margin-block-end: 0.75rem;
+  color: var(--barca-gold);
+  font-weight: 700;
+}
+.dz-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-block-start: 1.75rem;
+  border-block: 1px solid var(--br-line);
+  background: var(--br-line);
+}
+.dz-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 1rem 0.25rem;
+  background: var(--night);
+}
+.dz-figures dd {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 14vw, 5rem);
+  line-height: 1;
+  color: var(--barca-gold);
+  text-align: start;
+}
+[dir="rtl"] .dz-figures dd {
+  text-align: right;
+}
+.dz-figures dt {
+  color: var(--br-muted);
+  font-size: 0.9rem;
+}
+@media (min-width: 720px) {
+  .dz-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Chapter rail ---------- */
+
+.dz-rail {
+  position: sticky;
+  top: var(--dz-top);
+  z-index: 60;
+  margin-block-start: 1.5rem;
+  margin-inline: calc(50% - 50vw);
+  background: var(--night);
+  border-block-end: 1px solid var(--br-line);
+}
+.dz-rail ol {
+  display: flex;
+  gap: 0.4rem;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: 0.4rem clamp(1rem, 4vw, 2rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+.dz-rail a {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  color: var(--br-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 200ms var(--dz-ease),
+    color 200ms var(--dz-ease);
+}
+.dz-rail a[aria-current] {
+  background: var(--barca-gold);
+  color: var(--night);
+}
+
+/* ---------- Chapters ---------- */
+
+.dz-chapter {
+  scroll-margin-top: calc(var(--dz-top) + var(--dz-rail));
+  padding-block-start: clamp(3.5rem, 10vw, 6.5rem);
+}
+.dz-head {
+  position: relative;
+  isolation: isolate;
+  margin-block-end: 1.5rem;
+}
+/* A chapter with a photo opens on it: full width, the title standing on its lower edge. */
+.dz-head[data-photo] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: clamp(14rem, 42vw, 22rem);
+  margin-inline: calc(clamp(1rem, 4vw, 2rem) * -1);
+  padding: 1.25rem clamp(1rem, 4vw, 2rem);
+  overflow: hidden;
+}
+.dz-head-photo {
+  z-index: -2;
+  object-fit: cover;
+}
+.dz-head[data-photo]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(6 11 31 / 0.25), rgb(6 11 31 / 0.65) 55%, var(--night));
+}
+.dz-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 8vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.dz-note {
+  margin-block-start: 0.5rem;
+  max-inline-size: 60ch;
+  color: var(--br-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.dz-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  line-height: 1.1;
+}
+.dz-sub {
+  margin-block-start: 3rem;
+}
+.dz-verdict {
+  margin-block: 0.75rem 1.25rem;
+  max-inline-size: 28ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 5vw, 2.1rem);
+  line-height: 1.2;
+  color: var(--barca-gold);
+  text-wrap: balance;
+}
+.dz-split {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 900px) {
+  .dz-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 3rem;
+  }
+}
+.dz-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--tone, var(--br-edge)) 35%, transparent);
+  background: color-mix(in srgb, var(--tone, var(--br-edge)) 10%, transparent);
+}
+.dz-card[data-tone="watch"] {
+  --tone: var(--barca-gold);
+}
+.dz-card strong,
+.dz-card-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.dz-card-label {
+  color: var(--br-muted);
+  font-size: 0.85rem;
+}
+.dz-empty {
+  padding-block: 3rem;
+  color: var(--br-muted);
+}
+.dz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  margin-block-start: 0.75rem;
+  color: var(--br-muted);
+  font-size: 0.85rem;
+}
+.dz-legend span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.dz-legend span::before {
+  content: "";
+  inline-size: 0.9rem;
+  block-size: 0.55rem;
+  border-radius: 2px;
+}
+.dz-legend [data-mark="barca"]::before,
+.dz-legend [data-mark="line"]::before {
+  background: var(--barca-gold);
+}
+.dz-legend [data-mark="middle"]::before {
+  block-size: 0;
+  border-block-start: 2px dashed var(--br-opp);
+}
+.dz-legend [data-mark="press"]::before {
+  background: rgb(77 155 255 / 0.6);
+}
+.dz-legend [data-mark="space"]::before {
+  background: rgb(255 79 139 / 0.6);
+}
+
+/* ---------- Radar ---------- */
+
+.dz-radar-plot {
+  position: relative;
+  inline-size: min(100%, 24rem);
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+.dz-radar svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.dz-web {
+  fill: none;
+  stroke: var(--br-line);
+  stroke-width: 1;
+}
+.dz-web-middle {
+  fill: none;
+  stroke: var(--br-opp);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+.dz-radar-shape {
+  transform-origin: 150px 150px;
+  transition: transform 1100ms var(--dz-ease), opacity 500ms;
+}
+.dz-radar-shape polygon {
+  fill: rgb(237 187 0 / 0.28);
+  stroke: var(--barca-gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.dz-radar-shape circle {
+  fill: var(--barca-gold);
+  stroke: var(--night);
+  stroke-width: 2;
+}
+[data-armed]:not([data-seen]) .dz-radar-shape {
+  transform: scale(0.05);
+  opacity: 0;
+}
+.dz-axis {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  inline-size: 5rem;
+  translate: -50% -50%;
+  text-align: center;
+  line-height: 1.15;
+}
+.dz-axis b {
+  font-size: 0.78rem;
+}
+.dz-axis small {
+  font-size: 0.72rem;
+  color: var(--barca-gold);
+}
+.dz-axis small[data-low] {
+  color: var(--br-danger);
+}
+
+/* ---------- League map ---------- */
+
+.dz-map {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.dz-map-plot {
+  position: relative;
+  grid-column: 1 / -1;
+  block-size: clamp(20rem, 80vw, 32rem);
+  border: 1px solid var(--br-line);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(70% 70% at var(--dz-corner, 100%) 0%, rgb(237 187 0 / 0.14), transparent 70%), var(--br-card);
+  overflow: hidden;
+}
+[dir="rtl"] .dz-map-plot {
+  --dz-corner: 0%;
+}
+.dz-map-cross {
+  position: absolute;
+}
+.dz-map-cross[data-way="up"] {
+  inset-block: 0;
+  border-inline-start: 1px dashed var(--br-faint);
+}
+.dz-map-cross[data-way="across"] {
+  inset-inline: 0;
+  border-block-start: 1px dashed var(--br-faint);
+}
+.dz-map-corner {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.75rem;
+  color: var(--barca-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.dz-dot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  /* A box of its own centred on the point: a zero-sized one centres differently in Hebrew. */
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  margin-inline-start: -1.75rem;
+  margin-block-end: -1.75rem;
+  transition:
+    opacity 500ms var(--dz-ease) calc(var(--i) * 35ms),
+    scale 700ms var(--dz-ease) calc(var(--i) * 35ms);
+}
+.dz-dot > * {
+  flex: none;
+  max-inline-size: none;
+}
+.dz-dot[data-barca] {
+  z-index: 2;
+}
+.dz-dot[data-barca]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--barca-gold);
+  background: rgb(237 187 0 / 0.16);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dz-dot[data-barca]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--barca-gold);
+    pointer-events: none;
+    animation: dz-ping 2.4s ease-out infinite;
+  }
+}
+@keyframes dz-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+[data-armed]:not([data-seen]) .dz-dot {
+  opacity: 0;
+  scale: 0.3;
+}
+.dz-map-axis {
+  grid-column: 1 / -1;
+  color: var(--br-faint);
+  font-size: 0.78rem;
+}
+
+/* ---------- Title race ---------- */
+
+.dz-race-plot {
+  inline-size: 100%;
+  block-size: clamp(12rem, 44vw, 20rem);
+  overflow: visible;
+}
+/* Time runs the way the page is read. */
+[dir="rtl"] .dz-race-plot {
+  transform: scaleX(-1);
+}
+.dz-race-grid {
+  stroke: var(--br-line);
+  vector-effect: non-scaling-stroke;
+}
+.dz-race-line {
+  fill: none;
+  stroke: rgb(232 236 245 / 0.3);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dz-race-line[data-second] {
+  stroke: var(--br-opp);
+  stroke-width: 2;
+}
+.dz-race-line[data-barca] {
+  stroke: var(--barca-gold);
+  stroke-width: 4;
+}
+.dz-race-plot {
+  clip-path: inset(-8px -8px -8px -8px);
+  transition: clip-path 1600ms var(--dz-ease);
+}
+[data-armed]:not([data-seen]) .dz-race-plot {
+  clip-path: inset(-8px 100% -8px -8px);
+}
+.dz-race-key {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 0.75rem;
+  list-style: none;
+}
+.dz-race-key li {
+  display: grid;
+  grid-template-columns: auto 1.5rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.4rem;
+  border-block-end: 1px solid var(--br-line);
+}
+.dz-race-key li::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 2px;
+  background: rgb(232 236 245 / 0.3);
+}
+.dz-race-key li[data-second]::before {
+  background: var(--br-opp);
+}
+.dz-race-key li[data-barca]::before {
+  block-size: 4px;
+  background: var(--barca-gold);
+}
+
+/* ---------- Game plan ---------- */
+
+.dz-pitch {
+  inline-size: min(100%, 22rem);
+  margin-inline: auto;
+}
+.dz-pitch svg {
+  inline-size: 100%;
+}
+.dz-grass {
+  fill: #0c2a2a;
+}
+.dz-chalk * {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 0.4;
+}
+.dz-zone[data-zone="press"] {
+  fill: rgb(77 155 255 / 0.2);
+}
+.dz-zone[data-zone="space"] {
+  fill: rgb(255 79 139 / 0.18);
+}
+.dz-line {
+  stroke: var(--barca-gold);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 1.5;
+}
+.dz-man {
+  fill: var(--barca-gold);
+  stroke: #0c2a2a;
+  stroke-width: 0.6;
+  transition: transform 1200ms var(--dz-ease) calc(var(--i) * 40ms);
+}
+[data-armed]:not([data-seen]) .dz-man {
+  transform: translateY(var(--drop));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dz-zone {
+    animation: dz-breathe 3.2s ease-in-out infinite alternate;
+  }
+  .dz-zone[data-zone="space"] {
+    animation-delay: 1.6s;
+  }
+}
+@keyframes dz-breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dz-principles {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+.dz-principle {
+  --tone: var(--br-edge);
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+}
+.dz-principle[data-tone="danger"] {
+  --tone: var(--br-danger);
+}
+.dz-principle h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.dz-principle-body {
+  margin-block-start: 0.3rem;
+  color: var(--br-muted);
+  line-height: 1.5;
+}
+.dz-principle-proof {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--br-muted);
+}
+.dz-principle-proof b {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--tone);
+}
+
+/* ---------- Margins ---------- */
+
+.dz-margins {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.25rem, 1.5vw, 1rem);
+  list-style: none;
+  text-align: center;
+}
+.dz-margins li {
+  display: grid;
+  grid-template-rows: auto 10rem auto;
+  gap: 0.4rem;
+}
+.dz-margins b {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.dz-column {
+  position: relative;
+  border-block-end: 2px solid var(--br-line);
+}
+.dz-column i {
+  position: absolute;
+  inset-inline: 12%;
+  inset-block-end: 0;
+  block-size: calc(var(--to) * 100%);
+  border-radius: 4px 4px 0 0;
+  background: var(--br-win);
+  transform-origin: bottom;
+  transition: transform 900ms var(--dz-ease) calc(var(--i) * 90ms);
+}
+.dz-margins [data-kind="draw"] i {
+  background: var(--br-draw);
+}
+.dz-margins [data-kind="loss"] i {
+  background: var(--br-loss);
+}
+[data-armed]:not([data-seen]) .dz-column i {
+  transform: scaleY(0);
+}
+.dz-margin-name {
+  color: var(--br-muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+/* ---------- Halves ---------- */
+
+.dz-halves {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 1.25rem;
+}
+@media (min-width: 720px) {
+  .dz-halves {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.dz-halfbars h4 {
+  font-weight: 700;
+}
+.dz-halfrow {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+.dz-halfrow dt {
+  color: var(--br-muted);
+  font-size: 0.85rem;
+}
+.dz-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.2rem;
+}
+.dz-bar i {
+  display: block;
+  inline-size: calc(var(--to) * 100%);
+  block-size: 0.75rem;
+  border-radius: 999px;
+  background: rgb(232 236 245 / 0.35);
+  transform-origin: left;
+  transition: transform 1000ms var(--dz-ease);
+}
+[dir="rtl"] .dz-bar i,
+[dir="rtl"] .dz-duel-bar i,
+[dir="rtl"] .dz-player-share i {
+  transform-origin: right;
+}
+.dz-bar[data-who="barca"] i {
+  background: var(--barca-gold);
+}
+.dz-bar b {
+  font-size: 0.9rem;
+}
+.dz-bar[data-who="league"] b {
+  color: var(--br-muted);
+  font-weight: 500;
+}
+[data-armed]:not([data-seen]) :is(.dz-bar i, .dz-player-share i, .dz-flow-bar) {
+  transform: scaleX(0);
+}
+
+/* ---------- Half-time flow ---------- */
+
+.dz-flow {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1rem;
+  list-style: none;
+}
+.dz-flow li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+.dz-flow-name {
+  font-weight: 700;
+}
+.dz-flow-bar {
+  display: flex;
+  gap: 2px;
+  block-size: 2.25rem;
+  transform-origin: left;
+  transition: transform 1000ms var(--dz-ease) calc(var(--i) * 150ms);
+}
+[dir="rtl"] .dz-flow-bar {
+  transform-origin: right;
+}
+.dz-flow-bar i {
+  display: grid;
+  place-items: center;
+  flex-basis: 0;
+  min-inline-size: 1.75rem;
+  border-radius: 4px;
+  background: var(--br-win);
+  color: var(--night);
+  font-style: normal;
+  font-weight: 800;
+}
+.dz-flow-bar [data-result="drawn"] {
+  background: var(--br-draw);
+}
+.dz-flow-bar [data-result="lost"] {
+  background: var(--br-loss);
+}
+.dz-flow-words {
+  grid-column: 2;
+  color: var(--br-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Pain points ---------- */
+
+.dz-pains {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .dz-pains {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+}
+.dz-pain {
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgb(255 79 139 / 0.35);
+  background: linear-gradient(to bottom, rgb(255 79 139 / 0.14), rgb(255 79 139 / 0.04));
+  transition:
+    opacity 600ms var(--dz-ease) calc(var(--i) * 120ms),
+    transform 800ms var(--dz-ease) calc(var(--i) * 120ms);
+}
+[data-armed]:not([data-seen]) .dz-pain {
+  opacity: 0;
+  transform: translateY(2rem);
+}
+.dz-pain-rank {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--br-danger);
+  text-align: end;
+  float: inline-end;
+}
+.dz-pain-rank small {
+  font-size: 1.25rem;
+  color: var(--br-faint);
+}
+.dz-pain h3 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.dz-target {
+  clear: both;
+  margin-block-start: 1rem;
+}
+.dz-target div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--br-line);
+}
+.dz-target dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dz-target dd {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.dz-target [data-who="best"] {
+  color: var(--br-win);
+}
+
+.dz-depend {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  margin-block-start: 0.75rem;
+}
+.dz-depend-figure {
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  line-height: 1;
+  color: var(--barca-gold);
+}
+
+.dz-defeats {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  list-style: none;
+}
+.dz-defeat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--br-line);
+  background: var(--br-card);
+}
+.dz-defeat .dz-note {
+  margin-block-start: 0.1rem;
+  font-size: 0.8rem;
+}
+.dz-defeat-team {
+  font-weight: 800;
+}
+.dz-defeat-score {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--br-loss);
+}
+
+/* ---------- Match-winners ---------- */
+
+.dz-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .dz-players {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.dz-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0.75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--br-line);
+  background: radial-gradient(90% 55% at 50% 0%, rgb(0 77 152 / 0.45), transparent), var(--br-card);
+  text-align: center;
+  transition:
+    opacity 600ms var(--dz-ease) calc(var(--i) * 80ms),
+    transform 800ms var(--dz-ease) calc(var(--i) * 80ms);
+}
+.dz-player[data-lead] {
+  grid-column: 1 / -1;
+  border-color: rgb(237 187 0 / 0.55);
+  background: radial-gradient(80% 70% at 50% 0%, rgb(165 0 68 / 0.6), transparent), var(--br-card);
+}
+@media (min-width: 720px) {
+  .dz-player[data-lead] {
+    grid-column: auto;
+  }
+}
+[data-armed]:not([data-seen]) .dz-player {
+  opacity: 0;
+  transform: translateY(2rem);
+}
+.dz-player-photo {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(5.5rem, 28vw, 10rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid rgb(237 187 0 / 0.6);
+}
+.dz-player[data-lead] .dz-player-photo {
+  inline-size: clamp(8rem, 40vw, 10.5rem);
+}
+.dz-player-photo > * {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  object-fit: cover;
+}
+.dz-player h3 {
+  margin-block-start: 0.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.dz-player-goals {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--br-muted);
+  font-size: 0.85rem;
+}
+.dz-player-goals b {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1.1;
+  color: var(--barca-gold);
+}
+.dz-player-share {
+  align-self: stretch;
+  block-size: 0.35rem;
+  margin-block: 0.25rem;
+  border-radius: 999px;
+  background: var(--br-line);
+  overflow: hidden;
+}
+.dz-player-share i {
+  display: block;
+  inline-size: calc(var(--to) * 100%);
+  block-size: 100%;
+  background: var(--barca-gold);
+  transform-origin: left;
+  transition: transform 1100ms var(--dz-ease) calc(var(--i) * 80ms);
+}
+.dz-player .dz-note {
+  margin-block-start: 0.2rem;
+  font-size: 0.78rem;
+}
+
+/* ---------- Europe ---------- */
+
+.dz-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.dz-table th,
+.dz-table td {
+  padding: 0.8rem 0.4rem;
+  border-block-end: 1px solid var(--br-line);
+  text-align: center;
+}
+.dz-table tbody th {
+  text-align: start;
+  font-weight: 500;
+  color: var(--br-muted);
+}
+.dz-table thead th {
+  color: var(--br-muted);
+  font-size: 0.85rem;
+}
+.dz-table tbody td {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+/* ---------- Next matches: the duel ---------- */
+
+.dz-duel {
+  margin-block-start: 1.5rem;
+}
+.dz-duel ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .dz-duel ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.dz-duel li {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--br-card);
+  border: 1px solid var(--br-line);
+}
+.dz-duel h4 {
+  font-weight: 800;
+}
+.dz-duel-row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) 7rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-start: 0.6rem;
+}
+.dz-duel-bar {
+  block-size: 0.7rem;
+  border-radius: 999px;
+  background: var(--br-line);
+  overflow: hidden;
+}
+.dz-duel-bar i {
+  display: block;
+  inline-size: calc(var(--to) * 100%);
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--br-opp);
+  transform-origin: left;
+}
+.dz-duel-row[data-who="barca"] .dz-duel-bar i {
+  background: var(--barca-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-panel:not([hidden]) .dz-duel-bar i {
+    animation: dz-grow 900ms var(--dz-ease) both;
+  }
+}
+@keyframes dz-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.dz-duel-value {
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dz-duel-value small {
+  color: var(--br-faint);
+  font-weight: 500;
+}
+.dz-danger {
+  margin-block-start: 1.25rem;
+}
+.dz-danger h4 {
+  font-weight: 800;
+}
+.dz-danger li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--br-line);
+}
+.dz-danger ul {
+  list-style: none;
+}

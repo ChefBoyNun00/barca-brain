@@ -5,10 +5,11 @@ import { SiteNav } from "@/components/SiteNav";
 import { BrainPage } from "@/features/insights/brain/BrainPage";
 import "@/features/insights/insights.css";
 import "@/features/insights/brain/brain.css";
+import "@/features/insights/brain/dossier.css";
 
 export const metadata: Metadata = {
   title: "Insights · Barça Brain",
-  description: "Barça's next matches broken down from every result this season, and where this Barça is strong and weak.",
+  description: "Who this Barça is: identity, game plan, pain points, match-winners and the next opponents, from every result this season.",
 };
 
 export default function InsightsRoute() {

@@ -63,3 +63,17 @@ export const SCORERS_SHOWN = 3;
 
 /** Previews are rewritten when their numbers change, at most this many per run. */
 export const PREVIEWS_PER_RUN = 3;
+
+/* ---------- The dossier (Barça's own file) ---------- */
+
+/** Teams in the title race chart, Barça included. */
+export const DOSSIER_RACE_TEAMS = 4;
+/** A league rank below this is a "pain point": others clearly do it better. */
+export const DOSSIER_GAP_RANK = 4;
+export const DOSSIER_GAPS_SHOWN = 3;
+/** Barça scorers shown with their photos. */
+export const DOSSIER_PLAYERS_SHOWN = 6;
+/** One player with at least this share of the goals is called out as a risk. */
+export const DOSSIER_DEPENDENCE_SHARE = 0.3;
+/** Rows in a match's "where it will be decided" comparison. */
+export const MATCHUP_ROWS_SHOWN = 4;

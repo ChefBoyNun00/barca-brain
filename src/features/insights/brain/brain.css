@@ -73,8 +73,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .br-stage-photo {
-    animation: br-drift 32s ease-in-out infinite alternate;
-  }
+      animation: br-drift 32s ease-in-out infinite alternate;
+    }
 }
 @keyframes br-drift {
   from {
@@ -100,14 +100,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .br-title,
   .br-hero .br-lede {
-    animation: br-rise 900ms var(--br-in) both;
-  }
+      animation: br-rise 900ms var(--br-in) both;
+    }
   .br-hero .br-lede {
-    animation-delay: 120ms;
-  }
+      animation-delay: 120ms;
+    }
   .br-tabs {
-    animation: br-rise 900ms var(--br-in) 220ms both;
-  }
+      animation: br-rise 900ms var(--br-in) 220ms both;
+    }
 }
 .br-lede {
   margin-block-start: 1rem;
@@ -231,20 +231,20 @@
 /* The authored moment: each crest walks in from its own side when the match opens. */
 @media (prefers-reduced-motion: no-preference) {
   .br-panel:not([hidden]) .br-side .br-side-crest {
-    animation: br-walk-in 1000ms var(--br-in) both;
-  }
+      animation: br-walk-in 1000ms var(--br-in) both;
+    }
   .br-panel:not([hidden]) .br-side[data-from="start"] .br-side-crest {
-    --from: calc(-60px * var(--br-dir));
-    --tilt: calc(-10deg * var(--br-dir));
-  }
+      --from: calc(-60px * var(--br-dir));
+      --tilt: calc(-10deg * var(--br-dir));
+    }
   .br-panel:not([hidden]) .br-side[data-from="end"] .br-side-crest {
-    --from: calc(60px * var(--br-dir));
-    --tilt: calc(10deg * var(--br-dir));
-    animation-delay: 90ms;
-  }
+      --from: calc(60px * var(--br-dir));
+      --tilt: calc(10deg * var(--br-dir));
+      animation-delay: 90ms;
+    }
   .br-panel:not([hidden]) .br-matchup-mid {
-    animation: br-rise 800ms var(--br-in) 250ms both;
-  }
+      animation: br-rise 800ms var(--br-in) 250ms both;
+    }
 }
 @keyframes br-walk-in {
   from {
@@ -270,20 +270,20 @@
 }
 @media (max-width: 640px) {
   .br-matchup {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1rem 0.5rem;
-    padding-inline: 0.75rem;
-  }
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem 0.5rem;
+      padding-inline: 0.75rem;
+    }
   .br-matchup-mid {
-    grid-column: 1 / -1;
-    order: 3;
-    padding-block-start: 0.75rem;
-    border-block-start: 1px solid var(--br-line);
-  }
+      grid-column: 1 / -1;
+      order: 3;
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid var(--br-line);
+    }
   .br-side .ins-crests {
-    --crest: 24px;
-    gap: 0.2rem;
-  }
+      --crest: 24px;
+      gap: 0.2rem;
+    }
 }
 .br-side-name {
   font-family: var(--font-display);
@@ -317,9 +317,9 @@
 }
 @media (min-width: 960px) {
   .br-lead {
-    grid-template-columns: 1.15fr 1fr;
-    align-items: start;
-  }
+      grid-template-columns: 1.15fr 1fr;
+      align-items: start;
+    }
 }
 .br-read {
   padding: clamp(1.25rem, 3vw, 1.75rem);
@@ -458,393 +458,10 @@
   margin-block-start: 0.15rem;
   line-height: 1.45;
 }
-
-/* ---------- Blocks ---------- */
-
-.br-grid {
-  display: grid;
-  gap: 1rem;
-  margin-block-start: 1.5rem;
-}
-@media (min-width: 768px) {
-  .br-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .br-block[data-wide] {
-    grid-column: 1 / -1;
-  }
-}
-.br-block {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border-radius: var(--radius-lg);
-  background: var(--br-card);
-  border: 1px solid var(--br-line);
-  min-inline-size: 0;
-}
 .br-block-title {
   font-family: var(--font-display);
   font-size: 1.2rem;
   line-height: 1.15;
-}
-.br-block-note {
-  margin-block: 0.3rem 1rem;
-  color: var(--br-faint);
-  font-size: 0.8rem;
-  line-height: 1.45;
-}
-
-/* ---------- Rank board ---------- */
-
-.br-legend {
-  display: flex;
-  gap: 1.25rem;
-  margin-block-end: 0.75rem;
-  font-size: 0.8rem;
-  color: var(--br-muted);
-}
-.br-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.br-legend-item[data-side="barca"] {
-  color: var(--br-barca);
-}
-.br-board-rows {
-  display: grid;
-  gap: 0.15rem;
-  list-style: none;
-}
-.br-board-row {
-  display: grid;
-  grid-template-columns: minmax(8rem, 13rem) 1fr minmax(7rem, auto);
-  align-items: center;
-  gap: 0.75rem;
-  padding-block: 0.45rem;
-  border-block-end: 1px solid var(--br-line);
-  font-size: 0.85rem;
-}
-.br-board-row:last-child {
-  border-block-end: 0;
-}
-.br-board-label {
-  color: var(--br-muted);
-}
-.br-track {
-  position: relative;
-  margin-block: 0.45rem;
-  block-size: 0.5rem;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(to right, rgb(60 207 142 / 0.22), rgb(255 255 255 / 0.05) 50%, rgb(255 90 110 / 0.2));
-}
-[dir="rtl"] .br-track {
-  background: linear-gradient(to left, rgb(60 207 142 / 0.22), rgb(255 255 255 / 0.05) 50%, rgb(255 90 110 / 0.2));
-}
-/* A club's crest on a small disc, riding the line to its rank. */
-.br-marker {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: calc(var(--at) * (100% - 1.9rem));
-  display: grid;
-  place-items: center;
-  inline-size: 1.9rem;
-  block-size: 1.9rem;
-  margin-block-start: -0.95rem;
-  border-radius: 50%;
-  background: var(--night);
-  border: 2px solid var(--br-barca);
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.5);
-}
-.br-marker[data-side="opponent"] {
-  border-color: var(--br-opp);
-}
-.br-marker img {
-  inline-size: 1.15rem !important;
-  block-size: 1.15rem !important;
-  object-fit: contain;
-}
-.br-board-ranks {
-  display: grid;
-  justify-items: end;
-  font-size: 0.8rem;
-  line-height: 1.3;
-}
-.br-board-ranks [data-side="barca"] {
-  color: var(--br-barca);
-}
-.br-board-ranks [data-side="opponent"] {
-  color: var(--br-opp);
-}
-.br-board-value {
-  color: var(--br-faint);
-}
-@media (max-width: 640px) {
-  .br-board-row {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "label"
-      "track"
-      "ranks";
-    row-gap: 0.3rem;
-  }
-  .br-board-label {
-    grid-area: label;
-    color: var(--br-ink);
-    font-weight: 600;
-  }
-  .br-board-ranks {
-    grid-area: ranks;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-  }
-  .br-track {
-    grid-area: track;
-  }
-}
-
-/* The crests race out to their ranks as each line scrolls into view (on load where the
-   browser has no scroll timelines). */
-@media (prefers-reduced-motion: no-preference) {
-  .br-panel:not([hidden]) .br-marker,
-  .br-barca .br-marker {
-    animation: br-run 900ms var(--br-in) both;
-    animation-delay: calc(var(--i) * 35ms);
-  }
-  @supports (animation-timeline: view()) {
-    .br-panel:not([hidden]) .br-marker,
-    .br-barca .br-marker {
-      animation-duration: auto;
-      animation-delay: 0s;
-      animation-timeline: view();
-      animation-range: entry 20% cover 40%;
-    }
-  }
-}
-@keyframes br-run {
-  from {
-    inset-inline-start: 0;
-    rotate: calc(-360deg * var(--br-dir));
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-}
-
-/* ---------- Goals by half ---------- */
-
-.br-halves {
-  display: grid;
-  gap: 1.25rem;
-}
-.br-halfpair-title {
-  font-size: 0.85rem;
-  font-weight: 700;
-  margin-block-end: 0.5rem;
-}
-.br-halfpair-rows {
-  display: grid;
-  gap: 0.5rem;
-}
-.br-halfpair-rows > div {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  gap: 0.75rem;
-  align-items: center;
-}
-.br-halfpair-rows dt {
-  font-size: 0.8rem;
-  color: var(--br-faint);
-}
-.br-halfpair-rows dd {
-  display: grid;
-  gap: 0.25rem;
-}
-.br-hbar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  block-size: 1.1rem;
-  inline-size: max(calc(var(--w) * 100%), 2.25rem);
-  padding-inline: 0.4rem;
-  border-radius: var(--radius-xs);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--night);
-}
-.br-halfpair[data-tone="barca"] .br-hbar[data-side="a"],
-.br-halfpair[data-tone="opponent"] .br-hbar[data-side="b"] {
-  background: var(--br-barca);
-}
-.br-halfpair[data-tone="barca"] .br-hbar[data-side="b"],
-.br-halfpair[data-tone="opponent"] .br-hbar[data-side="a"] {
-  background: var(--br-opp);
-}
-
-/* ---------- Tables: after half-time, records ---------- */
-
-.br-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-.br-table th,
-.br-table td {
-  padding: 0.5rem 0.4rem;
-  text-align: start;
-  border-block-end: 1px solid var(--br-line);
-  vertical-align: middle;
-}
-.br-table thead th {
-  font-weight: 700;
-  color: var(--br-muted);
-  font-size: 0.8rem;
-}
-.br-table tbody th {
-  font-weight: 500;
-  color: var(--br-muted);
-}
-.br-table tr:last-child > * {
-  border-block-end: 0;
-}
-.br-wdl-bar {
-  display: flex;
-  inline-size: 100%;
-  min-inline-size: 6rem;
-  block-size: 1.25rem;
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-}
-.br-wdl-part {
-  flex: var(--n) 1 0;
-  display: grid;
-  place-items: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--night);
-  min-inline-size: 1.1rem;
-}
-.br-wdl-part[data-outcome="W"],
-.br-wdl-key [data-outcome="W"]::before {
-  background: var(--br-win);
-}
-.br-wdl-part[data-outcome="D"],
-.br-wdl-key [data-outcome="D"]::before {
-  background: var(--br-draw);
-}
-.br-wdl-part[data-outcome="L"],
-.br-wdl-key [data-outcome="L"]::before {
-  background: var(--br-loss);
-}
-.br-wdl-none {
-  color: var(--br-faint);
-  font-size: 0.8rem;
-}
-.br-wdl-key {
-  display: flex;
-  gap: 1rem;
-  margin-block-start: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--br-faint);
-}
-.br-wdl-key span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.br-wdl-key span::before {
-  content: "";
-  inline-size: 0.6rem;
-  block-size: 0.6rem;
-  border-radius: 2px;
-}
-.br-record-wdl {
-  white-space: nowrap;
-}
-.br-records td[data-marked] {
-  background: rgb(237 187 0 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(237 187 0 / 0.45);
-}
-.br-record-wdl {
-  font-weight: 700;
-  margin-inline-end: 0.5rem;
-}
-.br-record-ppg {
-  display: block;
-  color: var(--br-faint);
-  font-size: 0.75rem;
-}
-
-/* ---------- Scorers ---------- */
-
-.br-scorer-sides {
-  display: grid;
-  gap: 1.25rem;
-}
-@media (min-width: 480px) {
-  .br-scorer-sides {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.br-scorer-team {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--br-muted);
-  margin-block-end: 0.5rem;
-}
-.br-scorers {
-  display: grid;
-  gap: 0.6rem;
-  list-style: none;
-}
-.br-scorers li {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    "face name goals"
-    "face share share"
-    "face bar bar";
-  align-items: center;
-  gap: 0.1rem 0.75rem;
-  font-size: 0.85rem;
-}
-.br-scorer-face {
-  grid-area: face;
-}
-.br-scorer-face .ins-face {
-  box-shadow: 0 0 0 2px var(--night), 0 0 0 3px rgb(237 187 0 / 0.55);
-}
-.br-scorer-name {
-  grid-area: name;
-  font-weight: 700;
-}
-.br-scorer-goals {
-  grid-area: goals;
-  text-align: end;
-}
-.br-scorer-share {
-  grid-area: share;
-  color: var(--br-faint);
-  font-size: 0.75rem;
-}
-.br-scorer-bar {
-  grid-area: bar;
-  block-size: 0.3rem;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(
-    to right,
-    var(--barca-gold) calc(var(--share) * 100%),
-    rgb(255 255 255 / 0.08) calc(var(--share) * 100%)
-  );
-}
-[dir="rtl"] .br-scorer-bar {
-  background: linear-gradient(
-    to left,
-    var(--barca-gold) calc(var(--share) * 100%),
-    rgb(255 255 255 / 0.08) calc(var(--share) * 100%)
-  );
 }
 
 /* ---------- Thin panel ---------- */
@@ -857,121 +474,16 @@
   text-align: center;
 }
 
-/* ---------- Barça's section ---------- */
-
-.br-barca {
-  margin-block-start: clamp(3rem, 8vw, 5rem);
-  padding-block-start: clamp(2rem, 5vw, 3rem);
-  border-block-start: 1px solid var(--br-line);
-}
-.br-section-head {
-  max-inline-size: 46rem;
-}
-.br-section-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 5vw, 3rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.br-sw {
-  display: grid;
-  gap: 1rem;
-  margin-block-start: 1.5rem;
-}
-@media (min-width: 768px) {
-  .br-sw {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.br-sw-col {
-  --tone: var(--br-edge);
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--tone) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
-}
-.br-sw-col[data-tone="watch"] {
-  --tone: var(--br-watch);
-}
-.br-sw-col .br-block-title {
-  color: var(--tone);
-}
-.br-sw-list {
-  display: grid;
-  gap: 0.6rem;
-  margin-block-start: 0.75rem;
-  list-style: none;
-}
-.br-sw-list li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.1rem 0.75rem;
-}
-.br-sw-name {
-  font-weight: 700;
-}
-.br-sw-rank {
-  text-align: end;
-  color: var(--tone);
-  font-weight: 700;
-}
-.br-sw-value {
-  color: var(--br-faint);
-  font-size: 0.8rem;
-}
-.br-sw-col .br-faint {
-  margin-block-start: 0.75rem;
-}
-
-/* ---------- Bars that grow in as they come into view ---------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .br-hbar,
-    .br-wdl-bar,
-    .br-scorer-bar {
-      animation: br-grow auto var(--br-in) both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 35%;
-    }
-    [dir="rtl"] .br-hbar,
-    [dir="rtl"] .br-wdl-bar,
-    [dir="rtl"] .br-scorer-bar {
-      animation-name: br-grow-rtl;
-    }
-  }
-}
-@keyframes br-grow {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes br-grow-rtl {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
 /* ---------- Blocks rise in as they scroll into view ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .br-block,
     .br-key,
-    .br-read,
-    .br-sw-col,
-    .br-star {
-      animation: br-rise auto var(--br-in) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
+    .br-read {
+          animation: br-rise auto var(--br-in) both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 55%;
+        }
   }
 }
 @keyframes br-rise {
@@ -1021,8 +533,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .br-count-digits {
-    animation: br-roll 420ms var(--br-in);
-  }
+      animation: br-roll 420ms var(--br-in);
+    }
 }
 @keyframes br-roll {
   from {
@@ -1031,190 +543,7 @@
     filter: blur(3px);
   }
 }
-
-/* ---------- Barça's scorers as photo cards ---------- */
-
-.br-stars-block {
-  margin-block-start: 1.5rem;
-}
-.br-stars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.6rem, 2vw, 1.25rem);
-  margin-block-start: 0.9rem;
-  list-style: none;
-}
-.br-star {
-  position: relative;
-  display: grid;
-  align-content: end;
-  min-inline-size: 0;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  isolation: isolate;
-  aspect-ratio: 4 / 5;
-  background: linear-gradient(160deg, rgb(77 155 255 / 0.25), rgb(209 25 94 / 0.25));
-  border: 1px solid var(--br-line);
-  padding: clamp(0.6rem, 2vw, 1.1rem);
-  box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.8);
-}
-.br-star-photo {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-.br-star-photo .ins-face {
-  inline-size: 100% !important;
-  block-size: 100% !important;
-  border-radius: 0;
-  object-position: center 15%;
-  transition: transform 700ms var(--br-in);
-}
-.br-star-photo .ins-face-initials {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 9vw, 4.5rem) !important;
-  color: rgb(255 255 255 / 0.25);
-  background: transparent;
-}
-.br-star::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to bottom, transparent 35%, rgb(6 11 31 / 0.6) 62%, rgb(6 11 31 / 0.96));
-}
-.br-star:hover .ins-face {
-  transform: scale(1.06);
-}
-.br-star-goals {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 8vw, 4.5rem);
-  line-height: 0.9;
-  color: var(--barca-gold);
-  text-shadow: 0 4px 18px rgb(0 0 0 / 0.5);
-}
-.br-star-name {
-  margin-block-start: 0.25rem;
-  font-weight: 800;
-  font-size: clamp(0.85rem, 2.4vw, 1.1rem);
-  line-height: 1.15;
-}
-.br-star-share {
-  margin-block-start: 0.15rem;
-  font-size: clamp(0.65rem, 2vw, 0.8rem);
-  color: var(--br-muted);
-}
-@media (max-width: 480px) {
-  .br-star-share {
-    display: none;
-  }
-}
-
-/* ---------- Barça's section: the bowl behind its heading ---------- */
-
-.br-barca {
-  position: relative;
-  isolation: isolate;
-}
-.br-band {
-  position: absolute;
-  z-index: -1;
-  inset-block-start: 0;
-  left: 50%;
-  margin-left: -50vw;
-  width: 100vw;
-  block-size: clamp(18rem, 40vw, 26rem);
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, black 25%, black 50%, transparent);
-}
-.br-band-photo {
-  object-fit: cover;
-  opacity: 0.35;
-  filter: saturate(0.8);
-}
-.br-section-crest {
-  display: block;
-  inline-size: 4.5rem;
-  block-size: 4.5rem;
-  margin-block-end: 1rem;
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.5));
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .br-section-crest {
-      animation: br-spin-in auto var(--br-in) both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 30%;
-    }
-  }
-}
-@keyframes br-spin-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6) rotate(-25deg);
-  }
-}
-
-/* ---------- Broadcast ticker ---------- */
-
-.br-ticker {
-  /* Edge to edge in both directions of reading. */
-  margin-inline: calc(50% - 50vw);
-  overflow: hidden;
-  border-block-end: 1px solid rgb(237 187 0 / 0.35);
-  background: rgb(6 11 31 / 0.72);
-  backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-}
-.br-ticker-belt {
-  display: flex;
-  inline-size: max-content;
-}
-.br-ticker-run {
-  display: flex;
-  flex: none;
-  list-style: none;
-}
-.br-ticker-run li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.65rem 1.25rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.br-ticker-run li::after {
-  content: "";
-  inline-size: 0.35rem;
-  block-size: 0.35rem;
-  margin-inline-start: 1.95rem;
-  border-radius: 50%;
-  background: var(--barca-gold);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .br-ticker-belt {
-    animation: br-belt var(--seconds) linear infinite;
-  }
-  .br-ticker:hover .br-ticker-belt {
-    animation-play-state: paused;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .br-ticker {
-    overflow-x: auto;
-  }
-  .br-ticker-run[aria-hidden] {
-    display: none;
-  }
-}
 /* One copy's width, towards the start of the line: left in English, right in Hebrew. */
-@keyframes br-belt {
-  to {
-    transform: translateX(calc(-50% * var(--br-dir)));
-  }
-}
 
 /* ---------- The season's heartbeat ---------- */
 
@@ -1374,20 +703,20 @@
 @media (prefers-reduced-motion: no-preference) {
   .br-pulse-trace,
   .br-pulse-glow {
-    stroke-dasharray: 1;
-    animation: br-trace 3.2s linear 400ms both;
-  }
+      stroke-dasharray: 1;
+      animation: br-trace 3.2s linear 400ms both;
+    }
   /* Each beat lights up as the line reaches it. */
-  .br-pulse-beat::after {
-    animation: br-pop 420ms var(--br-in) both;
-    animation-delay: calc(400ms + var(--x) * 3.2s);
-  }
+    .br-pulse-beat::after {
+      animation: br-pop 420ms var(--br-in) both;
+      animation-delay: calc(400ms + var(--x) * 3.2s);
+    }
   .br-pulse-now {
-    animation: br-lub-dub 1.5s ease-in-out 3.4s infinite;
-  }
+      animation: br-lub-dub 1.5s ease-in-out 3.4s infinite;
+    }
   .br-pulse-now::after {
-    animation: br-ripple 1.5s ease-out 3.4s infinite;
-  }
+      animation: br-ripple 1.5s ease-out 3.4s infinite;
+    }
 }
 @keyframes br-trace {
   from {
@@ -1445,8 +774,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .br-panel:not([hidden]) .br-matchup::after {
-    animation: br-beam 1500ms cubic-bezier(0.4, 0, 0.2, 1) 500ms both;
-  }
+      animation: br-beam 1500ms cubic-bezier(0.4, 0, 0.2, 1) 500ms both;
+    }
 }
 @keyframes br-beam {
   to {
