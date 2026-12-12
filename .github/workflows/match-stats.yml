@@ -1,10 +1,7 @@
 name: Match stats
 
 on:
-  schedule:
-    # Every hour, off the hour (GitHub delays jobs most at the top of each hour). A run with
-    # nothing new costs one FotMob request; after a match it fetches that match's numbers.
-    - cron: "41 * * * *"
+  # No schedule: FotMob refuses our requests, and no page reads these numbers now.
   workflow_dispatch: # adds a "Run workflow" button for manual runs
 
 # Never let two runs overlap: they would write the same rows.

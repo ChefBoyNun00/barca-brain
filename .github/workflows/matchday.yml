@@ -1,8 +1,10 @@
-name: Matchday Room
+name: After match
 
 on:
   schedule:
-    # Every 15 minutes, so a lineup announced an hour before kickoff shows up in time.
+    # Every 15 minutes, so the result and table appear soon after full time.
+    # The Matchday Room step (FotMob) is gone while FOTMOB_SHOWN is off: FotMob refuses us.
+    # To bring it back, run `npm run matchday` here again.
     # Off the hour because GitHub delays jobs most at the top of each hour.
     - cron: "4,19,34,49 * * * *"
   workflow_dispatch: # adds a "Run workflow" button for manual runs
@@ -27,15 +29,10 @@ jobs:
           cache: npm
       # Scripts are skipped so the Supabase CLI binary is not downloaded: this job does not need it.
       - run: npm ci --ignore-scripts
-      - run: npm run matchday
-        env:
-          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
-          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
       # After a Barça league match, the result and the table, without waiting for the nightly
       # ingest. Most runs only check the database and stop; it calls the football API only when
-      # the table is missing a match. Runs even if the Matchday Room step failed.
+      # the table is missing a match.
       - run: npm run after-match
-        if: ${{ !cancelled() }}
         env:
           FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
