@@ -17,6 +17,10 @@ export const NEWS_MODEL = "claude-haiku-5-5";
 /** Everything put into Hebrew: the part Israeli readers see, where Haiku made real mistakes. */
 export const HEBREW_MODEL = "claude-sonnet-5-5";
 
+/** The Insights page's match previews: a few a day, read closely by fans, so Sonnet. */
+export const PREVIEW_MODEL = "claude-sonnet-5-5";
+export const PREVIEW_MAX_OUTPUT_TOKENS = 2_000;
+
 export const ASK_MAX_TOOL_ROUNDS = 6;
 export const ASK_MAX_OUTPUT_TOKENS = 4_000;
 export const ASK_MAX_MESSAGES = 12;

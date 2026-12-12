@@ -15,7 +15,8 @@
     "news-health": "node --env-file-if-exists=.env.local --import tsx scripts/news-health.ts",
     "matchday": "node --env-file-if-exists=.env.local --import tsx scripts/match-room.ts",
     "after-match": "node --env-file-if-exists=.env.local --import tsx scripts/after-match.ts",
-    "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts"
+    "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts",
+    "previews": "node --env-file-if-exists=.env.local --import tsx scripts/previews.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

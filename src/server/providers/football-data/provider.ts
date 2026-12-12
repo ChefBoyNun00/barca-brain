@@ -43,6 +43,17 @@ export function createFootballDataProvider(deps: RequestDeps): FootballProvider 
       );
       return mapScorers(raw);
     },
+
+    async getCompetitionFixtures(competitionId, season) {
+      // A competition's matches come back in the same shape as a team's, so the same schema and mapper apply.
+      const raw = await requestValidated(
+        `/v4/competitions/${competitionId}/matches`,
+        { season },
+        TeamFixturesSchema,
+        deps,
+      );
+      return mapFixtures(raw, season);
+    },
   };
 }
 

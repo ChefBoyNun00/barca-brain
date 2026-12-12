@@ -23,6 +23,8 @@ const RECORDED_BY_ENDPOINT: Record<string, string> = {
   "/v4/competitions/CL/standings": "standings-cl",
   "/v4/competitions/PD/scorers": "scorers-pd",
   "/v4/competitions/CL/scorers": "scorers-cl",
+  "/v4/competitions/PD/matches": "competition-matches-pd",
+  "/v4/competitions/CL/matches": "competition-matches-cl",
 };
 
 function recordedProvider(hooks: ProviderHooks, failingEndpoint?: string) {
@@ -57,6 +59,8 @@ const tableCounts = async () => ({
   stats: await count("player_season_stats"),
   standings: await count("standings"),
   externalIds: await count("external_ids"),
+  competitionMatches: await count("competition_matches"),
+  competitionScorers: await count("competition_scorers"),
 });
 
 const ingest = (
@@ -101,7 +105,7 @@ describe("runIngest", () => {
   it("stores every kind of data", async () => {
     const result = await ingest();
     expect(result.status).toBe("success");
-    expect(result.requestsUsed).toBe(6);
+    expect(result.requestsUsed).toBe(8);
 
     const counts = await tableCounts();
     expect(counts.competitions).toBe(2);
@@ -109,6 +113,25 @@ describe("runIngest", () => {
     expect(counts.standings).toBe(56);
     expect(counts.stats).toBe(21);
     expect(counts.squad).toBeGreaterThanOrEqual(31);
+  });
+
+  it("stores every match and scorer of each competition, all teams", async () => {
+    await ingest();
+    // 380 La Liga matches and 144 in the Champions League's league phase, in the recorded replies.
+    expect(await count("competition_matches")).toBe(524);
+    const { rows } = await pg.query<{ teams: number; finished: number; halfTime: number }>(
+      `select count(distinct home_team_id)::int as teams,
+              count(*) filter (where status = 'finished')::int as finished,
+              count(*) filter (where home_goals_ht is not null)::int as "halfTime"
+       from competition_matches`,
+    );
+    expect(rows[0]?.teams).toBeGreaterThan(36);
+    expect(rows[0]?.finished).toBe(260);
+    expect(rows[0]?.halfTime).toBe(rows[0]?.finished);
+    // Other teams' scorers sit in their own table and never become players or squad members.
+    const scorers = await pg.query<{ teams: number }>(`select count(distinct team_id)::int as teams from competition_scorers`);
+    expect(scorers.rows[0]?.teams).toBeGreaterThan(10);
+    expect(await count("players")).toBeLessThan(60);
   });
 
   it("produces no duplicates when run twice", async () => {
@@ -145,8 +168,8 @@ describe("runIngest", () => {
        from ingest_runs where id = $1`,
       [runId],
     );
-    expect(rows[0]).toEqual({ status: "success", requests_used: 6, finished: true });
-    expect(await count("raw_payloads")).toBe(6);
+    expect(rows[0]).toEqual({ status: "success", requests_used: 8, finished: true });
+    expect(await count("raw_payloads")).toBe(8);
   });
 
   it("lets other jobs finish when one fails, and logs the failure", async () => {
@@ -157,6 +180,7 @@ describe("runIngest", () => {
       ["squad", "failed"],
       ["scorers", "success"],
       ["standings", "success"],
+      ["competition-matches", "success"],
       ["player-photos", "success"],
     ]);
     const { rows } = await pg.query<{ status: string }>(`select status from ingest_runs`);
@@ -194,13 +218,14 @@ describe("runIngest", () => {
       "success",
       "failed",
       "failed",
+      "failed",
       "success",
     ]);
   });
 
   it("counts earlier runs today against the budget", async () => {
-    await ingest({ dailyRequestBudget: 10 });
-    const second = await ingest({ dailyRequestBudget: 10 });
+    await ingest({ dailyRequestBudget: 12 });
+    const second = await ingest({ dailyRequestBudget: 12 });
     expect(second.requestsUsed).toBe(4);
     expect(second.status).toBe("failed");
   });

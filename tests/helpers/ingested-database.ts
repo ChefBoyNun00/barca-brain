@@ -17,6 +17,8 @@ const RECORDED_BY_ENDPOINT: Record<string, string> = {
   "/v4/competitions/CL/standings": "standings-cl",
   "/v4/competitions/PD/scorers": "scorers-pd",
   "/v4/competitions/CL/scorers": "scorers-cl",
+  "/v4/competitions/PD/matches": "competition-matches-pd",
+  "/v4/competitions/CL/matches": "competition-matches-cl",
 };
 
 /** Runs the real migrations in order, leaving out those only Supabase itself can run. */

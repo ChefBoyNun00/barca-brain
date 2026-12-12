@@ -1,4 +1,3 @@
-import { FOTMOB_SHOWN } from "./match-room";
 
 /** Link previews and the sitemap need full addresses. Vercel tells us the live one; locally it is localhost. */
 export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -19,5 +18,5 @@ export const SITE_COLOR = "#0b0a16";
 
 /** Pages search engines should know. Ask is left out while it needs an access code. */
 export const SITEMAP_PATHS = [
-  "/", "/news", "/today", "/matches", "/table", "/squad", ...(FOTMOB_SHOWN ? ["/insights"] : []), "/club", "/season", "/credits",
+  "/", "/news", "/today", "/matches", "/table", "/squad", "/insights", "/club", "/season", "/credits",
 ];
