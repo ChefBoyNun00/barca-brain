@@ -679,14 +679,14 @@ describe("the news job", () => {
     });
     const age = (hours: number) =>
       created.database.query(`update news_stories set written_at = now() - make_interval(hours => $1)`, [hours]);
-    await run(providerOf(three), refused);
+    await run(providerOf(three), refused); // asked when written, and once more by the retry pass
     await age(23);
     await run(providerOf(three), refused);
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
 
     await age(25);
     expect((await run(providerOf(three), refused)).hebrew.errors).toEqual([]);
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
 
     // New coverage rewrites the story, which starts the day again.
     const fourth = feedArticle({ url: "https://a.test/4", title: "Barça noticia 4" });

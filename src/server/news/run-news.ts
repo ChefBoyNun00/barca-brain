@@ -172,19 +172,30 @@ async function writeStories(db: Db, ai: NewsAi) {
   );
   const errors: string[] = [];
   let written = 0;
+  let inHebrew = 0;
   for (const { topic, coverage, latest } of topics) {
     try {
       const sources = await getStorySources(db, topic, NEWS_STORY_SOURCES_LIMIT);
       if (sources.length === 0) continue;
       const story = await ai.writeStory(topic, sources);
       // All the coverage counts, not only what was sent, so it is rewritten only when more arrives.
+      // Hebrew is asked for before saving, because saving clears the old Hebrew: this way a Hebrew
+      // reader is never shown English while a rewritten story waits for its turn.
+      const { headline, standfirst, body, keyFacts, quotes, whatsNext } = story;
+      const hebrew = await ai
+        .storyToHebrew({ headline, standfirst, body, keyFacts, quotes, whatsNext })
+        .catch(() => null); // writeHebrew retries it, and reports the error if it fails again
       await saveStory(db, { ...story, topic, articleCount: coverage, latestArticleAt: latest });
+      if (hebrew) {
+        await saveStoryHebrew(db, { topic, englishHeadline: headline, hebrew });
+        inHebrew += 1;
+      }
       written += 1;
     } catch (error) {
       errors.push(`${topic}: ${messageOf(error)}`);
     }
   }
-  return { written, errors };
+  return { written, inHebrew, errors };
 }
 
 async function refreshBriefing(db: Db, ai: NewsAi): Promise<NewsRunResult["briefing"]> {
@@ -291,9 +302,10 @@ export async function runNews({ db, provider, ai, feeds, now = new Date() }: New
     ai && translated > 0 ? await mergeSameStories(db, ai) : { merged: 0, error: null };
   const stories = ai
     ? await writeStories(db, ai)
-    : { written: 0, errors: [] as string[] };
+    : { written: 0, inHebrew: 0, errors: [] as string[] };
   const briefing = ai ? await refreshBriefing(db, ai) : "skipped";
   const hebrew = await writeHebrew(db, ai);
+  hebrew.stories += stories.inHebrew;
   await deleteOldNews(db, NEWS_KEEP_DAYS);
 
   const status = runStatus({
