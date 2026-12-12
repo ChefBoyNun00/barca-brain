@@ -7,6 +7,7 @@ import {
   firstReportOf,
   groupStories,
   rivalsIn,
+  standfirstFor,
   standOf,
   twoCitiesOf,
 } from "@/features/news/stories";
@@ -142,5 +143,13 @@ describe("new since the last visit", () => {
   it("keeps the same marks on a reload minutes later", () => {
     expect(newSince(`${minutes(300)},${minutes(2)}`, at)).toBe(minutes(300));
     expect(newSince(`0,${minutes(2)}`, at)).toBeNull();
+  });
+});
+
+describe("the summary under a headline", () => {
+  it("never gives a Hebrew reader the English one while the Hebrew is still being written", () => {
+    const [story] = stories([make("sport", { summaryEn: "Barça travel to Málaga." })]);
+    expect(standfirstFor(story!, "he")).toBe("");
+    expect(standfirstFor(story!, "en")).toBe("Barça travel to Málaga.");
   });
 });

@@ -305,6 +305,13 @@ export const hebrewStandfirstOf = (story: NewsStory): string | null =>
   story.lead.summaryHe ??
   null;
 
+/**
+ * The summary a reader gets. A Hebrew reader never gets an English paragraph under a Hebrew
+ * headline: while the Hebrew is still being written there is simply no summary.
+ */
+export const standfirstFor = (story: NewsStory, language: Language): string =>
+  (language === "he" ? hebrewStandfirstOf(story) : standfirstOf(story)) ?? "";
+
 export const certaintyOf = (story: NewsStory): NewsCertainty | null =>
   story.writeup?.certainty ?? story.lead.certainty;
 

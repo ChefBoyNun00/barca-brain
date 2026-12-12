@@ -8,9 +8,8 @@ import { T, useLanguage } from "@/i18n/language";
 import {
   headlineOf,
   hebrewHeadlineOf,
-  hebrewStandfirstOf,
   keepScores,
-  standfirstOf,
+  standfirstFor,
   type NewsStory,
 } from "./stories";
 
@@ -24,8 +23,7 @@ export function StoryHeadline({ story }: { story: NewsStory }) {
 
 /** The short summary under a headline. */
 export function StoryStandfirst({ story }: { story: NewsStory }) {
-  const hebrew = useLanguage() === "he" ? hebrewStandfirstOf(story) : null;
-  return <>{keepScores(hebrew ?? standfirstOf(story) ?? "")}</>;
+  return <>{keepScores(standfirstFor(story, useLanguage()))}</>;
 }
 
 /** Says a headline is still in its original language, unless that is the reader's own. */

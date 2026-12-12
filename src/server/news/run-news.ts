@@ -213,6 +213,18 @@ async function writeHebrew(db: Db, ai: NewsAi | null): Promise<NewsRunResult["he
   result.copied = await copyHebrewOriginals(db);
   if (!ai) return result;
 
+  // Stories first: a rewritten story shows English until this is done, and headlines take longest.
+  const unwritten = await getStoriesWithoutHebrew(db, HEBREW_STORY_RETRY_HOURS, HEBREW_STORIES_PER_RUN);
+  for (const { topic, ...english } of unwritten) {
+    try {
+      const hebrew = await ai.storyToHebrew(english);
+      await saveStoryHebrew(db, { topic, englishHeadline: english.headline, hebrew });
+      result.stories += 1;
+    } catch (error) {
+      result.errors.push(`${topic}: ${messageOf(error)}`);
+    }
+  }
+
   const pending = await getArticlesWithoutHebrew(db, NEWS_MAX_AGE_DAYS, HEBREW_HEADLINES_PER_RUN);
   for (let start = 0; start < pending.length; start += HEBREW_BATCH_SIZE) {
     const batch = pending.slice(start, start + HEBREW_BATCH_SIZE);
@@ -225,17 +237,6 @@ async function writeHebrew(db: Db, ai: NewsAi | null): Promise<NewsRunResult["he
       }
     } catch (error) {
       result.errors.push(`headlines: ${messageOf(error)}`);
-    }
-  }
-
-  const unwritten = await getStoriesWithoutHebrew(db, HEBREW_STORY_RETRY_HOURS, HEBREW_STORIES_PER_RUN);
-  for (const { topic, ...english } of unwritten) {
-    try {
-      const hebrew = await ai.storyToHebrew(english);
-      await saveStoryHebrew(db, { topic, englishHeadline: english.headline, hebrew });
-      result.stories += 1;
-    } catch (error) {
-      result.errors.push(`${topic}: ${messageOf(error)}`);
     }
   }
 
