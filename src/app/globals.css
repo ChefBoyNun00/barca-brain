@@ -109,8 +109,6 @@
   --font-sans: var(--font-inter);
 }
 
-
-
 body {
   background: var(--off-white);
   color: var(--text-secondary);
@@ -2291,7 +2289,6 @@ body {
     --tone: var(--barca-garnet);
   }
 
-
   /* Arriving from the table: the card you asked for glows */
   .match-card:target {
     animation: cardGlow 1.6s var(--ease-out) 2;
@@ -4094,10 +4091,6 @@ body {
     color: var(--text-heading);
   }
 
-  .sp-related {
-    margin-top: 3rem;
-  }
-
   /* Breaking: a stadium ticker of the newest headlines */
 
   /* Story cards: four shapes, so the page has rhythm */
@@ -4296,7 +4289,6 @@ body {
   }
 
   /* The Here we go board */
-  
 
   /* Scoop badges: initials in a disc, gold for Romano, blue for Ornstein */
   .scoop {
@@ -4339,323 +4331,10 @@ body {
   }
 
   /* From the insiders */
-  
 
   /* Barça TV */
-  
 
   /* The fans are saying: speech bubbles */
-  
-
-  /* ---------- One story, in full ---------- */
-  .sp-back {
-    display: inline-flex;
-    gap: 0.25rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--primary);
-  }
-
-  .sp-head {
-    max-width: 54rem;
-    margin-top: 1.25rem;
-  }
-
-  .sp-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.625rem;
-  }
-
-  .sp-topic {
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #ffffff;
-    background: var(--barca-blue);
-    border-radius: var(--radius-pill);
-  }
-
-  .sp-topic[data-topic="transfers"] {
-    color: var(--barca-navy);
-    background: var(--barca-gold);
-  }
-
-  .sp-topic[data-topic="injuries"] {
-    background: var(--barca-garnet);
-  }
-
-  .sp-title {
-    margin-top: 0.875rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 7vw, 4.75rem);
-    font-weight: 900;
-    line-height: 0.95;
-    text-transform: uppercase;
-    color: var(--text-heading);
-    animation: fadeInUp 0.6s var(--ease-out) both;
-  }
-
-  .sp-standfirst {
-    margin-top: 1rem;
-    font-size: clamp(1.1rem, 2.4vw, 1.35rem);
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--text-heading);
-    animation: fadeInUp 0.6s var(--ease-out) 0.08s both;
-  }
-
-  .sp-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem 1rem;
-    margin-top: 1rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .sp-art {
-    margin-top: 1.5rem;
-    overflow: hidden;
-    border-radius: var(--radius-xl);
-  }
-
-  .sp-art .story-art {
-    height: clamp(11rem, 28vw, 19rem);
-  }
-
-  .sp-layout {
-    display: grid;
-    gap: 2rem;
-    margin-top: 2rem;
-  }
-
-  .sp-body p {
-    font-size: 1.075rem;
-    line-height: 1.75;
-    color: #1c2540;
-  }
-
-  .sp-body p + p {
-    margin-top: 1.1rem;
-  }
-
-  .sp-body p:first-child::first-letter {
-    float: inline-start;
-    margin-block: 0.3rem 0;
-    margin-inline: 0 0.6rem;
-    font-family: var(--font-display);
-    font-size: 4.25rem;
-    font-weight: 900;
-    line-height: 0.8;
-    color: var(--barca-garnet);
-  }
-
-  .sp-quote {
-    margin-block: 2rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--primary-wash);
-    border-inline-start: 6px solid var(--barca-garnet);
-    border-radius: var(--radius-lg);
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-
-  .sp-quote blockquote {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 3vw, 2rem);
-    font-weight: 800;
-    line-height: 1.15;
-    color: var(--text-heading);
-  }
-
-  .sp-quote figcaption {
-    margin-top: 0.625rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .sp-next {
-    margin-top: 2rem;
-    padding: 1.25rem 1.5rem;
-    color: var(--barca-navy);
-    background: var(--barca-gold);
-    border-radius: var(--radius-lg);
-  }
-
-  .sp-next h2,
-  .sp-facts h2,
-  .sp-sources h2 {
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .sp-next p {
-    margin-top: 0.375rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-  }
-
-  .sp-ai-note {
-    margin-top: 1.5rem;
-    font-size: 0.8rem;
-  }
-
-  .sp-writing {
-    padding: 1rem 1.25rem;
-    font-weight: 600;
-    color: var(--primary);
-    background: var(--primary-wash);
-    border-radius: var(--radius-lg);
-  }
-
-  .sp-coverage {
-    display: grid;
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-
-  .sp-coverage li {
-    padding: 1rem 1.25rem;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-  }
-
-  .sp-coverage-outlet {
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--barca-garnet);
-  }
-
-  .sp-coverage-title {
-    margin-block: 0.25rem;
-    font-weight: 700;
-    color: var(--text-heading);
-  }
-
-  .sp-side {
-    display: grid;
-    gap: 1rem;
-    align-content: start;
-  }
-
-  /* Key facts: a sewn label, like the shirt's */
-  .sp-facts {
-    padding: 1.25rem;
-    background: #fbf6ea;
-    border: 2px dashed rgba(165, 0, 68, 0.35);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      0 0 0 5px #fbf6ea,
-      var(--shadow-md);
-  }
-
-  .sp-facts h2 {
-    color: var(--barca-garnet);
-  }
-
-  .sp-facts ul {
-    margin-top: 0.625rem;
-  }
-
-  .sp-facts li {
-    position: relative;
-    padding-inline-start: 1.1rem;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--text-heading);
-  }
-
-  .sp-facts li + li {
-    margin-top: 0.5rem;
-  }
-
-  .sp-facts li::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0.45rem;
-    inset-inline-start: 0;
-    width: 0.45rem;
-    height: 0.45rem;
-    background: var(--barca-gold);
-    border-radius: 2px;
-  }
-
-  .sp-players {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-  }
-
-  .sp-ask {
-    display: block;
-    padding: 1rem 1.25rem;
-    font-weight: 800;
-    color: #ffffff;
-    background: linear-gradient(115deg, var(--barca-garnet), var(--barca-blue));
-    border-radius: var(--radius-lg);
-    transition: transform 150ms var(--ease-smooth);
-  }
-
-  .sp-ask:hover {
-    transform: translateY(-2px);
-  }
-
-  .sp-sources {
-    padding: 1.125rem 1.25rem;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-  }
-
-  .sp-sources ul {
-    margin-top: 0.5rem;
-  }
-
-  .sp-sources li {
-    display: flex;
-    flex-direction: column;
-    padding-block: 0.5rem;
-    font-size: 0.85rem;
-  }
-
-  .sp-sources li + li {
-    border-top: 1px solid var(--border);
-  }
-
-  .sp-sources a {
-    font-weight: 700;
-    color: var(--text-heading);
-    text-decoration: underline;
-    text-decoration-color: var(--primary-soft);
-    text-underline-offset: 3px;
-  }
-
-  .sp-sources span {
-    font-size: 0.75rem;
-  }
-
-  @media (min-width: 900px) {
-    .sp-layout {
-      grid-template-columns: minmax(0, 1fr) 20rem;
-      align-items: start;
-    }
-
-    .sp-side {
-      position: sticky;
-      top: 5.5rem;
-    }
-  }
-
 }
 
 /* ------------------------------------------------------------------

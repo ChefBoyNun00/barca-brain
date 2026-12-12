@@ -451,17 +451,8 @@ body {
 
   /* The data arrived and replaced the crest: a new name, so the fade plays once more. The news
      pages keep their title on screen, so there only the stories fade in. */
-  .page-enter > main:not(.rd-page, :has(.page-loader)) {
+  .page-enter > main:not(.nf-page, :has(.page-loader)) {
     animation-name: contentFade;
-  }
-
-  /* The edition as a whole stays still: fading its dark stage over white paper looked grey. */
-  .rd-page .edition {
-    animation: none;
-  }
-
-  .rd-page :where(.stage > *) {
-    animation: contentFade 0.4s ease-out backwards;
   }
 }
 
@@ -524,7 +515,7 @@ body {
     animation: arriveFromRight 0.32s var(--ease-premium) backwards;
   }
 
-  .page-enter[data-arriving="right"] > main:not(.rd-page, :has(.page-loader)) {
+  .page-enter[data-arriving="right"] > main:not(.nf-page, :has(.page-loader)) {
     animation:
       arriveFromRight 0.32s var(--ease-premium) backwards,
       contentFade 0.3s ease-out backwards;
@@ -534,7 +525,7 @@ body {
     animation: arriveFromLeft 0.32s var(--ease-premium) backwards;
   }
 
-  .page-enter[data-arriving="left"] > main:not(.rd-page, :has(.page-loader)) {
+  .page-enter[data-arriving="left"] > main:not(.nf-page, :has(.page-loader)) {
     animation:
       arriveFromLeft 0.32s var(--ease-premium) backwards,
       contentFade 0.3s ease-out backwards;
@@ -557,11 +548,12 @@ body {
 /* ---------- 3. Things rise in as they scroll into view ----------
    Pure CSS (a scroll timeline), so it needs no script and never fights React. It plays forward
    as an element enters and reverses if you scroll back up. Browsers without scroll timelines
-   simply show everything. The /club story has its own, richer reveals, so it is left out. */
+   simply show everything. The /club story and the news have their own entrances, so they are
+   left out. */
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    main:not(.story)
+    main:not(.story, .nf-page)
       :is(
         .section-title,
         .section-head,
@@ -574,7 +566,6 @@ body {
         .tally,
         .leaders,
         .board-month-title,
-        .rd-item,
         .rd-card,
         .rd-brief,
         .weave-section .page-gutter > *,
@@ -755,7 +746,6 @@ body {
     transform 0.12s linear,
     box-shadow 0.4s ease;
 }
-
 
 /* Gold pills on tags were the loudest thing on the page: now quiet outlined captions. */
 .moment-tags > span,
@@ -1217,8 +1207,7 @@ body {
   background: var(--night);
 }
 
-.story-art-badge,
-.sp-topic {
+.story-art-badge {
   color: var(--ivory);
   background: rgba(11, 10, 22, 0.78);
   backdrop-filter: blur(6px);
@@ -1233,31 +1222,28 @@ body {
 }
 
 /* ==========================================================================
-   The news reader (src/features/news/Reader.tsx)
-   One centred column, like a well-made magazine: bold headlines, quiet captions,
-   the outlet's photo credited on the photo. Nothing ranked with bars or coloured badges.
+   The news on the home page (src/features/news/ReaderCard.tsx), and the few pieces the news
+   pages share with it. The news pages themselves are in src/features/news/news.css.
    ========================================================================== */
 
 :root {
   /* News headlines are set in the same face as the home page and every other page title. */
   --font-read: var(--font-display), sans-serif;
   --read-width: 46rem;
-  /* The news page is a front page, as wide as the site's other pages. */
   --front-width: 76rem;
 }
 
 /* One weight for every news headline, English and Hebrew. */
-:is(.rd-masthead-title, .stage-title, .rd-card-title, .rd-item-title, .rd-brief-headline, .home-news-head .section-title, .sp-quote blockquote) {
+:is(.rd-card-title, .rd-brief-headline, .home-news-head .section-title) {
   font-family: var(--font-read);
   font-weight: 800;
 }
 
-/* ---------- The news page is white paper ----------
+/* ---------- The home page's news is white paper ----------
    Clean like a good sports magazine: white ground, near-black bold headlines, grey captions.
-   The ground is painted on the news sections themselves, never on <body>, so it cannot follow
+   The ground is painted on the section itself, never on <body>, so it cannot follow
    the reader onto another page (Next keeps the last page hidden in the DOM after navigating). */
 
-.rd-page,
 .home-news {
   --text-heading: #121117;
   --text-secondary: #5f5b66;
@@ -1269,42 +1255,10 @@ body {
   clip-path: inset(0 -100vmax);
 }
 
-.rd-page > *,
 .home-news > * {
   max-width: var(--front-width);
   margin-inline: auto;
 }
-
-.rd-masthead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  padding-block: clamp(1.25rem, 2.5vw, 1.75rem) calc(0.5rem + 1px);
-  /* Overlaps the tabs by a pixel, so no white hairline shows between the two dark bands. */
-  margin-bottom: -1px;
-}
-
-.rd-masthead .eyebrow {
-  color: var(--gold-soft);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-
-.rd-masthead .eyebrow::before {
-  content: none;
-}
-
-.rd-masthead-title {
-  order: -1;
-  color: var(--ivory);
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
-  line-height: 1;
-}
-
 
 .edition-switch {
   display: flex;
@@ -1432,12 +1386,12 @@ body {
   object-fit: cover;
 }
 
-:is(.rd-card-picture, .rd-item-picture) {
+.rd-card-picture {
   overflow: hidden;
   border-radius: var(--radius-md);
 }
 
-:is(.rd-card-picture, .rd-item-picture) img {
+.rd-card-picture img {
   transition: transform 0.9s var(--ease-premium);
 }
 
@@ -1455,34 +1409,34 @@ body {
   line-height: 1.4;
 }
 
-:is(.rd-card-picture, .rd-item-picture) .story-art {
+.rd-card-picture .story-art {
   height: 100%;
 }
 
-:is(.rd-card-picture, .rd-item-picture) .story-art-badge {
+.rd-card-picture .story-art-badge {
   display: none;
 }
 
 /* Our own player photos sit among the outlets' here, so they keep their natural colours. */
-:is(.rd-card-picture, .rd-item-picture) .duo::after {
+.rd-card-picture .duo::after {
   content: none;
 }
 
-:is(.rd-card-picture, .rd-item-picture) .story-art[data-photo="true"] .story-art-crest {
+.rd-card-picture .story-art[data-photo="true"] .story-art-crest {
   display: none;
 }
 
 /* No photo and no player to show: a quiet paper tile with the topic's outline icon, not a dark
    block of colour, so a missing photo does not shout on the white page. */
-:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) {
+.rd-card-picture .story-art:not([data-photo="true"]) {
   background: #f3f0ea;
 }
 
-:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-icon {
+.rd-card-picture .story-art:not([data-photo="true"]) .story-art-icon {
   stroke: #a9a298;
 }
 
-:is(.rd-card-picture, .rd-item-picture) .story-art:not([data-photo="true"]) .story-art-crest {
+.rd-card-picture .story-art:not([data-photo="true"]) .story-art-crest {
   opacity: 0.12;
   filter: grayscale(1);
 }
@@ -1491,8 +1445,6 @@ body {
    The home page's night. The photo fills the far side of the window and melts into the dark, so
    the headline never sits on a face and any outlet's photo looks like it belongs. */
 
-.stage,
-.rd-masthead,
 .edition-switch {
   color: rgba(244, 239, 230, 0.78);
   background: var(--night);
@@ -1500,241 +1452,7 @@ body {
   clip-path: inset(0 -100vmax);
 }
 
-.stage {
-  --text-heading: var(--ivory);
-  --text-secondary: rgba(244, 239, 230, 0.72);
-  --line-warm: rgba(244, 239, 230, 0.16);
-  position: relative;
-  padding-bottom: clamp(2.5rem, 5vw, 4rem);
-}
-
-.rd-lead-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.stage-picture {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  margin-inline: -1rem;
-  overflow: hidden;
-}
-
-.stage-picture :is(.rd-photo, .story-art) {
-  height: 100%;
-  background: none;
-}
-
-.stage-picture img {
-  object-position: center 25%;
-  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
-}
-
-.stage-picture .story-art-badge,
-.stage-picture .duo::after {
-  display: none;
-}
-
-.stage-picture .duo {
-  background: none;
-}
-
-.stage-picture .rd-credit {
-  inset: 0 auto auto 0;
-  border-radius: 0 0 4px;
-}
-
-.stage-words {
-  position: relative;
-  z-index: 1;
-  margin-top: -3.5rem;
-}
-
-.stage .rd-topic,
-.stage .rd-topic[data-topic],
-.stage .sp-topic[data-topic] {
-  color: var(--gold-soft);
-}
-
-.stage-title {
-  margin-top: 0.625rem;
-  color: var(--ivory);
-  font-size: clamp(2.625rem, 5.4vw, 4.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-[dir="rtl"] .stage-title {
-  line-height: 1.02;
-}
-
-.stage-summary {
-  max-width: 34rem;
-  margin-top: 1.125rem;
-  color: rgba(244, 239, 230, 0.86);
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-  line-height: 1.55;
-}
-
-.stage .rd-read {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--tap);
-  margin-top: 1.5rem;
-  padding-inline: 1.5rem;
-  color: var(--night);
-  background: var(--ivory);
-  border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  transition: background-color var(--dur-base) var(--ease-premium);
-}
-
-.rd-lead-link:hover .rd-read {
-  background: var(--gold-soft);
-}
-
-@media (min-width: 900px) {
-  .rd-lead-link,
-  .sp-stage {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: min(38rem, 72svh);
-  }
-
-  .stage-picture {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: calc(50% - 50vw);
-    width: min(66vw, 90rem);
-    height: min(44rem, 84svh);
-    margin: 0;
-    aspect-ratio: auto;
-  }
-
-  /* Fades on the headline's side and at the foot. */
-  .stage-picture img {
-    mask-image: linear-gradient(to right, transparent 0%, #000 48%), linear-gradient(180deg, #000 58%, transparent 100%);
-    mask-composite: intersect;
-  }
-
-  [dir="rtl"] .stage-picture img {
-    mask-image: linear-gradient(to left, transparent 0%, #000 48%), linear-gradient(180deg, #000 58%, transparent 100%);
-  }
-
-  .stage-picture .rd-credit {
-    inset: 1rem 1rem auto auto;
-    border-radius: 4px;
-  }
-
-  [dir="rtl"] .stage-picture .rd-credit {
-    inset: 1rem auto auto 1rem;
-  }
-
-  .stage-words {
-    max-width: 37rem;
-    margin-top: 0;
-    padding-top: 6rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stage-picture img {
-    animation: stageSettle 1.8s var(--ease-premium) both;
-  }
-
-  .stage-words > * {
-    animation: stageRise 0.9s var(--ease-premium) both;
-  }
-
-  .stage-words > :nth-child(2) { animation-delay: 0.08s; }
-  .stage-words > :nth-child(3) { animation-delay: 0.16s; }
-  .stage-words > :nth-child(n + 4) { animation-delay: 0.24s; }
-}
-
-@keyframes stageSettle {
-  from { opacity: 0; transform: scale(1.06); }
-}
-
-@keyframes stageRise {
-  from { opacity: 0; transform: translateY(1.25rem); }
-}
-
-/* Three more under the lead, still on the stage. */
-.rd-side {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 2rem;
-  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
-  padding: 1.75rem 0 0;
-  list-style: none;
-  border-top: 1px solid var(--line-warm);
-}
-
-@media (min-width: 640px) {
-  .rd-side {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* The story page's stage: the way back on top, the words at the foot. */
-.sp-stage {
-  padding-top: 1.25rem;
-}
-
-.sp-stage .sp-back {
-  position: relative;
-  z-index: 1;
-  align-self: flex-start;
-  color: var(--ivory);
-}
-
-@media (max-width: 899px) {
-  .sp-stage {
-    display: flex;
-    flex-direction: column;
-    padding-top: 0;
-  }
-
-  .sp-stage .sp-back {
-    order: -1;
-    padding-block: 0.75rem;
-  }
-}
-
-@media (min-width: 900px) {
-  .sp-stage .stage-words {
-    margin-top: auto;
-  }
-}
-
 /* ---------- The rows below: three cards, then one story wide, in turn ---------- */
-
-.rd-section-title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-  color: var(--text-heading);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.rd-section-title::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line-warm);
-}
 
 .rd-row {
   display: grid;
@@ -1746,7 +1464,7 @@ body {
 }
 
 /* Straight after a heading or the briefing, a rule would be one line too many. */
-:is(.rd-section-title, .rd-brief) + .rd-row {
+.rd-brief + .rd-row {
   margin-top: 1.5rem;
   padding-top: 0;
   border-top: 0;
@@ -1855,41 +1573,41 @@ body {
 /* On a phone the smaller stories become compact rows, a thumbnail beside the headline, so the
    page scans quickly; only the lead and the feature keep their big photo. */
 @media (max-width: 639px) {
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) {
     gap: 0;
   }
 
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card + .rd-card {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card + .rd-card {
     margin-top: 1.25rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--line-warm);
   }
 
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-link {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-link {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 6.5rem;
     align-items: start;
     gap: 1rem;
   }
 
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-picture {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-picture {
     grid-column: 2;
     grid-row: 1;
     aspect-ratio: 1;
   }
 
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-words {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-words {
     grid-column: 1;
     grid-row: 1;
   }
 
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-title {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-title {
     margin-top: 0.25rem;
     font-size: 1.4375rem;
   }
 
   /* The credit stays (the photo is the outlet's), wrapping to fit the small square. */
-  :is(.rd-side, .rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-credit {
+  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-credit {
     inset-inline-start: 0;
     padding: 0.125rem 0.25rem;
     font-size: 0.625rem;
@@ -1898,59 +1616,9 @@ body {
   }
 }
 
-/* Stories with no picture: headlines only, two to a row, under a hairline each. */
-.rd-headlines {
-  display: grid;
-  column-gap: 2.5rem;
-  margin: 2.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* An odd one out takes the whole row, so the list never ends on a hole. */
-@media (min-width: 768px) {
-  .rd-headlines > li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-.rd-headlines > li {
-  padding-block: 1.25rem;
-  border-top: 1px solid var(--line-warm);
-}
-
-@media (min-width: 768px) {
-  .rd-headlines {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Beside the lead: the photo, then the headline, a size down. */
-.rd-side .rd-card-picture {
-  aspect-ratio: 16 / 9;
-}
-
-.rd-side .rd-card-title {
-  font-size: clamp(1.5rem, 2vw, 1.75rem);
-}
-
 /* ---------- The body: the stories, with the league table down the side ---------- */
 
-.rd-body {
-  display: grid;
-  gap: 3.5rem;
-}
-
-.rd-main {
-  min-width: 0;
-}
-
 @media (min-width: 1100px) {
-  .rd-body {
-    grid-template-columns: minmax(0, 1fr) 20.5rem;
-    align-items: start;
-    gap: 3rem;
-  }
 
   .nt {
     margin-top: 2.5rem;
@@ -2192,63 +1860,16 @@ body {
   }
 }
 
-/* ---------- "More on this" on a story page: one column, a small photo beside each ---------- */
-
-.rd-list {
-  margin-top: 2.5rem;
-  border-top: 1px solid var(--line-warm);
-}
-
-.rd-item-link {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 22vw, 11rem);
-  align-items: start;
-  gap: 1.25rem;
-  padding-block: 1.5rem;
-  border-bottom: 1px solid var(--line-warm);
-  color: inherit;
-  text-decoration: none;
-}
-
-.rd-item-link:not(:has(.rd-item-picture)) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.rd-item-picture {
-  aspect-ratio: 4 / 3;
-}
-
-.rd-item-title {
-  margin-top: 0.5rem;
-  color: var(--text-heading);
-  font-size: clamp(1.4375rem, 2.6vw, 1.75rem);
-  line-height: 1.1;
-}
-
-[dir="rtl"] .rd-item-title {
-  line-height: 1.14;
-}
-
-.rd-item-summary {
-  display: -webkit-box;
-  margin-top: 0.5rem;
-  overflow: hidden;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
 /* ---------- Hover: the photo leans in a little, the headline underlines ---------- */
 
-:is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
-  :is(.rd-card-picture, .rd-item-picture)
+.rd-card-link:hover
+  .rd-card-picture
   img {
   transform: scale(1.03);
 }
 
-:is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
-  :is(.stage-title, .rd-card-title, .rd-item-title) {
+.rd-card-link:hover
+  .rd-card-title {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
@@ -2262,22 +1883,13 @@ body {
   text-transform: none;
 }
 
-.rd-page .rd-more {
-  color: #fff;
-  background: var(--text-heading);
-}
-
-.rd-page .rd-more:hover {
-  background: var(--barca-garnet);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :is(.rd-card-picture, .rd-item-picture) img {
+  .rd-card-picture img {
     transition: none;
   }
 
-  :is(.rd-lead-link, .rd-card-link, .rd-item-link):hover
-    :is(.rd-card-picture, .rd-item-picture)
+  .rd-card-link:hover
+    .rd-card-picture
     img {
     transform: none;
   }
@@ -2331,37 +1943,7 @@ body {
   letter-spacing: 0.02em;
 }
 
-/* ---------- One story, in full (StoryPage.tsx): the stage on top, then white paper ---------- */
-
-.sp-body p {
-  font-size: 1.125rem;
-  line-height: 1.8;
-}
-
 /* The big painted first letter belonged to the old look. */
-.sp-body p:first-child::first-letter {
-  float: none;
-  margin: 0;
-  color: inherit;
-  font: inherit;
-}
-
-.sp-topic {
-  padding: 0.25rem 0;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-secondary);
-  background: none;
-  border-radius: 0;
-}
-
-.sp-topic[data-topic="transfers"],
-.sp-topic[data-topic="injuries"] {
-  color: var(--text-secondary);
-  background: none;
-}
 
 .story-both {
   padding: 0;
@@ -2369,96 +1951,6 @@ body {
   color: var(--text-secondary);
   background: none;
   border-radius: 0;
-}
-
-.sp-related {
-  max-width: var(--read-width);
-}
-
-.sp-related .eyebrow {
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-
-.sp-related .eyebrow::before {
-  content: none;
-}
-
-/* Story page sidebar and quotes: hairlines, not dashed boxes and gradients. */
-.sp-facts {
-  border: 1px solid var(--line-warm);
-  border-radius: var(--radius-md);
-  background: var(--paper);
-  outline: 0;
-  box-shadow: none;
-}
-
-.sp-facts li::before {
-  background: var(--gold-soft);
-}
-
-.sp-ask {
-  color: var(--ivory);
-  background: var(--night);
-  border-radius: var(--radius-pill);
-}
-
-.sp-sources {
-  border: 1px solid var(--line-warm);
-  background: var(--paper);
-  box-shadow: none;
-}
-
-.sp-sources-more > summary {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--barca-garnet);
-  border-top: 1px solid var(--line-warm);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* "What happens next": set apart by a rule and its heading, not a block of yellow. */
-.sp-next {
-  padding: 1.25rem 0 0;
-  color: var(--text-heading);
-  background: none;
-  border-top: 2px solid var(--text-heading);
-  border-radius: 0;
-}
-
-:is(.sp-next, .sp-facts, .sp-sources) h2 {
-  color: var(--text-heading);
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1.1;
-  text-transform: none;
-}
-
-.sp-quote {
-  border-inline-start-width: 2px;
-  border-color: var(--gold-soft);
-  background: transparent;
-}
-
-.sp-quote blockquote {
-  text-transform: none;
-}
-
-.sp-back {
-  color: var(--text-heading);
-  font-weight: 500;
-}
-
-.sp-meta {
-  font-weight: 500;
 }
 
 /* ---------- Photo backgrounds (src/components/PhotoBackdrop.tsx) ----------

@@ -35,6 +35,10 @@ export function OutletPhoto({
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setBroken(true)}
+        // A photo can fail before the app starts and nobody hears the error: check once on arrival.
+        ref={(img) => {
+          if (img?.complete && img.naturalWidth === 0) setBroken(true);
+        }}
       />
       {credit && <figcaption className="rd-credit">{credit}</figcaption>}
     </figure>

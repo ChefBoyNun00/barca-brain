@@ -9,12 +9,14 @@ import {
 } from "@/config/news";
 import type { NewsBriefing } from "@/domain/news";
 import type { Language } from "@/i18n/dictionary";
-import { ByLanguage, T } from "@/i18n/language";
+import { ByLanguage } from "@/i18n/language";
 import { EditionSwitch } from "./EditionSwitch";
 import { getNewsData } from "./get-news-data";
 import { chooseNewsEdition } from "./news-edition";
+import { InBrief } from "./InBrief";
+import { NewsEmpty } from "./NewsEmpty";
+import { NewsFront } from "./NewsFront";
 import { NewsTable } from "./NewsTable";
-import { InBrief, Reader } from "./Reader";
 import { orderForReader } from "./stories";
 
 type NewsPageProps = { searchParams: Promise<{ edition?: string | string[] }> };
@@ -58,8 +60,10 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
     const world = language === "he" ? data.worldInHebrew : data.world;
     const stories = orderForReader(israel ? data.israel : world, data.now, NEWS_READER_LIMIT, language);
     return stories.length > 0 ? (
-      <Reader
+      <NewsFront
         stories={stories}
+        language={language}
+        table={data.table}
         squad={data.squad}
         now={data.now}
         first={NEWS_FIRST_STORIES}
@@ -67,20 +71,15 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
         aside={table}
       />
     ) : (
-      <>
-        {brief}
-        <p className="section-note">
-          <T k={israel ? "edition.israelEmpty" : "news.empty"} />
-        </p>
-        {table}
-      </>
+      <NewsEmpty israel={israel} table={table} />
     );
   };
 
   return (
     <>
       <EditionSwitch value={edition} />
-      <div className="edition" data-edition={edition}>
+      {/* Keyed, so changing edition turns the floodlights on again. */}
+      <div key={edition} className="nf-edition" data-edition={edition}>
         <ByLanguage en={storiesIn("en")} he={storiesIn("he")} />
       </div>
     </>

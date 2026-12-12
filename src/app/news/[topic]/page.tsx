@@ -5,6 +5,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { getStoryData } from "@/features/news/get-story-data";
 import { StoryPage } from "@/features/news/StoryPage";
 import { headlineOf, hebrewHeadlineOf, hebrewStandfirstOf, standfirstOf } from "@/features/news/stories";
+import "@/features/news/news.css";
 
 type Props = { params: Promise<{ topic: string }> };
 
@@ -34,7 +35,7 @@ export default function NewsStory({ params }: Props) {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter rd-page flex-1 pb-16" data-ground="night">
+      <main className="page-gutter nf-page flex-1" data-ground="night">
         <Suspense fallback={<PageLoader label="loading.story" tone="night" />}>
           <Story params={params} />
         </Suspense>

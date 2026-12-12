@@ -25,5 +25,5 @@ export async function getStoryData(rawTopic: string) {
   const related = news.worldInHebrew
     .filter((other) => other.id !== story.id && topicOf(other) === topicOf(story))
     .slice(0, NEWS_RELATED_LIMIT);
-  return { now: news.now, story, squad: news.squad, related };
+  return { now: news.now, story, squad: news.squad, table: news.table, related };
 }
