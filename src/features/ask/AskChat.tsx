@@ -220,6 +220,9 @@ export function AskChat({ suggestions = SUGGESTIONS, readQuestionFromUrl = true 
         </form>
       )}
 
+      {/* Said before every question, not hidden in the terms: the EU AI Act asks for it here. */}
+      <p className="chat-ai-note">{t("chat.aiNote")}</p>
+
       <form className="chat-input" onSubmit={submit}>
         <textarea
           aria-label={t("chat.inputLabel")}

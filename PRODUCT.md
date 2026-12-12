@@ -48,7 +48,7 @@ Two things together, neither of which FotMob or ESPN offers:
 ## Evidence on Hand
 
 - Live season data, news articles and stories in the Supabase DB.
-- 11 editorial photos in public/images/moments/ (captions in src/config/moments.ts). **Licence UNCONFIRMED (Getty/iStock):** do not add more such photos, and they must be licensed or swapped for Wikimedia with credits before relying on them.
+- 14 background photos in public/images/moments/, all from Wikimedia Commons under free licences, with author, licence and link in src/config/moments.ts and on /credits (checked 2026-12-10). Add only photos with a free licence like these; never stock photos (Getty/iStock).
 - No testimonials, user numbers, or press coverage exist; do not invent any.
 
 ## Product Principles

@@ -40,6 +40,10 @@ export default function CreditsPage() {
           </a>
           <T k="credits.dataAfter" />
         </p>
+        {/* football-data.org's terms ask for this exact line. */}
+        <p className="mt-2 max-w-2xl">
+          <T k="credits.attribution" />
+        </p>
         <h2 className="credits-heading">
           <T k="credits.news" />
         </h2>
