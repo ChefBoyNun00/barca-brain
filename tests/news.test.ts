@@ -645,6 +645,30 @@ describe("the news job", () => {
     );
   });
 
+  it("stops asking for a story's Hebrew a day after it was written, until it is rewritten", async () => {
+    const asked: string[] = [];
+    const refused = fakeAi({
+      storyToHebrew: async (story) => {
+        asked.push(story.headline);
+        throw new Error("Hebrew text has Latin letters inside a word");
+      },
+    });
+    const age = (hours: number) =>
+      created.database.query(`update news_stories set written_at = now() - make_interval(hours => $1)`, [hours]);
+    await run(providerOf(three), refused);
+    await age(23);
+    await run(providerOf(three), refused);
+    expect(asked).toHaveLength(2);
+
+    await age(25);
+    expect((await run(providerOf(three), refused)).hebrew.errors).toEqual([]);
+    expect(asked).toHaveLength(2);
+
+    // New coverage rewrites the story, which starts the day again.
+    const fourth = feedArticle({ url: "https://a.test/4", title: "Barça noticia 4" });
+    expect((await run(providerOf([...three, fourth]), fakeAi())).hebrew.stories).toBe(1);
+  });
+
   it("searches English and Spanish, and treats % as a normal character", async () => {
     await run(providerOf(three), fakeAi());
     const search = (query: string) =>

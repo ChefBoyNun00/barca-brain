@@ -475,6 +475,12 @@ export const NEWS_STORIES_PER_RUN = 12;
 export const HEBREW_HEADLINES_PER_RUN = 150;
 export const HEBREW_BATCH_SIZE = 25;
 export const HEBREW_STORIES_PER_RUN = 20;
+/**
+ * A write-up whose Hebrew keeps being refused is tried again every run for this long after it was
+ * written, then stays in English until new coverage rewrites it. Otherwise one stubborn story would be
+ * paid for hourly until it is deleted. Headlines stop by themselves after NEWS_MAX_AGE_DAYS.
+ */
+export const HEBREW_STORY_RETRY_HOURS = 24;
 /** The most coverage one write-up is written from. */
 export const NEWS_STORY_SOURCES_LIMIT = 25;
 

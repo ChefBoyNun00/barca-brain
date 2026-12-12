@@ -7,6 +7,7 @@ import {
   HEBREW_BATCH_SIZE,
   HEBREW_HEADLINES_PER_RUN,
   HEBREW_STORIES_PER_RUN,
+  HEBREW_STORY_RETRY_HOURS,
   NEWS_KEEP_DAYS,
   NEWS_MAX_AGE_DAYS,
   NEWS_RECENT_TOPICS_LIMIT,
@@ -198,8 +199,8 @@ async function refreshBriefing(db: Db, ai: NewsAi): Promise<NewsRunResult["brief
 
 /**
  * Hebrew for readers in Israel, after the English is done. Israeli outlets' own Hebrew is copied
- * as is; everything else is translated from our English. Every failure is kept for the next run:
- * an item without Hebrew is simply shown in English until then.
+ * as is; everything else is translated from our English. A failure is tried again next run, up to a
+ * limit: an item without Hebrew is simply shown in English until then.
  */
 async function writeHebrew(db: Db, ai: NewsAi | null): Promise<NewsRunResult["hebrew"]> {
   const result: NewsRunResult["hebrew"] = { copied: 0, headlines: 0, stories: 0, briefing: false, errors: [] };
@@ -221,7 +222,8 @@ async function writeHebrew(db: Db, ai: NewsAi | null): Promise<NewsRunResult["he
     }
   }
 
-  for (const { topic, ...english } of await getStoriesWithoutHebrew(db, HEBREW_STORIES_PER_RUN)) {
+  const unwritten = await getStoriesWithoutHebrew(db, HEBREW_STORY_RETRY_HOURS, HEBREW_STORIES_PER_RUN);
+  for (const { topic, ...english } of unwritten) {
     try {
       const hebrew = await ai.storyToHebrew(english);
       await saveStoryHebrew(db, { topic, englishHeadline: english.headline, hebrew });
