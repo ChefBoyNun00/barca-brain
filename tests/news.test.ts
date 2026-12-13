@@ -39,7 +39,7 @@ import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
-} from "@/server/ai/prompts/hebrew.v4";
+} from "@/server/ai/prompts/hebrew.v5";
 import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v4";
 import { createEmptyDatabase } from "./helpers/ingested-database";
 

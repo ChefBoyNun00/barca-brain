@@ -1,5 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { NewsFeed } from "@/config/news";
+import {
+  BRIEFING_TO_HEBREW_PROMPT,
+  HEADLINES_TO_HEBREW_PROMPT,
+  STORY_TO_HEBREW_PROMPT,
+} from "@/server/ai/prompts/hebrew.v5";
 import { getRecentArticles, getStoryWriteups } from "@/server/db/queries/news";
 import { prepareArticles } from "@/server/news/prepare";
 import { runNews } from "@/server/news/run-news";
@@ -34,6 +39,9 @@ describe("Barça's other sports", () => {
     "Barça handball win again",
     "El Barça de hockey patines golea",
     "Barça futsal reach the final",
+    "San Pablo Burgos-Barça: Con la victoria entre ceja y ceja",
+    "El Burgos desafía a un Barça herido en el Coliseum",
+    "El Barça visita a Unicaja",
   ])("drops %s", (title) => {
     expect(prepareArticles([article(1, { title })], feed, now)).toEqual([]);
   });
@@ -163,5 +171,13 @@ describe("the real Valencia match", () => {
     ];
     expect(isWomensStory(preview)).toBe(true);
     expect(isWomensStory(result)).toBe(true);
+  });
+});
+
+describe("a big win is not written as a defeat", () => {
+  it("tells every Hebrew step who may be said to have lost", () => {
+    for (const prompt of [HEADLINES_TO_HEBREW_PROMPT, STORY_TO_HEBREW_PROMPT, BRIEFING_TO_HEBREW_PROMPT]) {
+      expect(prompt).toContain("Never swap who won");
+    }
   });
 });

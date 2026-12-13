@@ -309,9 +309,10 @@ export const NOT_FOOTBALL_HE =
 /**
  * Barça plays other sports under the same name, and a basketball preview read as a football story is
  * simply false to our readers. These words, in Spanish, Catalan or English, mean it is not football.
+ * A basketball report often names only the opponent or the arena, so those are listed too.
  */
 export const OTHER_SPORT =
-  /baloncesto|b[aà]squet|basketball|euroliga|euroleague|balonmano|handball|handbol|hockey|hoquei|futsal|f[uú]tbol sala/i;
+  /baloncesto|b[aà]squet|basketball|euroliga|euroleague|balonmano|handball|handbol|hockey|hoquei|futsal|f[uú]tbol sala|unicaja|baskonia|joventut (?:de )?badalona|breog[aá]n|baxi manresa|morabanc|san pablo burgos|burgos\b[^.]*\bcoliseum|\bacb\b/i;
 
 /**
  * The women's team, in words that mean the team and nothing else ("women's handbag" is not it). The
