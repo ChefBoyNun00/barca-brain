@@ -68,7 +68,6 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
         now={data.now}
         first={NEWS_FIRST_STORIES}
         brief={brief}
-        aside={table}
       />
     ) : (
       <NewsEmpty israel={israel} table={table} />

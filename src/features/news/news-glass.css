@@ -1,0 +1,402 @@
+/* The news in the same glass as Matches and Table (src/components/glass.css). Loaded after
+   news.css, and everything is under .nf-page so no other page changes. Looks only: no words,
+   pictures or order change here.
+   Blur is kept to the few small panels that sit over colour or a photo; long panels are a plain
+   tint, which looks the same over soft light and costs a phone nothing. */
+
+.nf-page {
+  --gl-line: rgb(255 255 255 / 0.13);
+  --gl-fill: linear-gradient(160deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+  --gl-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 28px 50px -30px rgb(0 0 0 / 0.8);
+  --gl-radius: 24px;
+}
+
+/* Blaugrana light behind the glass, out to the window's edges and under everything else. */
+.nf-page::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  pointer-events: none;
+  background:
+    radial-gradient(22rem 22rem at 6% 8rem, rgb(0 92 190 / 0.4), transparent 70%),
+    radial-gradient(24rem 24rem at 96% 36rem, rgb(175 0 72 / 0.38), transparent 70%),
+    radial-gradient(30rem 30rem at 6% 90rem, rgb(175 0 72 / 0.24), transparent 70%),
+    radial-gradient(32rem 32rem at 94% 150rem, rgb(0 92 190 / 0.28), transparent 70%),
+    radial-gradient(32rem 32rem at 10% 220rem, rgb(0 92 190 / 0.2), transparent 70%),
+    radial-gradient(32rem 32rem at 90% 290rem, rgb(175 0 72 / 0.2), transparent 70%);
+}
+
+/* ---------- World / Israel: one glass pill ---------- */
+
+.nf-page .edition-switch {
+  gap: 4px;
+  margin-block: 0.75rem 0.875rem;
+  padding: 4px;
+  background: var(--gl-fill);
+  border: 1px solid var(--gl-line);
+  border-radius: 999px;
+  box-shadow: var(--gl-shine);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+.nf-page .edition-switch .edition-tab,
+.nf-page .edition-switch .edition-tab[aria-current="page"] {
+  justify-content: center;
+  /* Both halves of the pill are the same size, whatever the length of the name. */
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.nf-page .edition-switch .edition-tab[aria-current="page"] {
+  background: rgb(255 255 255 / 0.14);
+  border-color: rgb(207 166 78 / 0.75);
+}
+
+@media (min-width: 900px) {
+  .nf-page .edition-switch {
+    max-width: 34rem;
+  }
+}
+
+/* ---------- The lead story's words on a glass card; its photo is left exactly as it was ---------- */
+
+.nf-page .nf-cover-words {
+  margin-block-start: 0.875rem;
+  padding: 1.25rem 1.125rem;
+  background: var(--gl-fill);
+  border: 1px solid var(--gl-line);
+  border-radius: var(--gl-radius);
+  box-shadow: var(--gl-shine);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+@media (min-width: 900px) {
+  .nf-page .nf-cover-words {
+    margin-block-start: 0;
+    padding: 2rem;
+  }
+}
+
+/* The empty page has a photo that never stops moving behind these two, and blur over it would be
+   redrawn every frame. So they are solid there. */
+.nf-page:has(.nf-lights) :is(.edition-switch, .nf-cover-words) {
+  background: rgb(29 26 43 / 0.92);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- Lists, table and side panels ---------- */
+
+.nf-page :is(.nf-rest > section, .nf-rest > .nt, .nf-brief, .ns-key-facts, .ns-block, .ns-next-up .nf-rows) {
+  padding: 1rem;
+  background: var(--gl-fill);
+  border: 1px solid var(--gl-line);
+  border-radius: var(--gl-radius);
+  box-shadow: var(--gl-shine);
+}
+
+/* A long headline must not widen its grid column. */
+.nf-page .nf-rest > * {
+  min-width: 0;
+}
+
+.nf-page .nf-row-picture {
+  border-radius: 16px;
+}
+
+.nf-page .rd-more {
+  background: rgb(255 255 255 / 0.07);
+  border-color: var(--gl-line);
+}
+
+.nf-page .rd-more:hover {
+  background: var(--nf-ink);
+}
+
+/* ---------- The story page ---------- */
+
+.nf-page .ns-whats-next {
+  border: 1px solid var(--gl-line);
+  border-radius: var(--gl-radius);
+  box-shadow: var(--gl-shine);
+}
+
+/* ---------- Solid where blur isn't available or less transparency was asked for ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nf-page :is(.edition-switch, .nf-cover-words) {
+    background: #1d1a2b;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nf-page :is(.edition-switch, .nf-cover-words) {
+    background: #1d1a2b;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Topic buttons ---------- */
+
+.nf-page .nd-topics {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline: -1rem;
+  padding: 0.125rem 1rem 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nf-page .nd-topic {
+  flex: none;
+  min-height: var(--tap);
+  padding-inline: 1.125rem;
+  color: var(--nf-ink);
+  background: var(--gl-fill);
+  border: 1px solid var(--gl-line);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.nf-page .nd-topic[aria-pressed="true"] {
+  color: var(--night);
+  background: var(--barca-gold);
+  border-color: var(--barca-gold);
+}
+
+/* ---------- The swipe deck ---------- */
+
+.nf-page .nd-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 88%;
+  gap: 0.75rem;
+  margin-inline: -1rem;
+  padding: 0 1rem 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nf-page .nd-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.nf-page .nd-slide {
+  display: grid;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.nf-page .nd-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--nf-ink);
+  background: var(--gl-fill);
+  border: 1px solid var(--gl-line);
+  border-radius: var(--gl-radius);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+/* The whole picture, never cropped: a shape that is not 16:9 sits on the dark. */
+.nf-page .nd-picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgb(var(--nf-night));
+}
+
+.nf-page .nd-picture :is(.rd-photo, .duo, .nf-moment) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.nf-page .nd-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.nf-page .nd-picture .rd-photo img {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+.nf-page .nd-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem 1rem;
+}
+
+.nf-page :where(.nd-title, .nd-summary, .nd-city blockquote) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.nf-page .nd-title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.08;
+  -webkit-line-clamp: 4;
+}
+
+.nf-page .nd-summary {
+  color: var(--nf-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+}
+
+.nf-page .nd-foot {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: auto;
+}
+
+/* ---------- One story, two cities, as one card ---------- */
+
+.nf-page .nd-cities-title {
+  padding: 0.875rem 1rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.nf-page .nd-city {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 1rem;
+}
+
+.nf-page .nd-city[data-city="barcelona"] {
+  color: #fff;
+  background: linear-gradient(120deg, var(--barca-garnet) 10%, #6b1150 55%, #123a86);
+}
+
+.nf-page .nd-city[data-city="madrid"] {
+  color: var(--barca-navy);
+  background: #eef1f8;
+}
+
+.nf-page .nd-city blockquote {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.nf-page .nd-city p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* ---------- Stepping through the deck ---------- */
+
+.nf-page .nd-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-block-start: 0.625rem;
+}
+
+.nf-page .nd-step {
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  color: var(--nf-ink);
+  background: var(--gl-fill);
+  border: 1px solid var(--gl-line);
+  border-radius: 50%;
+}
+
+.nf-page .nd-step:disabled {
+  opacity: 0.35;
+}
+
+.nf-page .nd-count {
+  min-inline-size: 3.5rem;
+  color: var(--nf-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- The short list under the deck ---------- */
+
+.nf-page .nd .nf-rest {
+  margin-block-start: 1.5rem;
+}
+
+.nf-page .nd .nf-section-title {
+  font-size: 1.75rem;
+}
+
+.nf-page .nd .nf-row-link {
+  padding-block: 0.875rem;
+}
+
+.nf-page .nd .nf-row-title {
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.nf-page .nd .nf-row-picture {
+  inline-size: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  .nf-page .nd-track {
+    grid-auto-columns: calc((100% - 0.75rem) / 2);
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+
+  .nf-page .nd-topics {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 1000px) {
+  .nf-page .nd-track {
+    grid-auto-columns: calc((100% - 1.5rem) / 3);
+  }
+
+  /* Rows as wide as the page would be one long line and a tiny picture far from it. */
+  .nf-page .nd .nf-rest {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+}

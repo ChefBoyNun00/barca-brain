@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { useT } from "@/i18n/language";
 import "@/features/news/news.css";
+import "@/features/news/news-glass.css";
 
 type ErrorPageProps = { error: unknown; retry: () => void };
 

@@ -6,6 +6,7 @@ import { getStoryData } from "@/features/news/get-story-data";
 import { StoryPage } from "@/features/news/StoryPage";
 import { headlineOf, hebrewHeadlineOf, hebrewStandfirstOf, standfirstOf } from "@/features/news/stories";
 import "@/features/news/news.css";
+import "@/features/news/news-glass.css";
 
 type Props = { params: Promise<{ topic: string }> };
 

@@ -1,36 +1,31 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import {
-  NEWS_BREAKING_HOURS,
-  NEWS_FACES_LIMIT,
-  NEWS_FACES_MIN,
-  NEWS_TICKER_STORIES,
-  NEWS_TOP_STORIES,
-} from "@/config/news";
+import { BARCA_CREST_URL } from "@/config/display";
+import { NEWS_DECK_STORIES } from "@/config/news";
 import type { LeagueRow, SquadPlayer } from "@/domain/home";
 import type { Language } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
-import { Faces } from "./Faces";
-import { MoreStories } from "./MoreStories";
+import { NewsBoard } from "./NewsBoard";
 import { NewCount } from "./NewMarks";
 import { Stand } from "./Stand";
 import { StoryFacts } from "./StoryFacts";
 import { StoryLink } from "./StoryLink";
-import { PosterPicture, StagePicture } from "./StoryPicture";
+import { isolate, PosterPicture } from "./StoryPicture";
 import { StoryHeadline, StoryStandfirst } from "./StoryText";
-import { Ticker } from "./Ticker";
-import { TwoCities } from "./TwoCities";
 import {
   brokeAt,
-  facesOf,
-  isBreaking,
+  headlineOf,
   isUntranslated,
-  photoOf,
-  rivalsIn,
+  keepScores,
   standfirstOf,
+  topicOf,
   twoCitiesOf,
+  type CityTake,
   type NewsStory,
 } from "./stories";
+
+/** Real Madrid as the league table names it: the crest for Madrid's side comes from there. */
+const MADRID_CLUB = "Real Madrid";
 
 type FrontProps = {
   /** Already ranked, most important first. */
@@ -41,156 +36,99 @@ type FrontProps = {
   now: Date;
   /** How many show before "More stories". */
   first: number;
-  /** The day in a few lines, shown under the top stories. */
+  /** The day in a few lines, shown above the deck. */
   brief?: ReactNode;
-  /** What runs down the side beside the rows (the league table); under them on a phone. */
-  aside?: ReactNode;
 };
 
-type StoryProps = { story: NewsStory; squad: SquadPlayer[]; table: LeagueRow[]; now: Date };
+type StoryProps = { story: NewsStory; squad: SquadPlayer[]; now: Date };
 
 /** A headline not yet translated says which language it is in, so it is read aloud right. */
 const langOf = (story: NewsStory) => (isUntranslated(story) ? story.lead.language : undefined);
 
-/** The first poster is mostly photo, so it goes to the first of the top stories that has one. */
-function posterOrder(stories: NewsStory[]): NewsStory[] {
-  const withPhoto = stories.find(photoOf);
-  return withPhoto ? [withPhoto, ...stories.filter((story) => story !== withPhoto)] : stories;
-}
-
 /**
- * The news as a matchday front: the lead story under the floodlights, the newest headlines running
- * along the touchline, the top stories as posters, the day's rivalry in two cities' own headlines,
- * the players in it by face, then everything else with the league table beside it.
+ * The news page: the biggest stories as cards to swipe, the two cities' own headlines as one of
+ * them, then everything else in a short list.
  */
-export function NewsFront({ stories, language, squad, table, now, first, brief, aside }: FrontProps) {
+// TODO(debt): Ticker, Faces, TwoCities and their styles in news.css are no longer shown — kept while Daniel tries the new layout — delete them once he keeps it.
+export function NewsFront({ stories, language, squad, table, now, first, brief }: FrontProps) {
   const [lead, ...rest] = stories;
   if (!lead) return null;
-  const posters = posterOrder(rest.slice(0, NEWS_TOP_STORIES));
-  const rows = rest.slice(NEWS_TOP_STORIES, first - 1);
-  const more = rest.slice(first - 1);
-  const newest = [...stories].sort((a, b) => b.latestAt.getTime() - a.latestAt.getTime());
   const cities = twoCitiesOf(rest, language) ?? twoCitiesOf([lead], language);
-  const faces = facesOf(stories, squad, NEWS_FACES_LIMIT);
-  const shared = { squad, table, now };
+  const madridCrest = table.find((row) => row.name === MADRID_CLUB)?.logoUrl ?? null;
   return (
-    <div className="nf">
-      <Cover story={lead} {...shared}>
-        <NewCount times={stories.map(brokeAt)} />
-      </Cover>
-      <Ticker
-        stories={newest.slice(0, NEWS_TICKER_STORIES)}
-        now={now}
-        breaking={newest.some((story) => isBreaking(story, now, NEWS_BREAKING_HOURS))}
-      />
-      {posters.length > 0 && (
-        <section className="nf-top" aria-labelledby="nf-top-title">
-          <div className="nf-section-head">
-            <h2 id="nf-top-title" className="nf-section-title">
-              <T k="news.topStories" />
-            </h2>
-          </div>
-          <ol className="nf-posters" data-count={posters.length}>
-            {posters.map((story) => (
-              <Poster key={story.id} story={story} {...shared} />
-            ))}
-          </ol>
-        </section>
-      )}
-      {brief}
-      {cities && <TwoCities {...cities} table={table} />}
-      {faces.length >= NEWS_FACES_MIN && <Faces faces={faces} />}
-      <div className="nf-rest">
-        {rows.length > 0 && (
-          <section aria-labelledby="nf-rows-title">
-            <div className="nf-section-head">
-              <h2 id="nf-rows-title" className="nf-section-title">
-                <T k="news.everything" />
+    <NewsBoard
+      stories={stories.map((story, index) => ({
+        id: story.id,
+        topic: topicOf(story),
+        headline: headlineOf(story),
+        card: <Card story={story} squad={squad} now={now} priority={index === 0} />,
+        row: <Row story={story} squad={squad} now={now} />,
+      }))}
+      extra={
+        cities ? {
+          topic: topicOf(cities.story),
+          card: (
+            <StoryLink story={cities.story} className="nd-card nd-cities">
+              <h2 className="nd-cities-title">
+                <T k="news.twoCities" />
               </h2>
-            </div>
-            <Rows stories={rows} {...shared} />
-            <MoreStories count={more.length}>
-              <Rows stories={more} {...shared} />
-            </MoreStories>
-          </section>
-        )}
-        {aside}
+              <City city="barcelona" take={cities.barcelona} crestUrl={BARCA_CREST_URL} />
+              <City city="madrid" take={cities.madrid} crestUrl={madridCrest} />
+            </StoryLink>
+          ),
+        } : undefined
+      }
+      deckSize={NEWS_DECK_STORIES}
+      first={first}
+    >
+      <NewCount times={stories.map(brokeAt)} />
+      {brief}
+    </NewsBoard>
+  );
+}
+
+/** One swipe card: the whole photo, the headline, two lines of what happened, and who reports it. */
+function Card({ story, squad, now, priority }: StoryProps & { priority: boolean }) {
+  return (
+    <StoryLink story={story} className="nd-card">
+      <div className="nd-picture">
+        <PosterPicture story={story} squad={squad} priority={priority} />
       </div>
+      <div className="nd-words">
+        <h2 className="nd-title" dir="auto" lang={langOf(story)}>
+          <StoryHeadline story={story} />
+        </h2>
+        {standfirstOf(story) && (
+          <p className="nd-summary" dir="auto">
+            <StoryStandfirst story={story} />
+          </p>
+        )}
+        <div className="nd-foot">
+          {story.outletCount > 1 && <Stand story={story} />}
+          <StoryFacts story={story} now={now} />
+        </div>
+      </div>
+    </StoryLink>
+  );
+}
+
+function City({ city, take, crestUrl }: { city: "barcelona" | "madrid"; take: CityTake; crestUrl: string | null }) {
+  return (
+    <div className="nd-city" data-city={city}>
+      <blockquote lang={take.language} dir="auto">
+        {keepScores(take.headline)}
+      </blockquote>
+      <p>
+        {crestUrl && <Image src={crestUrl} alt="" width={24} height={24} unoptimized />}
+        <span>
+          {isolate(take.outlet)}, <T k={`news.${city}`} />
+        </span>
+      </p>
     </div>
   );
 }
 
-/** The lead story over its own photo, edge to edge. */
-function Cover({ story, squad, now, children }: StoryProps & { children?: ReactNode }) {
-  return (
-    <article className="nf-cover" data-surface="dark">
-      <StoryLink story={story} className="nf-cover-link">
-        <div className="nf-frame">
-          <StagePicture story={story} squad={squad} />
-        </div>
-        <div className="nf-cover-words">
-          <h2 className="nf-cover-title" dir="auto" lang={langOf(story)}>
-            <StoryHeadline story={story} />
-          </h2>
-          {standfirstOf(story) && (
-            <p className="nf-cover-summary" dir="auto">
-              <StoryStandfirst story={story} />
-            </p>
-          )}
-          <div className="nf-cover-foot">
-            <div>
-              {story.outletCount > 1 && <Stand story={story} />}
-              <StoryFacts story={story} now={now} />
-            </div>
-            <span className="nf-read">
-              <T k="news.readStory" /> <T k="arrow.forward" />
-            </span>
-          </div>
-        </div>
-      </StoryLink>
-      {children}
-    </article>
-  );
-}
-
-/** A top story: its photo fills the poster and the headline stands on it. */
-function Poster({ story, squad, table, now }: StoryProps) {
-  const [rival] = rivalsIn(story, table);
-  return (
-    <li className="nf-poster">
-      <StoryLink story={story} className="nf-poster-link">
-        <div className="nf-poster-picture">
-          <PosterPicture story={story} squad={squad} />
-        </div>
-        {rival?.logoUrl && <Crest url={rival.logoUrl} />}
-        <div className="nf-poster-words">
-          <h3 className="nf-poster-title" dir="auto" lang={langOf(story)}>
-            <StoryHeadline story={story} />
-          </h3>
-          <StoryFacts story={story} now={now} />
-          {story.outletCount > 1 && <Stand story={story} />}
-        </div>
-      </StoryLink>
-    </li>
-  );
-}
-
-const Crest = ({ url }: { url: string }) => (
-  <Image className="nf-crest" src={url} alt="" width={56} height={56} unoptimized />
-);
-
-/** Everything else: headline first, with its picture beside it. */
-function Rows({ stories, squad, now }: Omit<StoryProps, "story" | "table"> & { stories: NewsStory[] }) {
-  return (
-    <ol className="nf-rows">
-      {stories.map((story) => (
-        <Row key={story.id} story={story} squad={squad} now={now} />
-      ))}
-    </ol>
-  );
-}
-
-export function Row({ story, squad, now }: Omit<StoryProps, "table">) {
+export function Row({ story, squad, now }: StoryProps) {
   return (
     <li className="nf-row">
       <StoryLink story={story} className="nf-row-link">

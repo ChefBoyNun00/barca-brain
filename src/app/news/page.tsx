@@ -6,6 +6,7 @@ import { T } from "@/i18n/language";
 import { NewsPage } from "@/features/news/NewsPage";
 import { TodayDate } from "@/features/news/TodayDate";
 import "@/features/news/news.css";
+import "@/features/news/news-glass.css";
 
 export const metadata: Metadata = {
   title: "Today at Barça · Barça Brain",
