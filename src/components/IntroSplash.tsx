@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { BARCA_CREST_URL, INTRO_STORAGE_KEY } from "@/config/display";
+import { CrestRing } from "./CrestRing";
 
 /** How long the crest has the screen, counted from when the visit began, then the fade out. */
 const SHOW_MS = 1600;
@@ -52,6 +53,7 @@ export function IntroSplash() {
   return (
     <div className="intro" data-phase={phase} aria-hidden="true" onClick={() => setPhase("out")}>
       <div className="intro-crest">
+        <CrestRing />
         <Image src={BARCA_CREST_URL} alt="" width={128} height={128} unoptimized priority />
       </div>
       <p className="intro-word">Més que un club</p>

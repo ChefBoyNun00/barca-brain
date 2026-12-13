@@ -4011,20 +4011,37 @@ body {
     display: none;
   }
 
+  .intro-crest {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(12rem, 52vw, 16rem);
+    aspect-ratio: 1;
+    /* A floodlit glow behind the badge. */
+    background: radial-gradient(closest-side, rgb(165 0 68 / 0.4), rgb(0 77 152 / 0.22) 55%, transparent);
+    transition: transform 500ms ease-in;
+  }
+
   .intro-crest img {
-    width: clamp(6rem, 22vw, 8rem);
+    width: 50%;
     height: auto;
-    animation: introIn 0.7s ease-out both;
+    animation: introCrest 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+  }
+
+  /* Leaving, the badge comes forward through the fade. */
+  .intro[data-phase="out"] .intro-crest {
+    transform: scale(1.35);
   }
 
   .intro-word {
+    white-space: nowrap;
     font-family: var(--font-display);
     font-size: clamp(1.6rem, 6vw, 2.5rem);
     font-weight: 800;
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--barca-gold);
-    animation: introIn 0.7s ease-out 0.25s both;
+    animation: introWord 0.8s ease-out 0.35s both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -4034,9 +4051,23 @@ body {
   }
 }
 
-@keyframes introIn {
+@keyframes introCrest {
   from {
     opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+}
+
+@keyframes introRing {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes introWord {
+  from {
+    opacity: 0;
+    letter-spacing: 0.45em;
   }
 }
 
