@@ -1,3 +1,4 @@
+import { STORY_FALLBACK_MOMENTS, type Moment } from "@/config/moments";
 import {
   NEWS_CATCH_ALL_TOPICS,
   NEWS_HEAT_HALF_LIFE_HOURS,
@@ -273,10 +274,11 @@ export function newestPerOutlet(coverage: NewsArticle[]): NewsArticle[] {
   return [...newest.values()];
 }
 
-/** Has something real to show: an outlet's photo, or our own photo of a player it is about. */
-export const hasPicture = (story: Story, squad: SquadPlayer[]): boolean =>
-  photoOf(story) !== null ||
-  story.players.some((name) => squad.find((player) => player.name === name)?.photo);
+/** The same story always gets the same club photo; neighbouring stories mostly get different ones. */
+export function fallbackMomentOf(story: Pick<Story, "id">): Moment {
+  const hash = [...String(story.id)].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 0);
+  return STORY_FALLBACK_MOMENTS[hash % STORY_FALLBACK_MOMENTS.length]!;
+}
 
 /** Keeps a score in one piece: without this, "4–1" can break after the dash at a line's end. */
 export const keepScores = (text: string): string =>

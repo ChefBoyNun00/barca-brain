@@ -606,7 +606,7 @@
   z-index: -1;
   inset: 0;
 }
-.nf-poster-picture :is(.rd-photo, .duo, .nf-colours) {
+.nf-poster-picture :is(.rd-photo, .duo, .nf-moment) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -663,34 +663,6 @@
   inset-inline-start: 1rem;
   inline-size: 3.25rem;
   block-size: 3.25rem;
-}
-
-/* No photo: the shirt's two colours and one enormous crest running off the poster. */
-.nf-colours {
-  display: block;
-  overflow: hidden;
-  background:
-    radial-gradient(90% 80% at 85% 0%, rgb(224 36 111 / 0.55), transparent 70%),
-    linear-gradient(160deg, var(--barca-garnet), #3a1550 48%, var(--barca-blue));
-}
-.nf-colours[data-topic="match"],
-.nf-colours[data-topic="club"] {
-  background:
-    radial-gradient(90% 80% at 85% 0%, rgb(77 155 255 / 0.5), transparent 70%),
-    linear-gradient(160deg, var(--barca-blue), #1b2a6b 48%, #5a0f3c);
-}
-.nf-poster-picture .nf-colours img {
-  position: absolute;
-  inset-block-start: -6%;
-  inset-inline-end: -14%;
-  width: 78%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-  opacity: 0.5;
-}
-.nf-poster[data-plain] .nf-poster-picture::after {
-  background: linear-gradient(to top, rgb(var(--nf-night) / 0.82), rgb(var(--nf-night) / 0.35) 60%, transparent);
 }
 
 @media (min-width: 900px) {
@@ -974,7 +946,7 @@
   overflow: hidden;
   border-radius: var(--radius-md);
 }
-.nf-row-picture :is(.rd-photo, .duo) {
+.nf-row-picture :is(.rd-photo, .duo, .nf-moment) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1413,7 +1385,7 @@
   z-index: -1;
   inset: 0;
 }
-.ns-next-picture :is(.rd-photo, .duo) {
+.ns-next-picture :is(.rd-photo, .duo, .nf-moment) {
   position: absolute;
   inset: 0;
   width: 100%;

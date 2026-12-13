@@ -24,7 +24,7 @@ type StoryViewProps = {
 };
 
 /** One story, in full. Without a write-up yet, each outlet's own summary stands in. */
-export function StoryView({ story, related, squad, table, now }: StoryViewProps) {
+export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "table">) {
   const { writeup } = story;
   const players = squad.filter((player) => story.players.includes(player.name));
   const [next, ...others] = related;
@@ -126,7 +126,7 @@ export function StoryView({ story, related, squad, table, now }: StoryViewProps)
           {others.length > 0 && (
             <ol className="nf-rows">
               {others.map((other) => (
-                <Row key={other.id} story={other} squad={squad} table={table} now={now} />
+                <Row key={other.id} story={other} squad={squad} now={now} />
               ))}
             </ol>
           )}

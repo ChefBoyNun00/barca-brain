@@ -5410,3 +5410,15 @@ html[lang="he"] .hero-title {
     translate: -0.25rem 0;
   }
 }
+
+/* A club photo standing in for a story with none of its own. */
+.nf-moment {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.nf-moment img {
+  object-fit: cover;
+}

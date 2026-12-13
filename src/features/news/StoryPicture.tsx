@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { DuoPhoto } from "@/components/DuoPhoto";
-import { BARCA_CREST_URL } from "@/config/display";
 import { NEWS_STAGE_MOMENTS } from "@/config/news";
 import type { Moment } from "@/config/moments";
 import type { SquadPlayer } from "@/domain/home";
 import { T } from "@/i18n/language";
+import { MomentPicture } from "./MomentPicture";
 import { OutletPhoto } from "./OutletPhoto";
 import { photoOf, topicOf, type Story } from "./stories";
 
@@ -53,23 +53,13 @@ export function StagePicture({ story, squad }: PictureProps) {
   return <OutletPicture story={story} priority fallback={fallback} />;
 }
 
-/**
- * The picture on a poster. With no photo from an outlet or of a player, the poster is the club's
- * colours and a crest: the rival's when the story is about one of them, else Barça's.
- */
-export function PosterPicture({
-  story,
-  squad,
-  crestUrl,
-  priority = false,
-}: PictureProps & { crestUrl?: string | null }) {
+/** The picture on a poster or a row. With no photo from an outlet or of a player, a club photo. */
+export function PosterPicture({ story, squad, priority = false }: PictureProps) {
   const player = playerOf(story, squad);
   const fallback = player ? (
     <DuoPhoto player={player} sizes="(min-width: 900px) 40vw, 100vw" />
   ) : (
-    <span className="nf-colours" data-topic={topicOf(story)}>
-      <Image src={crestUrl ?? BARCA_CREST_URL} alt="" width={320} height={320} unoptimized />
-    </span>
+    <MomentPicture story={story} sizes="(min-width: 900px) 40vw, 100vw" />
   );
   return <OutletPicture story={story} priority={priority} fallback={fallback} />;
 }

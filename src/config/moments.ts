@@ -192,5 +192,18 @@ export const BACKDROPS = {
   },
 } as const satisfies Record<string, Record<string, Moment>>;
 
+/**
+ * For a story with no photo of its own: places at the club, which suit any news. No celebrations,
+ * which would read wrong next to a defeat, and no old players, who would look like the story's.
+ */
+export const STORY_FALLBACK_MOMENTS: readonly Moment[] = [
+  MOMENTS.campNouNight,
+  MOMENTS.campNouOutside,
+  MOMENTS.campNouBowl,
+  MOMENTS.senyeraMosaic,
+  MOMENTS.trophyRoom,
+  MOMENTS.laMasia,
+];
+
 /** Everything shown anywhere, for the credits page. */
 export const ALL_MOMENTS: readonly Moment[] = Object.values(MOMENTS);

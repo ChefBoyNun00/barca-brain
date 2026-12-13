@@ -23,7 +23,6 @@ import { TwoCities } from "./TwoCities";
 import {
   brokeAt,
   facesOf,
-  hasPicture,
   isBreaking,
   isUntranslated,
   photoOf,
@@ -157,14 +156,13 @@ function Cover({ story, squad, now, children }: StoryProps & { children?: ReactN
 /** A top story: its photo fills the poster and the headline stands on it. */
 function Poster({ story, squad, table, now }: StoryProps) {
   const [rival] = rivalsIn(story, table);
-  const plain = !hasPicture(story, squad);
   return (
-    <li className="nf-poster" data-plain={plain || undefined}>
+    <li className="nf-poster">
       <StoryLink story={story} className="nf-poster-link">
         <div className="nf-poster-picture">
-          <PosterPicture story={story} squad={squad} crestUrl={rival?.logoUrl} />
+          <PosterPicture story={story} squad={squad} />
         </div>
-        {rival?.logoUrl && !plain && <Crest url={rival.logoUrl} />}
+        {rival?.logoUrl && <Crest url={rival.logoUrl} />}
         <div className="nf-poster-words">
           <h3 className="nf-poster-title" dir="auto" lang={langOf(story)}>
             <StoryHeadline story={story} />
@@ -181,19 +179,18 @@ const Crest = ({ url }: { url: string }) => (
   <Image className="nf-crest" src={url} alt="" width={56} height={56} unoptimized />
 );
 
-/** Everything else: headline first, a picture only where there is a real one. */
-function Rows({ stories, squad, table, now }: Omit<StoryProps, "story"> & { stories: NewsStory[] }) {
+/** Everything else: headline first, with its picture beside it. */
+function Rows({ stories, squad, now }: Omit<StoryProps, "story" | "table"> & { stories: NewsStory[] }) {
   return (
     <ol className="nf-rows">
       {stories.map((story) => (
-        <Row key={story.id} story={story} squad={squad} table={table} now={now} />
+        <Row key={story.id} story={story} squad={squad} now={now} />
       ))}
     </ol>
   );
 }
 
-export function Row({ story, squad, table, now }: StoryProps) {
-  const [rival] = rivalsIn(story, table);
+export function Row({ story, squad, now }: Omit<StoryProps, "table">) {
   return (
     <li className="nf-row">
       <StoryLink story={story} className="nf-row-link">
@@ -203,17 +200,9 @@ export function Row({ story, squad, table, now }: StoryProps) {
           </h3>
           <StoryFacts story={story} now={now} />
         </div>
-        {hasPicture(story, squad) ? (
-          <div className="nf-row-picture">
-            <PosterPicture story={story} squad={squad} />
-          </div>
-        ) : (
-          rival?.logoUrl && (
-            <div className="nf-row-crest">
-              <Crest url={rival.logoUrl} />
-            </div>
-          )
-        )}
+        <div className="nf-row-picture">
+          <PosterPicture story={story} squad={squad} />
+        </div>
       </StoryLink>
     </li>
   );
