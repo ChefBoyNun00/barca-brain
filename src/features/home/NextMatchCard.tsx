@@ -7,7 +7,6 @@ import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
 import type { SeasonMatch } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
-import { AskLink } from "../ask/AskLink";
 import { kickoffTime, matchSides, type Side } from "../matches/sides";
 import { displayCompetition, displayRound, formatMatchDate, getCountdownParts } from "./format";
 
@@ -94,9 +93,6 @@ export function NextMatchCard({ match, now }: { match: SeasonMatch; now: Date })
           {t("footer.calendar")}
         </a>
       </div>
-      <AskLink className="ov-ask" question="q.preview">
-        {t("home.preview")} {t("arrow.forward")}
-      </AskLink>
     </section>
   );
 }

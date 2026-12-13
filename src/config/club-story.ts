@@ -261,7 +261,6 @@ export const STORY_EXITS = [
   { href: "/", label: { en: "Follow the season", he: "לעקוב אחרי העונה" } },
   { href: "/squad", label: { en: "Meet the squad", he: "להכיר את הסגל" } },
   { href: "/news", label: { en: "Read the news", he: "לקרוא את החדשות" } },
-  { href: "/ask", label: { en: "Ask Blaugrana anything", he: "לשאול את בלאוגרנה הכול" } },
 ] as const satisfies readonly { href: string; label: Words }[];
 
 /** Labels for things you hear rather than see. */

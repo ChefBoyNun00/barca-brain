@@ -2,7 +2,6 @@ import Link from "next/link";
 import { STORY_PAGE_REPORTS_SHOWN } from "@/config/news";
 import type { LeagueRow, SquadPlayer } from "@/domain/home";
 import { T } from "@/i18n/language";
-import { AskLink } from "../ask/AskLink";
 import { CertaintyMeter } from "./CertaintyMeter";
 import { SourceLinks } from "./Coverage";
 import { Row } from "./NewsFront";
@@ -10,7 +9,7 @@ import { StoryFacts } from "./StoryFacts";
 import { StoryLink } from "./StoryLink";
 import { StagePicture } from "./StoryPicture";
 import { CoverageText, StoryBody, StoryHeadline, StoryKeyFacts, StoryStandfirst } from "./StoryText";
-import { headlineOf, meterStepOf, standfirstOf, topicOf, type NewsStory } from "./stories";
+import { meterStepOf, standfirstOf, topicOf, type NewsStory } from "./stories";
 
 type StoryViewProps = {
   story: NewsStory;
@@ -86,9 +85,6 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
 
         <aside className="ns-side">
           {writeup && <StoryKeyFacts writeup={writeup} />}
-          <AskLink question="news.askQuery" vars={{ headline: headlineOf(story) }} className="ns-ask">
-            <T k="news.askAbout" /> <T k="arrow.forward" />
-          </AskLink>
         </aside>
       </div>
 

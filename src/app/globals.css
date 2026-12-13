@@ -4855,8 +4855,7 @@ html[lang="he"] .hero-title {
      One centred sign-off: the name, the unofficial note, the small print. */
   .site-foot {
     margin-top: 0;
-    /* The bottom leaves room for the floating Ask Blaugrana button, so it never covers a link. */
-    padding-block: 1.75rem calc(5rem + env(safe-area-inset-bottom));
+    padding-block: 1.75rem calc(1.75rem + env(safe-area-inset-bottom));
     text-align: center;
     color: var(--on-dark-muted);
     background: var(--barca-navy);

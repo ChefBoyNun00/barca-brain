@@ -5,7 +5,6 @@ import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
 import type { LeagueRow, SeasonMatch } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
-import { AskLink } from "../ask/AskLink";
 import { Countdown } from "./Countdown";
 import { displayCompetition, displayRound, displayTeam, formatKickoff } from "./format";
 import { TaleOfTheTape } from "./TaleOfTheTape";
@@ -58,9 +57,6 @@ export function NextMatchPoster({ match, matches, table, now }: NextMatchPosterP
           <summary>{t("home.compare")}</summary>
           <TaleOfTheTape table={table} matches={matches} opponentId={match.opponent?.id} />
         </details>
-        <AskLink className="poster-ask" question="q.preview">
-          {t("home.preview")} {t("arrow.forward")}
-        </AskLink>
       </div>
     </section>
   );

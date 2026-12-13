@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ChoiceChips } from "@/components/ChoiceChips";
 import { HISTORY_MOMENTS, HISTORY_TAGS, type HistoryMoment, type HistoryTag } from "@/config/history";
@@ -57,15 +56,6 @@ export function HistoryTimeline() {
                 {moment.tags.map((tag) => (
                   <span key={tag}>{t(`history.${tag}` as TextKey)}</span>
                 ))}
-                <Link
-                  href={{
-                    pathname: "/ask",
-                    query: { q: t("history.askQuery", { title: moment.title }) },
-                  }}
-                  className="moment-ask"
-                >
-                  {t("history.ask")} {t("arrow.forward")}
-                </Link>
               </div>
             </article>
           </li>

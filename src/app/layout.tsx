@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Big_Shoulders, Inter, Noto_Sans_Hebrew } from "next/font/google";
 import localFont from "next/font/local";
-import { AskDrawer } from "@/features/ask/AskDrawer";
 import { SiteAnalytics } from "@/features/analytics/SiteAnalytics";
 import { IntroSplash } from "@/components/IntroSplash";
 import { PointerTilt } from "@/components/motion/PointerTilt";
@@ -122,7 +121,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <div aria-hidden="true" className="mosaic-band" />
         <SiteFooter />
-        <AskDrawer />
         <SiteAnalytics />
       </body>
     </html>

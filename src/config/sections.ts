@@ -20,7 +20,6 @@ const ALL_SECTIONS: Section[] = [
   { href: "/table", label: "nav.table", also: ["/season"], inBar: true },
   { href: "/squad", label: "nav.squad", inBar: true },
   { href: "/club", label: "nav.club", inBar: true },
-  { href: "/ask", label: "nav.ask" },
 ];
 
 export const SECTIONS: Section[] = ALL_SECTIONS.filter((section) => FOTMOB_SHOWN || !section.fotmob);
