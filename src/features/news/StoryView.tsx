@@ -34,7 +34,7 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
       <div className="ns-progress" aria-hidden="true" />
 
       <header className="ns-stage" data-surface="dark">
-        <div className="nf-lights">
+        <div className="nf-frame">
           <StagePicture story={story} squad={squad} />
         </div>
         <Link href="/news" className="ns-back">

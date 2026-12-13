@@ -125,7 +125,7 @@ function Cover({ story, squad, now, children }: StoryProps & { children?: ReactN
   return (
     <article className="nf-cover" data-surface="dark">
       <StoryLink story={story} className="nf-cover-link">
-        <div className="nf-lights">
+        <div className="nf-frame">
           <StagePicture story={story} squad={squad} />
         </div>
         <div className="nf-cover-words">
