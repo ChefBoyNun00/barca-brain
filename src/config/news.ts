@@ -306,6 +306,24 @@ export const BARCA_KEYWORDS =
 export const NOT_FOOTBALL_HE =
   /כדורסל|יורוליג|יורוקאפ|\bNBA\b|\bACB\b|ריבאונד|אסיסטים|שלשות|כדוריד|פוטסל|(?:[5-9]\d|1\d\d)[:\-–](?:[5-9]\d|1\d\d)/i;
 
+/**
+ * Barça plays other sports under the same name, and a basketball preview read as a football story is
+ * simply false to our readers. These words, in Spanish, Catalan or English, mean it is not football.
+ */
+export const OTHER_SPORT =
+  /baloncesto|b[aà]squet|basketball|euroliga|euroleague|balonmano|handball|handbol|hockey|hoquei|futsal|f[uú]tbol sala/i;
+
+/**
+ * The women's team, in words that mean the team and nothing else ("women's handbag" is not it). The
+ * press files its matches beside the men's, under the same club name.
+ */
+export const WOMENS_TEAM =
+  /femen(?:í|i|ino|ina)?(?!\p{L})|liga ?f(?!\p{L})|women['’]s (?:team|football|champions|league|side)|(?:bar[cç]a|barcelona) women/iu;
+/** The one mark specific enough to trust in a single report's summary, where a passing "women" is not. */
+export const WOMENS_LEAGUE = /liga ?f(?!\p{L})/iu;
+/** The mark put in front of a headline about the women's team that does not say so itself. */
+export const WOMENS_PREFIX = "Barça Women: ";
+
 /** Spanish football press leans by city, which is worth knowing when reading it. */
 export const OUTLET_SIDES: Record<string, PressSide> = {
   "FC Barcelona": "official",

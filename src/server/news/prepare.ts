@@ -3,6 +3,7 @@ import {
   FAN_THREAD_SKIP,
   NEWS_MAX_AGE_DAYS,
   NOT_FOOTBALL_HE,
+  OTHER_SPORT,
   OUTLET_SIDES,
   PODCAST_MAX_AGE_DAYS,
   SCOOP_JOURNALISTS,
@@ -40,6 +41,7 @@ function isWanted(article: FeedArticle, feed: NewsFeed, now: Date): boolean {
   if (feed.skip?.test(article.title)) return false;
   const text = `${article.title} ${article.snippet ?? ""}`;
   if (feed.language === "he" && NOT_FOOTBALL_HE.test(text)) return false;
+  if (OTHER_SPORT.test(text)) return false;
   if (feed.barcaOnly) return true;
   return BARCA_KEYWORDS.test(text);
 }

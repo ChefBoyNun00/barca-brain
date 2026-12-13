@@ -5,6 +5,9 @@ on:
     # GitHub schedules run in UTC: 02:07 is 04:07 in Israel in winter, 05:07 in summer.
     # Off the hour because GitHub delays jobs most at the top of each hour.
     - cron: "7 2 * * *"
+    # And through the afternoon and evening, when matches end, so a result is not a day late.
+    # GitHub runs these late and sometimes skips one, which is why there are several.
+    - cron: "37 14,16,18,20,22 * * *"
   workflow_dispatch: # adds a "Run workflow" button for manual runs
 
 # Never let two runs overlap: they could both try to create the same rows.
@@ -33,9 +36,10 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
           DAILY_REQUEST_BUDGET: ${{ secrets.DAILY_REQUEST_BUDGET }}
-      # Runs even when the ingest failed: a red job here means fans would see stale news.
+      # Runs even when the ingest failed: a red job here means fans would see stale news. Once a
+      # day only, or the extra result runs would send the same warning six times.
       - name: Check the news is fresh
-        if: always()
+        if: always() && github.event.schedule != '37 14,16,18,20,22 * * *'
         run: npm run news-health
         env:
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}

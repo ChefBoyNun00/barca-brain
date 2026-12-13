@@ -49,8 +49,11 @@ export const INGEST_TARGETS: Partial<Record<FootballProviderName, IngestTarget>>
  * from this long after kickoff (the final whistle, plus time for the provider to update)…
  */
 export const TABLE_REFRESH_FROM_HOURS = 2;
-/** …until this long after kickoff. Later than that, the nightly ingest catches it anyway. */
-export const TABLE_REFRESH_UNTIL_HOURS = 8;
+/**
+ * …until this long after kickoff. Long, because GitHub runs the 15-minute schedule only a few times
+ * a day: with 8 hours, a match on 12 Dec 2026 got no run inside the window and stayed "not played".
+ */
+export const TABLE_REFRESH_UNTIL_HOURS = 30;
 /** Never sooner than this after the last ingest, so a slow provider cannot eat the daily budget. */
 export const TABLE_REFRESH_EVERY_MINUTES = 30;
 

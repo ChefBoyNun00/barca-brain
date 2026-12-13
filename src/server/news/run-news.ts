@@ -50,6 +50,7 @@ import {
 import type { NewsProvider } from "@/server/providers/types";
 import { prepareArticles, untrustedOutlets } from "./prepare";
 import { planMerges } from "./same-stories";
+import { isWomensReport, isWomensStory, nameWomen } from "./team";
 import { isTrustedOutlet } from "./trusted";
 import type { NewsAi } from "./types";
 
@@ -126,11 +127,18 @@ async function translateNew(db: Db, ai: NewsAi) {
     const batch = pending.slice(start, start + NEWS_TRANSLATE_BATCH_SIZE);
     try {
       const topics = await getRecentTopics(db, NEWS_MAX_AGE_DAYS, NEWS_RECENT_TOPICS_LIMIT);
-      const wanted = new Set(batch.map((article) => article.id));
+      const wanted = new Map(batch.map((article) => [article.id, article]));
       for (const translation of await ai.translate(batch, { squad, topics })) {
         // Anything the model returns outside the batch is ignored, not written.
-        if (!wanted.has(translation.id)) continue;
-        await saveTranslation(db, translation);
+        const article = wanted.get(translation.id);
+        if (!article) continue;
+        const report = {
+          originalHeadline: article.title,
+          originalSnippet: article.snippet,
+          outlet: article.outlet,
+        };
+        const titleEn = isWomensReport(report) ? nameWomen(translation.titleEn) : translation.titleEn;
+        await saveTranslation(db, { ...translation, titleEn });
         translated += 1;
       }
     } catch (error) {
@@ -177,7 +185,8 @@ async function writeStories(db: Db, ai: NewsAi) {
     try {
       const sources = await getStorySources(db, topic, NEWS_STORY_SOURCES_LIMIT);
       if (sources.length === 0) continue;
-      const story = await ai.writeStory(topic, sources);
+      const draft = await ai.writeStory(topic, sources);
+      const story = isWomensStory(sources) ? { ...draft, headline: nameWomen(draft.headline) } : draft;
       // All the coverage counts, not only what was sent, so it is rewritten only when more arrives.
       // Hebrew is asked for before saving, because saving clears the old Hebrew: this way a Hebrew
       // reader is never shown English while a rewritten story waits for its turn.

@@ -250,6 +250,8 @@ const TopicToWriteSchema = z.array(
  * Stories with no write-up yet, or whose coverage changed since they were written: more arrived,
  * or some was removed (an untrusted outlet), so the write-up may quote a source that is gone.
  * The biggest go first, so a capped run spends its budget where most outlets are.
+ * A story where no report has any text beyond its headline is not written: the model would have to
+ * fill the gaps itself. Its page lists the reports instead, until one arrives with more.
  */
 export async function getTopicsToWrite(db: Db, days: number, limit: number, styleSince: Date) {
   const { rows } = await db.query(
@@ -260,7 +262,8 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number, styl
        and a.topic <> all($3::text[])
        and a.published_at > now() - make_interval(days => $1)
      group by a.topic, s.article_count, s.written_at
-     having s.article_count is null or s.article_count <> count(*) or s.written_at < $4
+     having (s.article_count is null or s.article_count <> count(*) or s.written_at < $4)
+        and bool_or(coalesce(a.snippet_original, '') <> '')
      order by count(*) desc, max(a.published_at) desc
      limit $2`,
     [days, limit, NEWS_CATCH_ALL_TOPICS, styleSince],

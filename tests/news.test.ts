@@ -27,7 +27,7 @@ import {
   getStoryWriteups,
   searchArticles,
 } from "@/server/db/queries/news";
-import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v4";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v5";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
 import { runNews, runStatus } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";
@@ -40,7 +40,7 @@ import {
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
 } from "@/server/ai/prompts/hebrew.v4";
-import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v3";
+import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v4";
 import { createEmptyDatabase } from "./helpers/ingested-database";
 
 const now = new Date();
@@ -214,7 +214,7 @@ const feedArticle = (changes: Partial<FeedArticle> = {}): FeedArticle => ({
   url: "https://a.test/x",
   outlet: "Mundo Deportivo",
   title: "El Barça gana",
-  snippet: null,
+  snippet: "Una victoria muy sufrida.",
   publishedAt: hoursAgo(2),
   ...changes,
 });

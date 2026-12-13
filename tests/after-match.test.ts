@@ -27,7 +27,7 @@ describe("refreshing the table after a match", () => {
   });
 
   it("leaves it to the nightly ingest once the match is hours old", () => {
-    expect(shouldRefreshTable({ ...behind, lastKickoffAt: hoursAgo(9) }, now).refresh).toBe(false);
+    expect(shouldRefreshTable({ ...behind, lastKickoffAt: hoursAgo(31) }, now).refresh).toBe(false);
   });
 
   it("refreshes when there is no table yet", () => {
