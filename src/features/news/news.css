@@ -1336,30 +1336,6 @@
   font-size: 0.875rem;
 }
 
-.ns-players {
-  display: grid;
-  gap: 0.75rem;
-}
-.ns-players a {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  color: var(--nf-ink);
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-.nf-page .ns-players a:hover {
-  color: var(--barca-gold);
-}
-.ns-player-photo {
-  flex: none;
-  inline-size: 3.5rem;
-  block-size: 3.5rem;
-  border-radius: 50%;
-}
-.ns-player-photo .duo-initials {
-  font-size: 1.25rem;
-}
 .nf-page .ns-ask {
   display: inline-flex;
   align-items: center;

@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { STORY_PAGE_REPORTS_SHOWN } from "@/config/news";
 import type { LeagueRow, SquadPlayer } from "@/domain/home";
-import { DuoPhoto } from "@/components/DuoPhoto";
 import { T } from "@/i18n/language";
 import { AskLink } from "../ask/AskLink";
-import { Person } from "../insights/Person";
 import { CertaintyMeter } from "./CertaintyMeter";
 import { Coverage } from "./Coverage";
 import { Row } from "./NewsFront";
@@ -26,7 +24,6 @@ type StoryViewProps = {
 /** One story, in full. Without a write-up yet, each outlet's own summary stands in. */
 export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "table">) {
   const { writeup } = story;
-  const players = squad.filter((player) => story.players.includes(player.name));
   const [next, ...others] = related;
   return (
     <article className="ns">
@@ -84,18 +81,6 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
 
         <aside className="ns-side">
           {writeup && <StoryKeyFacts writeup={writeup} />}
-          {players.length > 0 && (
-            <ul className="ns-players">
-              {players.map((player) => (
-                <li key={player.id}>
-                  <Link href={`/squad/${player.id}`}>
-                    <DuoPhoto player={player} className="ns-player-photo" sizes="4rem" />
-                    <Person name={player.name} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
           <AskLink question="news.askQuery" vars={{ headline: headlineOf(story) }} className="ns-ask">
             <T k="news.askAbout" /> <T k="arrow.forward" />
           </AskLink>
