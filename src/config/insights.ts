@@ -77,3 +77,24 @@ export const DOSSIER_PLAYERS_SHOWN = 6;
 export const DOSSIER_DEPENDENCE_SHARE = 0.3;
 /** Rows in a match's "where it will be decided" comparison. */
 export const MATCHUP_ROWS_SHOWN = 4;
+
+/* ---------- The forecast (match odds and the title race) ---------- */
+
+/** A team's scoring rates are pulled towards the league average as if it had also played this many average matches. */
+export const FORECAST_PRIOR_MATCHES = 5;
+/** No forecast until the competition has at least this many finished matches. */
+export const FORECAST_MIN_MATCHES = 40;
+/** …and each team has played at least this many of them. */
+export const FORECAST_MIN_TEAM_MATCHES = 3;
+/** Scorelines are summed up to this many goals a side. */
+export const FORECAST_MAX_GOALS = 10;
+/** Most likely scorelines shown for a match. */
+export const FORECAST_SCORES_SHOWN = 3;
+/** Times the rest of the league season is played out. */
+export const FORECAST_SEASON_RUNS = 4000;
+/** Teams listed in the title race forecast. */
+export const FORECAST_TITLE_TEAMS = 4;
+/** Places that play in the Champions League. */
+export const FORECAST_TOP_PLACES = 4;
+/** Barça's next league matches shown as the run-in. */
+export const RUN_IN_MATCHES = 5;

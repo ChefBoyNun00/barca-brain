@@ -57,6 +57,32 @@ export async function getCompetitionResults(db: Db, season: number): Promise<Com
     }));
 }
 
+const RemainingRowSchema = z.object({
+  competition_id: z.string(),
+  kickoff_at: z.coerce.date(),
+  home_id: z.string(),
+  away_id: z.string(),
+});
+
+/** The league matches still to be played this season, soonest first. */
+export async function getRemainingLeagueMatches(
+  db: Db,
+  season: number,
+): Promise<{ competitionId: string; kickoffAt: Date; homeId: string; awayId: string }[]> {
+  const { rows } = await db.query(
+    `select m.competition_id, m.kickoff_at, m.home_team_id as home_id, m.away_team_id as away_id
+     from competition_matches m
+     join competitions c on c.id = m.competition_id
+     where m.season = $1 and c.type = 'league' and m.status not in ('finished', 'cancelled', 'awarded')
+     order by m.kickoff_at asc, m.external_id asc`,
+    [season],
+  );
+  return z
+    .array(RemainingRowSchema)
+    .parse(rows)
+    .map((row) => ({ competitionId: row.competition_id, kickoffAt: row.kickoff_at, homeId: row.home_id, awayId: row.away_id }));
+}
+
 const StandingRowSchema = z.object({
   competition_id: z.string(),
   team_id: z.string(),

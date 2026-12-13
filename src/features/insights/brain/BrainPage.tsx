@@ -1,17 +1,18 @@
-// The Insights page, Barça's file: who they are (identity, league map, game plan, how games go,
-// pain points, match-winners, Europe), then the next matches broken down. Every number comes from
-// football-data.org through our database; the written preview is Claude's, checked against those
-// numbers by the previews job.
+// The Insights page: the next matches first (chances, head to head, keys), then the title race,
+// the season in numbers, and Barça's file (identity, league map, game plan, pain points,
+// match-winners, Europe). Every number comes from football-data.org through our database; the
+// written preview is Claude's, checked against those numbers by the previews job.
 
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
 import { BARCA_CREST_URL } from "@/config/display";
-import { BRAIN_FORM_MATCHES, MATCHUP_ROWS_SHOWN } from "@/config/insights";
+import { BRAIN_FORM_MATCHES, RUN_IN_MATCHES } from "@/config/insights";
 import { MOMENTS } from "@/config/moments";
 import type { MatchPreview } from "@/domain/brain";
+import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
-import { getMatchPreviews } from "@/server/db/queries/brain";
+import { getMatchPreviews, getRemainingLeagueMatches } from "@/server/db/queries/brain";
 import { getAppDatabase } from "@/server/db/app-database";
 import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
@@ -20,25 +21,34 @@ import { matchPhotos } from "../faces";
 import { Competition, FormCrests, Kickoff, Team, type CrestResult } from "../Localized";
 import { buildBreakdowns, isFullBreakdown, type BrainData, type Breakdown, type SideView, type ThinBreakdown } from "./build";
 import { Europe, GamePlan, GameShape, Identity, Landscape, PainPoints, Winners } from "./Chapters";
-import { buildDossier, standingOf, type Dossier } from "./dossier";
+import { buildDossier, type Dossier } from "./dossier";
 import { FixtureTabs } from "./FixtureTabs";
+import { forecastMatch, seasonOutlook, strengthsFrom, type RemainingMatch, type Strengths } from "./forecast";
+import { HeadToHead, Odds } from "./MatchNumbers";
 import { CountUp, Countdown } from "./Motion";
 import { Heartbeat } from "./Heartbeat";
 import { seasonOf } from "./season-pulse";
 import { loadBrainData } from "./load";
 import { teamMatches } from "./profile";
-import { METRICS } from "./ranks";
 import { Read } from "./Read";
+import { seasonNumbers } from "./numbers";
+import { SeasonTiles } from "./SeasonTiles";
+import { Spotlight } from "./Spotlight";
+import { TitleForecast, type RunInMatch } from "./TitleForecast";
 import { Person } from "../Person";
-import { Rail, Reveal, type RailItem } from "./Scroll";
-import { KeySentence, MetricName, MetricValue, RankText, WithTeam } from "./Words";
+import { Rail, type RailItem } from "./Scroll";
+import { KeySentence, WithTeam } from "./Words";
 
 export async function BrainPage() {
   await connection();
   const db = getAppDatabase();
   const scope = getCurrentTeamScope();
   // A failed query throws to the app's error page, which offers a retry.
-  const [data, squad] = await Promise.all([loadBrainData(db, scope), getSquad(db, scope)]);
+  const [data, squad, remaining] = await Promise.all([
+    loadBrainData(db, scope),
+    getSquad(db, scope),
+    getRemainingLeagueMatches(db, scope.season),
+  ]);
   const breakdowns = data ? buildBreakdowns(data, new Date()) : [];
   const dossier = data ? buildDossier(data) : null;
   const previews = await getMatchPreviews(
@@ -49,50 +59,53 @@ export async function BrainPage() {
   const photos = matchPhotos(dossier?.players.map((p) => p.name) ?? [], squad);
   const season = data ? seasonOf(data.results, data.barcaId) : null;
   const hasNext = data !== null && breakdowns.length > 0;
+  const numbers = data ? seasonNumbers(data.results, data.barcaId) : null;
+  const leagueId = dossier?.league.competitionId ?? null;
+  const outlook = data && leagueId ? seasonOutlook(data.results, remaining, leagueId, data.barcaId) : null;
+  const tableRow = data?.standings.find((row) => row.competitionId === leagueId && row.teamId === data.barcaId);
+  const runIn = data && leagueId ? runInOf(data, remaining, leagueId, new Date()) : [];
+  // The player in most goals: scored or set up.
+  const involved =
+    [...(dossier?.players ?? [])].sort((a, b) => b.goals + (b.assists ?? 0) - (a.goals + (a.assists ?? 0)))[0] ?? null;
   const rail: RailItem[] = [
-    ...(dossier
-      ? ([
-          { id: "identity", label: "dossier.nav.identity" },
-          { id: "map", label: "dossier.nav.map" },
-          { id: "game", label: "dossier.nav.game" },
-          { id: "matches", label: "dossier.nav.matches" },
-          { id: "pain", label: "dossier.nav.pain" },
-          { id: "players", label: "dossier.nav.players" },
-          ...(dossier.competitions.some((c) => !c.isLeague) ? [{ id: "europe", label: "dossier.nav.europe" } as const] : []),
-        ] satisfies RailItem[])
-      : []),
     ...(hasNext ? [{ id: "next", label: "dossier.nav.next" } as const] : []),
+    ...(outlook ? [{ id: "title", label: "stage.nav.title" } as const] : []),
+    ...(numbers ? [{ id: "numbers", label: "stage.nav.numbers" } as const] : []),
+    ...(dossier ? [{ id: "file", label: "dossier.nav.identity" } as const] : []),
   ];
+  // Barça's file, one chapter at a time, so the page stays short.
+  const chapters: { label: TextKey; panel: ReactNode }[] = dossier
+    ? [
+        { label: "dossier.nav.identity", panel: <Identity key="identity" dossier={dossier} /> },
+        { label: "dossier.nav.map", panel: <Landscape key="map" dossier={dossier} /> },
+        { label: "dossier.nav.game", panel: <GamePlan key="game" dossier={dossier} /> },
+        { label: "dossier.nav.matches", panel: <GameShape key="matches" dossier={dossier} /> },
+        { label: "dossier.nav.pain", panel: <PainPoints key="pain" dossier={dossier} /> },
+        { label: "dossier.nav.players", panel: <Winners key="players" dossier={dossier} photos={photos} /> },
+        ...(dossier.competitions.some((c) => !c.isLeague)
+          ? [{ label: "dossier.nav.europe" as const, panel: <Europe key="europe" dossier={dossier} /> }]
+          : []),
+      ]
+    : [];
 
   return (
-    <div className="br dz">
-      <Hero dossier={dossier} season={scope.season} />
-      {season && season.beats.length > 0 && <Heartbeat season={season} />}
-      {rail.length > 0 && <Rail items={rail} />}
+    <div className="br dz sx">
+      {/* The Camp Nou at night behind the opening. */}
+      <div className="br-stage" aria-hidden="true">
+        <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
+      </div>
+      <Spotlight root=".sx" selector=".sx-tile, .br-key, .br-tab" />
 
-      {dossier ? (
-        <>
-          <Identity dossier={dossier} />
-          <Landscape dossier={dossier} />
-          <GamePlan dossier={dossier} />
-          <GameShape dossier={dossier} />
-          <PainPoints dossier={dossier} />
-          <Winners dossier={dossier} photos={photos} />
-          <Europe dossier={dossier} />
-        </>
-      ) : (
-        <p className="dz-empty">
-          <T k="dossier.empty" />
-        </p>
-      )}
-
-      {data && breakdowns.length > 0 && (
-        <Reveal id="next" className="dz-chapter" labelledBy="next-title">
-          <header className="dz-head">
-            <h2 id="next-title" className="dz-title">
+      {data && breakdowns.length > 0 ? (
+        <section id="next" className="sx-next" aria-labelledby="next-title">
+          <header className="sx-opening">
+            <p className="sx-eyebrow">
+              <SeasonLabel season={scope.season} />
+            </p>
+            <h1 id="next-title" className="sx-headline">
               <T k="dossier.next.title" />
-            </h2>
-            <p className="dz-note">
+            </h1>
+            <p className="sx-lede">
               <T k="brain.hero.lede" vars={{ count: breakdowns.length }} />
             </p>
           </header>
@@ -101,10 +114,50 @@ export async function BrainPage() {
               <FixtureTab key={b.match.id} breakdown={b} />
             ))}
             panels={breakdowns.map((b) => (
-              <FixturePanel key={b.match.id} breakdown={b} data={data} preview={previews.get(b.match.id)} />
+              <FixturePanel key={b.match.id} breakdown={b} data={data} strengths={strengthsOfMatch(data, b)} preview={previews.get(b.match.id)} />
             ))}
           />
-        </Reveal>
+        </section>
+      ) : (
+        <header className="sx-opening">
+          <h1 className="sx-headline">
+            <T k="dossier.next.title" />
+          </h1>
+          <p className="sx-lede">
+            <T k="brain.hero.none" />
+          </p>
+        </header>
+      )}
+
+      {rail.length > 0 && <Rail items={rail} />}
+
+      {outlook && (
+        <TitleForecast
+          outlook={outlook}
+          now={tableRow && tableRow.played !== null ? { points: tableRow.points, played: tableRow.played } : outlook.team}
+          runIn={runIn}
+        />
+      )}
+      {numbers && <SeasonTiles numbers={numbers} involved={involved} photo={involved ? (photos.get(involved.name) ?? null) : null} />}
+      {season && season.beats.length > 0 && <Heartbeat season={season} />}
+
+      {dossier ? (
+        <div id="file" className="sx-file">
+          <Hero dossier={dossier} season={scope.season} />
+          <FixtureTabs
+            label="dossier.nav.label"
+            tabClassName="sx-chip"
+            listClassName="sx-chips"
+            tabs={chapters.map((chapter) => (
+              <T key={chapter.label} k={chapter.label} />
+            ))}
+            panels={chapters.map((chapter) => chapter.panel)}
+          />
+        </div>
+      ) : (
+        <p className="dz-empty">
+          <T k="dossier.empty" />
+        </p>
       )}
 
       <p className="br-source">
@@ -114,7 +167,40 @@ export async function BrainPage() {
   );
 }
 
-/* ---------- The opening: who this Barça are, in four numbers ---------- */
+/** "Season 2026-27", the years kept left to right. */
+function SeasonLabel({ season }: { season: number }) {
+  return (
+    <>
+      <T k="dossier.hero.season" />{" "}
+      <bdi dir="ltr">
+        {season}-{String((season + 1) % 100).padStart(2, "0")}
+      </bdi>
+    </>
+  );
+}
+
+/** The scoring strengths of the match's own competition. */
+function strengthsOfMatch(data: BrainData, breakdown: Breakdown | ThinBreakdown): Strengths | null {
+  return isFullBreakdown(breakdown) ? strengthsFrom(data.results, breakdown.competitionId) : null;
+}
+
+/** Barça's next league matches with each opponent's place in the table. */
+function runInOf(data: BrainData, remaining: RemainingMatch[], leagueId: string, now: Date): RunInMatch[] {
+  const teams = new Map(data.results.filter((r) => r.competitionId === leagueId).flatMap((r) => [r.home, r.away]).map((t) => [t.id, t]));
+  return remaining
+    // A match already kicked off may still be waiting for its result: it is not "coming up".
+    .filter((m) => m.competitionId === leagueId && m.kickoffAt > now && (m.homeId === data.barcaId || m.awayId === data.barcaId))
+    .flatMap((m) => {
+      const isHome = m.homeId === data.barcaId;
+      const opponent = teams.get(isHome ? m.awayId : m.homeId);
+      if (!opponent) return [];
+      const rank = data.standings.find((row) => row.competitionId === leagueId && row.teamId === opponent.id)?.rank ?? null;
+      return [{ id: `${m.homeId}-${m.awayId}`, kickoffAt: m.kickoffAt, isHome, opponent, rank }];
+    })
+    .slice(0, RUN_IN_MATCHES);
+}
+
+/* ---------- Who this Barça are, in four numbers ---------- */
 
 function Hero({ dossier, season }: { dossier: Dossier | null; season: number }) {
   const figures = dossier
@@ -126,21 +212,13 @@ function Hero({ dossier, season }: { dossier: Dossier | null; season: number }) 
       ]
     : [];
   return (
-    <>
-      {/* The Camp Nou at night behind the opening. */}
-      <div className="br-stage" aria-hidden="true">
-        <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
-      </div>
       <header className="br-hero dz-hero">
         <p className="dz-eyebrow">
-          <T k="dossier.hero.season" />{" "}
-          <bdi dir="ltr">
-            {season}-{String((season + 1) % 100).padStart(2, "0")}
-          </bdi>
+          <SeasonLabel season={season} />
         </p>
-        <h1 className="br-title">
+        <h2 className="br-title">
           <T k="dossier.hero.title" />
-        </h1>
+        </h2>
         {dossier && (
           <>
             <p className="br-lede">
@@ -164,7 +242,6 @@ function Hero({ dossier, season }: { dossier: Dossier | null; season: number }) 
           </>
         )}
       </header>
-    </>
   );
 }
 
@@ -238,10 +315,12 @@ function Side({
 function FixturePanel({
   breakdown,
   data,
+  strengths,
   preview,
 }: {
   breakdown: Breakdown | ThinBreakdown;
   data: BrainData;
+  strengths: Strengths | null;
   preview: MatchPreview | undefined;
 }) {
   const { match } = breakdown;
@@ -263,6 +342,7 @@ function FixturePanel({
 
   const { barca, opponent, keys, competitionId } = breakdown;
   const opponentId = match.opponent?.id ?? "";
+  const forecast = strengths ? forecastMatch(strengths, data.barcaId, opponentId, match.isHome) : null;
 
   return (
     <div className="br-match">
@@ -295,7 +375,8 @@ function FixturePanel({
         />
       </header>
 
-      <Matchup barca={barca} opponent={opponent} name={opponentName} crest={match.opponent?.logoUrl ?? null} />
+      {forecast && <Odds forecast={forecast} opponent={opponentName} crest={match.opponent?.logoUrl ?? null} />}
+      <HeadToHead barca={barca} opponent={opponent} barcaAtHome={match.isHome} crest={match.opponent?.logoUrl ?? null} />
 
       <div className="br-lead">
         <section className="br-keys">
@@ -348,56 +429,5 @@ function FixturePanel({
         <Read preview={preview} />
       </div>
     </div>
-  );
-}
-
-/** Where the match will be decided: the measures on which the two teams are furthest apart. */
-function Matchup({ barca, opponent, name, crest }: { barca: SideView; opponent: SideView; name: string; crest: string | null }) {
-  const rows = METRICS.flatMap((metric) => {
-    const ours = barca.ranks?.get(metric.key);
-    const theirs = opponent.ranks?.get(metric.key);
-    return ours && theirs ? [{ metric: metric.key, ours, theirs, apart: Math.abs(standingOf(ours) - standingOf(theirs)) }] : [];
-  })
-    .sort((a, b) => b.apart - a.apart)
-    .slice(0, MATCHUP_ROWS_SHOWN);
-  if (rows.length === 0) return null;
-  return (
-    <section className="dz-duel">
-      <h3 className="br-block-title">
-        <T k="dossier.next.duel" />
-      </h3>
-      <p className="dz-note">
-        <T k="dossier.next.duelNote" />
-      </p>
-      <ul>
-        {rows.map(({ metric, ours, theirs }) => (
-          <li key={metric}>
-            <h4>
-              <MetricName metric={metric} />
-            </h4>
-            {[
-              { who: "barca", rank: ours, label: <T k="brain.side.barca" />, url: BARCA_CREST_URL },
-              { who: "opponent", rank: theirs, label: <Team name={name} />, url: crest },
-            ].map((side) => (
-              <p key={side.who} className="dz-duel-row" data-who={side.who}>
-                <span className="dz-duel-team">
-                  <Crest url={side.url} size={20} fit />
-                  <span className="sr-only">{side.label}</span>
-                </span>
-                <span className="dz-duel-bar" aria-hidden="true">
-                  <i style={{ "--to": 0.06 + standingOf(side.rank) * 0.94 } as CSSProperties} />
-                </span>
-                <span className="dz-duel-value">
-                  <MetricValue value={side.rank.value} format={side.rank.format} />
-                  <small>
-                    <RankText rank={side.rank} />
-                  </small>
-                </span>
-              </p>
-            ))}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

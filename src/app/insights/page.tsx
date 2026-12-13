@@ -6,6 +6,7 @@ import { BrainPage } from "@/features/insights/brain/BrainPage";
 import "@/features/insights/insights.css";
 import "@/features/insights/brain/brain.css";
 import "@/features/insights/brain/dossier.css";
+import "@/features/insights/brain/stage.css";
 
 export const metadata: Metadata = {
   title: "Insights · Barça Brain",
