@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import "@/components/glass.css";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
+import { PageHeader } from "@/components/PageHeader";
 import { SEASON_SIM_MONTHS } from "@/config/football";
 import { BACKDROPS } from "@/config/moments";
 import { T } from "@/i18n/language";
@@ -25,23 +25,20 @@ export async function TablePage() {
     null;
   return (
     <>
-      <div className="gl-stage">
-        <PhotoBackdrop moment={BACKDROPS.page.table} priority />
-        <LeagueTable
-          table={table}
-          matches={matches}
-          summary={<StandingSummary table={table} next={nextLeagueMatch} />}
-        />
-        {offerSimulator && (
-          <div className="page-gutter mt-6">
-            <Link href="/season" className="gl-button">
+      <div className="ov-page">
+        <PageHeader moment={BACKDROPS.page.table} title={<T k="table.title" />} />
+        <div className="ov-wrap ov-page-body ov-col">
+          <StandingSummary table={table} next={nextLeagueMatch} />
+          <LeagueTable table={table} matches={matches} bare />
+          {offerSimulator && (
+            <Link href="/season" className="ov-btn" data-primary>
               <T k="table.playOut" /> <T k="arrow.forward" />
             </Link>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-      {/* The season numbers stay on paper, below the night. */}
-      <div className="gl-paper">
+      {/* The season numbers, on the same night as the rest of the page. */}
+      <div className="gl-paper ov-night-paper">
         <SeasonInNumbers matches={matches} barca={table.find((row) => row.isBarca) ?? null} />
       </div>
     </>

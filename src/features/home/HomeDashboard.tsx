@@ -8,11 +8,15 @@ import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
 import { ReaderCard } from "../news/ReaderCard";
 import { orderForReader, type NewsStory } from "../news/stories";
+import { HomeCard } from "./HomeCard";
 import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";
 import { getMatchdayState } from "./matchday";
-import { NextMatchPoster } from "./NextMatchPoster";
-import { getHomeData } from "./get-home-data";
+import { NextMatchCard } from "./NextMatchCard";
+import { RecentForm } from "./RecentForm";
+import { TableSnapshot } from "./TableSnapshot";
+import { TopScorers } from "./TopScorers";
+import { getHomeData, getHomeSquad } from "./get-home-data";
 import { getNextMatchIndex, summariseSeason } from "./season-story";
 
 /** The news is a nice-to-have on home: if it fails to load, home still shows without it. */
@@ -30,6 +34,16 @@ async function loadHeadlines(now: Date) {
   }
 }
 
+/** The scorers card is a nice-to-have too: without the squad, home shows without it. */
+async function loadSquad() {
+  try {
+    return await getHomeSquad();
+  } catch (error) {
+    console.error("home: could not load the squad", error);
+    return [];
+  }
+}
+
 /**
  * Home answers four questions and stops: where do Barça stand, when is the next match, what's
  * the news today, and what is this club. Everything else is one tap away in the header.
@@ -38,9 +52,10 @@ async function loadHeadlines(now: Date) {
 export async function HomeDashboard() {
   await connection();
   // Both at once: the headlines never hold up the scores, or the other way round.
-  const [{ now, matches, standing, table, lastUpdatedAt }, headlines] = await Promise.all([
+  const [{ now, matches, standing, table, lastUpdatedAt }, headlines, squad] = await Promise.all([
     getHomeData(),
     loadHeadlines(new Date()),
+    loadSquad(),
   ]);
 
   if (matches.length === 0) {
@@ -58,26 +73,23 @@ export async function HomeDashboard() {
 
   const newsSection = (stories: NewsStory[]) =>
     headlines && stories.length > 0 ? (
-      <section aria-labelledby="home-news" className="page-gutter home-news">
-        <div className="home-news-head">
-          <h2 id="home-news" className="section-title">
-            <T k="home.newsTitle" />
-          </h2>
-          <Link href="/news" className="pill">
-            <T k="home.allNews" />
-          </Link>
-        </div>
+      <HomeCard
+        id="home-news"
+        title={<T k="home.newsTitle" />}
+        more={{ href: "/news", label: "home.allNews" }}
+        className="ov-news"
+      >
         <ol className="rd-row" data-size={stories.length}>
           {stories.map((story) => (
             <ReaderCard key={story.id} story={story} squad={headlines.squad} now={now} />
           ))}
         </ol>
-      </section>
+      </HomeCard>
     ) : null;
 
   const nextMatch = matches[getNextMatchIndex(matches, now)];
   return (
-    <>
+    <div className="ov-page">
       <HomeHero
         season={CURRENT_SEASON}
         summary={summariseSeason(matches)}
@@ -87,28 +99,35 @@ export async function HomeDashboard() {
         now={now}
       />
 
-      {nextMatch && (
-        <NextMatchPoster match={nextMatch} matches={matches} table={table} now={now} />
-      )}
+      {/* One column of cards on a phone, two side by side on a wide screen. */}
+      <div className="ov-wrap ov-grid">
+        <div className="ov-col">
+          {nextMatch && <NextMatchCard match={nextMatch} now={now} />}
+          <RecentForm matches={matches} />
+          <TableSnapshot table={table} competition={standing?.competition ?? null} />
+          <TopScorers squad={squad} />
+        </div>
+        <div className="ov-col">
+          {headlines && (
+            <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
+          )}
 
-      {headlines && (
-        <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
-      )}
-
-      {/* One quiet door into the club's story. */}
-      <Link href="/club" className="motto-band">
-        <PhotoBackdrop moment={BACKDROPS.home.motto} />
-        <span className="page-gutter motto-inner">
-          <span className="motto-line" lang="ca" dir="ltr">
-            <T k="motto.line" />
-          </span>
-          <span className="motto-cta">
-            <T k="motto.cta" /> <T k="arrow.forward" />
-          </span>
-        </span>
-      </Link>
+          {/* One quiet door into the club's story. */}
+          <Link href="/club" className="ov-card ov-club">
+            <PhotoBackdrop moment={BACKDROPS.home.motto} />
+            <span className="ov-club-inner">
+              <span className="ov-club-line" lang="ca" dir="ltr">
+                <T k="motto.line" />
+              </span>
+              <span className="ov-club-cta">
+                <T k="motto.cta" /> <T k="arrow.forward" />
+              </span>
+            </span>
+          </Link>
+        </div>
+      </div>
 
       <HomeFooter lastUpdatedAt={lastUpdatedAt} now={now} />
-    </>
+    </div>
   );
 }

@@ -1,10 +1,11 @@
 import { connection } from "next/server";
 import "@/components/glass.css";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
+import { PageHeader } from "@/components/PageHeader";
 import { BACKDROPS } from "@/config/moments";
 import { T } from "@/i18n/language";
 import { getSeasonData } from "../season/get-season-data";
 import { getLastPlayedIndex, getNextMatchIndex } from "../home/season-story";
+import { NextMatchCard } from "../home/NextMatchCard";
 import { MatchBoard } from "./MatchBoard";
 import { NextMatches } from "./NextMatches";
 
@@ -27,26 +28,29 @@ export async function MatchesPage() {
     : [];
 
   return (
-    <div className="gl-stage">
-      <PhotoBackdrop moment={BACKDROPS.page.matches} priority />
-      <div className="page-gutter">
-        <h1 className="gl-title">
-          <T k="matches.title" />
-        </h1>
+    <div className="ov-page">
+      <PageHeader moment={BACKDROPS.page.matches} title={<T k="matches.title" />} />
+      <div className="ov-wrap ov-page-body">
         {!featured ? (
           <p className="section-note">
             <T k="matches.empty" />
           </p>
         ) : (
-          <>
-            <NextMatches featured={featured} after={after} now={now} />
-            <section className="gl gl-season">
-              <p className="section-note">
-                <T k="matches.note" />
-              </p>
-              <MatchBoard matches={matches} nextMatchId={next?.id ?? null} />
-            </section>
-          </>
+          <div className="ov-grid">
+            <div className="ov-col">
+              {/* A match still to come gets the same card as on home; a live or past one keeps its own. */}
+              {next && next.status === "scheduled" ? (
+                <NextMatchCard match={next} now={now} />
+              ) : (
+                <NextMatches featured={featured} after={after} now={now} />
+              )}
+            </div>
+            <div className="ov-col">
+              <section className="ov-card ov-board">
+                <MatchBoard matches={matches} nextMatchId={next?.id ?? null} />
+              </section>
+            </div>
+          </div>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+// TODO(debt): not shown since 13 Dec — StatCompare took its place on Insights — delete it (and stop the previews job) once Daniel keeps the numbers.
 // Claude's written preview of one match, in the visitor's language. Shown only when that
 // language's text exists: an English preview is never shown in Hebrew mode.
 

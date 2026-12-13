@@ -16,6 +16,8 @@ import { LANGUAGES, RTL_LANGUAGES } from "@/i18n/dictionary";
 import "./globals.css";
 // The premium layer: loaded after globals.css so its look wins. See the note at its top.
 import "./premium.css";
+// One card system for every page, laid out like the leading sports apps. Loaded last, so it wins.
+import "@/features/home/overview.css";
 
 // The whole app uses one pair: the display face for headlines and big numbers, and Inter for
 // everything you read. Every page takes them from --font-display and --font-inter.

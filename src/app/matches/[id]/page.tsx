@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { PageHeader } from "@/components/PageHeader";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
 import { FOTMOB_SHOWN } from "@/config/match-room";
+import { BACKDROPS } from "@/config/moments";
 import { describeMatch } from "@/features/home/season-story";
 import { getMatchRoomData } from "@/features/match-room/get-match-room-data";
 import { MatchRoomView } from "@/features/match-room/MatchRoomView";
@@ -57,13 +59,15 @@ export default function MatchPage({ params }: Props) {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter flex-1 pt-10 pb-16">
-        <h1 className="display-title">
-          <T k="room.kicker" />
-        </h1>
-        <Suspense fallback={<PageLoader />}>
-          <Detail params={params} />
-        </Suspense>
+      <main className="flex-1" data-ground="night">
+        <div className="ov-page">
+          <PageHeader moment={BACKDROPS.page.matches} title={<T k="room.kicker" />} />
+          <div className="ov-wrap ov-page-body ov-col ov-room">
+            <Suspense fallback={<PageLoader tone="night" />}>
+              <Detail params={params} />
+            </Suspense>
+          </div>
+        </div>
       </main>
     </>
   );

@@ -76,11 +76,8 @@ export function Wardrobe({ squad, onOpen }: WardrobeProps) {
   );
 
   return (
-    <section id="squad" aria-labelledby="squad-title" className="page-gutter section reveal">
-      <h1 id="squad-title" className="section-title">
-        {t("squad.title")}
-      </h1>
-      <p className="section-note">{t("squad.note")}</p>
+    // The page header above carries the title, so the wardrobe is a card with a name for screen readers.
+    <section id="squad" aria-label={t("squad.title")} className="ov-card ov-squad">
       <div className="squad-controls">
         <ChoiceChips
           label={t("squad.filterLabel")}

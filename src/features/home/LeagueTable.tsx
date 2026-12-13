@@ -37,10 +37,16 @@ function MeetingButton({ match }: Meeting) {
   );
 }
 
-type LeagueTableProps = { table: LeagueRow[]; matches: SeasonMatch[]; summary?: ReactNode };
+type LeagueTableProps = {
+  table: LeagueRow[];
+  matches: SeasonMatch[];
+  summary?: ReactNode;
+  /** Inside a page that already has a header: no title of its own and no instructions. */
+  bare?: boolean;
+};
 
 /** The league table, with Barça's meetings against each side linking back to the shirt. */
-export function LeagueTable({ table, matches, summary }: LeagueTableProps) {
+export function LeagueTable({ table, matches, summary, bare = false }: LeagueTableProps) {
   const t = useT();
   const language = useLanguage();
   const meetingsByTeam = new Map<string, Meeting[]>();
@@ -51,12 +57,19 @@ export function LeagueTable({ table, matches, summary }: LeagueTableProps) {
   });
 
   return (
-    <section id="table" aria-labelledby="table-title" className="page-gutter section">
-      <h1 id="table-title" className="gl-title">
-        {t("table.title")}
-      </h1>
+    <section
+      id="table"
+      aria-labelledby={bare ? undefined : "table-title"}
+      aria-label={bare ? t("table.title") : undefined}
+      className={bare ? "ov-card ov-league" : "page-gutter section"}
+    >
+      {!bare && (
+        <h1 id="table-title" className="gl-title">
+          {t("table.title")}
+        </h1>
+      )}
       {summary}
-      <p className="section-note">{t("table.note")}</p>
+      {!bare && <p className="section-note">{t("table.note")}</p>}
       {table.length === 0 ? (
         <p className="section-note">{t("table.empty")}</p>
       ) : (

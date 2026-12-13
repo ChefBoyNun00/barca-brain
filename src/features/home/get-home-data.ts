@@ -6,6 +6,7 @@ import {
   getSeasonMatches,
 } from "@/server/db/queries/home";
 import { getLeagueTable } from "@/server/db/queries/league-table";
+import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
 
 /** In development, MOCK_NOW (an ISO time) lets you see match day on any date. Ignored in production. */
@@ -27,4 +28,9 @@ export async function getHomeData(): Promise<HomeData> {
   ]);
 
   return { now: getNow(), matches, standing, table, lastUpdatedAt };
+}
+
+/** The squad with each player's goals, for the home page's top scorers. */
+export async function getHomeSquad() {
+  return getSquad(getAppDatabase(), getCurrentTeamScope());
 }

@@ -26,7 +26,7 @@ type NewsBoardProps = {
   children?: ReactNode;
 };
 
-/** Where the extra card sits in the deck: after the two biggest stories. */
+/** Where the extra card sits among the stories: after the two biggest (the lead, then the first card). */
 const EXTRA_POSITION = 2;
 
 /**
@@ -47,9 +47,11 @@ export function NewsBoard({ stories, extra, deckSize, first, children }: NewsBoa
   const chosen = topics.includes(topic) ? topic : "all";
   const shown = chosen === "all" ? stories : stories.filter((story) => story.topic === chosen);
 
-  const slides = shown.slice(0, deckSize).map((story) => ({ id: story.id, name: story.headline, node: story.card }));
+  // The biggest story stands alone at the top, large; the next ones are the cards to swipe.
+  const [lead] = shown;
+  const slides = shown.slice(1, deckSize).map((story) => ({ id: story.id, name: story.headline, node: story.card }));
   if (extra && (chosen === "all" || chosen === extra.topic)) {
-    slides.splice(EXTRA_POSITION, 0, { id: "extra", name: t("news.twoCities"), node: extra.card });
+    slides.splice(Math.min(EXTRA_POSITION - 1, slides.length), 0, { id: "extra", name: t("news.twoCities"), node: extra.card });
   }
   const rows = shown.slice(deckSize, first);
   const more = shown.slice(first);
@@ -72,8 +74,9 @@ export function NewsBoard({ stories, extra, deckSize, first, children }: NewsBoa
         </div>
       )}
       {children}
+      {lead && <div className="nd-lead">{lead.card}</div>}
       {/* Keyed, so a new topic starts from its first card. */}
-      <Deck key={chosen} slides={slides} />
+      {slides.length > 0 && <Deck key={chosen} slides={slides} />}
       {rows.length > 0 && (
         <div className="nf-rest">
           <section aria-labelledby="nf-rows-title">

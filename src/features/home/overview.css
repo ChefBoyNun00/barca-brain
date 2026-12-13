@@ -1,0 +1,1543 @@
+/*
+ * Home, laid out like the team pages of FotMob, Sofascore and Apple Sports: a short photo header,
+ * then one column of cards. Every card has the same surface, the same title row and the same
+ * link. Barça's colours do the work that gold and glow did before: blau for a win, grana for a
+ * defeat, the blaugrana stripe on the next match and on Barça's row in the table.
+ *
+ * Three text sizes: 13px for meta, 15-16px for names and titles, a display size for numbers.
+ */
+
+:root {
+  --ov-card: #15142a;
+  --ov-card-2: #1c1b33;
+  --ov-line: rgb(255 255 255 / 0.07);
+  --ov-text: var(--ivory);
+  --ov-muted: rgb(244 239 230 / 0.62);
+  --ov-blau: #004d98;
+  --ov-grana: #a50044;
+  --ov-draw: #4b4a60;
+}
+
+.ov-page {
+  background: var(--night);
+  padding-bottom: 1rem;
+}
+
+.ov-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+/* ---- Header band ---- */
+
+.ov-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 13.5rem;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.ov-hero-photo {
+  object-fit: cover;
+  object-position: center 40%;
+  opacity: 0.6;
+}
+
+.ov-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(11 10 22 / 0.2) 0%, rgb(11 10 22 / 0.55) 55%, var(--night) 100%);
+}
+
+.ov-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 4.5rem 2.75rem;
+}
+
+.ov-hero-inner > img {
+  flex: none;
+}
+
+.ov-hero-kicker {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ov-hero-title {
+  margin-top: 0.25rem;
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.05;
+}
+
+/* ---- Cards ---- */
+
+.ov-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 1rem;
+  overflow: hidden;
+  color: var(--ov-text);
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
+}
+
+.ov-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.ov-title {
+  color: var(--ov-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ov-aside {
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-more {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ov-aside + .ov-more {
+  margin-inline-start: 0.75rem;
+}
+
+.ov-more:hover {
+  color: var(--ov-text);
+}
+
+.ov-crest-blank {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ov-card-2);
+}
+
+/* ---- Season numbers, overlapping the header a little ---- */
+
+.ov-stats-wrap {
+  position: relative;
+  z-index: 2;
+  margin-top: -1.75rem;
+}
+
+.ov-stats {
+  display: flex;
+  padding: 0.875rem 0;
+}
+
+.ov-stats-group {
+  flex: 4;
+  min-width: 0;
+}
+
+.ov-stats-group[data-group="league"] {
+  flex: 2;
+}
+
+.ov-stats-group + .ov-stats-group {
+  border-inline-start: 1px solid var(--ov-line);
+}
+
+.ov-stats-label {
+  margin-bottom: 0.5rem;
+  padding-inline: 0.75rem;
+  overflow: hidden;
+  color: var(--ov-muted);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.ov-stats-row {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+}
+
+.ov-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.ov-stat-value {
+  margin: 0;
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-stat-label {
+  overflow: hidden;
+  max-width: 100%;
+  padding-inline: 0.125rem;
+  color: var(--ov-muted);
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- The column of cards ---- */
+
+.ov-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.ov-col {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .ov-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ---- Next match ---- */
+
+/* The blaugrana stripe: the one place on the card that says Barça before the crest does. */
+.ov-next::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ov-blau) 50%, var(--ov-grana) 50%);
+}
+
+.ov-next-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.ov-next-photo .backdrop {
+  mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+}
+
+.ov-next-photo .backdrop img {
+  opacity: 0.3;
+  scale: 1;
+}
+
+.ov-fixture {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.ov-side {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.ov-side img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.ov-side-name {
+  max-width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ov-fixture-mid {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding-top: 0.625rem;
+}
+
+.ov-time {
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-date {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.ov-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 0.875rem;
+  margin-top: 1rem;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+}
+
+.ov-left b {
+  color: var(--ov-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.ov-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 0.75rem;
+}
+
+.ov-btn:hover {
+  background: rgb(255 255 255 / 0.13);
+}
+
+.ov-btn[data-primary] {
+  color: var(--night);
+  background: var(--ov-text);
+}
+
+.ov-btn[data-primary]:hover {
+  background: #fff;
+}
+
+.ov-ask {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 0.875rem;
+  color: var(--gold-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ---- Recent form ---- */
+
+.ov-form {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-form-item {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.ov-form-item img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.ov-chip {
+  min-width: 3rem;
+  padding: 0.25rem 0.375rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  background: var(--ov-draw);
+  border-radius: 0.5rem;
+}
+
+.ov-chip[data-outcome="W"] {
+  background: var(--ov-blau);
+}
+
+.ov-chip[data-outcome="L"] {
+  background: var(--ov-grana);
+}
+
+/* ---- Table ---- */
+
+.ov-table {
+  width: 100%;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-table th {
+  padding: 0 0.25rem 0.5rem;
+  color: var(--ov-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.ov-table td {
+  padding: 0.5625rem 0.25rem;
+  color: rgb(244 239 230 / 0.85);
+  text-align: center;
+  border-top: 1px solid var(--ov-line);
+}
+
+.ov-table th:first-child,
+.ov-table td:first-child {
+  width: 1.75rem;
+}
+
+.ov-table .ov-table-team {
+  width: 100%;
+  text-align: start;
+}
+
+.ov-team-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ov-team-cell img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.ov-team-cell bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-table-pts {
+  color: var(--ov-text);
+  font-weight: 600;
+}
+
+.ov-table tr[data-barca] td {
+  color: var(--ov-text);
+  font-weight: 600;
+  background: rgb(0 77 152 / 0.22);
+}
+
+.ov-table tr[data-barca] td:first-child {
+  box-shadow: inset 3px 0 0 var(--ov-grana);
+}
+
+[dir="rtl"] .ov-table tr[data-barca] td:first-child {
+  box-shadow: inset -3px 0 0 var(--ov-grana);
+}
+
+/* ---- Top scorers ---- */
+
+.ov-leaders {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-leader {
+  display: grid;
+  grid-template-columns: 1.25rem 2.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  color: var(--ov-text);
+  text-decoration: none;
+  border-top: 1px solid var(--ov-line);
+}
+
+.ov-leaders li:first-child .ov-leader {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ov-leader-rank {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.ov-leader-photo {
+  position: relative;
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.ov-leader-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-leader-value {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- News: the first story with its photo, the rest as rows with a thumbnail ---- */
+
+.ov-news .rd-row,
+.ov-news .rd-row[data-size] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ov-news .rd-card + .rd-card {
+  border-top: 1px solid var(--ov-line);
+}
+
+.ov-news .rd-row .rd-card-link {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem;
+  align-items: start;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 0.75rem 0;
+}
+
+.ov-news .rd-row .rd-card-link::after {
+  content: none;
+}
+
+.ov-news .rd-row .rd-card-picture {
+  grid-column: 2;
+  grid-row: 1;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  border-radius: 0.625rem;
+}
+
+.ov-news .rd-row .rd-card-words {
+  position: static;
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  background: none;
+}
+
+.ov-news .rd-row .rd-card-title {
+  margin-top: 0.25rem;
+  color: var(--ov-text);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ov-news .rd-row .rd-card-summary {
+  display: none;
+}
+
+/* The lead story: its photo across the card, the headline under it. */
+.ov-news .rd-row .rd-card:first-child .rd-card-link {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0;
+}
+
+.ov-news .rd-row .rd-card:first-child .rd-card-picture {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.ov-news .rd-row .rd-card:first-child .rd-card-words {
+  grid-row: 2;
+}
+
+.ov-news .rd-row .rd-card:first-child .rd-card-title {
+  font-size: 1.125rem;
+}
+
+.ov-news .rd-card:last-child .rd-card-link {
+  padding-bottom: 0;
+}
+
+/* ---- The club ---- */
+
+.ov-club {
+  min-height: 8rem;
+  padding: 0;
+  text-decoration: none;
+}
+
+.ov-club .backdrop {
+  mask-image: none;
+}
+
+.ov-club .backdrop img {
+  opacity: 0.5;
+  scale: 1;
+}
+
+.ov-club-inner {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 0.375rem;
+  min-height: 8rem;
+  padding: 1.25rem 1rem 1rem;
+  background: linear-gradient(180deg, transparent 0%, rgb(11 10 22 / 0.85) 100%);
+}
+
+.ov-club-line {
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.ov-club-cta {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* ---- Punch: the header, the colour of the next match, the leading scorer, and motion ---- */
+
+.ov-hero {
+  min-height: 16rem;
+}
+
+.ov-hero-photo {
+  opacity: 0.75;
+}
+
+.ov-hero-inner {
+  padding-block: 5rem 3rem;
+}
+
+.ov-hero-title {
+  font-size: 2.125rem;
+  line-height: 1;
+}
+
+.ov-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  padding: 0.3125rem 0.75rem;
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: rgb(11 10 22 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+}
+
+/* A blau and a grana half, as on the shirt. */
+.ov-hero-badge::before {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: linear-gradient(90deg, var(--ov-blau) 50%, var(--ov-grana) 50%);
+  border-radius: 50%;
+}
+
+/* The next match in club colours, the way Apple Sports paints a game in the teams' colours. */
+.ov-next {
+  background:
+    radial-gradient(110% 90% at 0% 0%, rgb(0 77 152 / 0.55), transparent 62%),
+    radial-gradient(110% 90% at 100% 100%, rgb(165 0 68 / 0.45), transparent 62%),
+    var(--ov-card);
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.ov-side img {
+  width: 68px;
+  height: 68px;
+}
+
+.ov-time {
+  font-size: 2.25rem;
+}
+
+/* The leading scorer gets the spotlight: a bigger photo and number. */
+.ov-leader[data-lead] {
+  grid-template-columns: 1.25rem 4.5rem minmax(0, 1fr) auto;
+  padding-bottom: 0.875rem;
+}
+
+.ov-leader[data-lead] .ov-leader-photo {
+  width: 4.5rem;
+  height: 4.5rem;
+  box-shadow: 0 0 0 2px var(--ov-card), 0 0 0 4px var(--gold-soft);
+}
+
+.ov-leader[data-lead] .ov-leader-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.ov-leader[data-lead] .ov-leader-value {
+  font-size: 2.25rem;
+  color: var(--gold-soft);
+}
+
+/* Things you can press give way under the finger. */
+.ov-btn,
+.ov-form-item,
+.ov-leader,
+.ov-club,
+.ov-news .rd-card-link {
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ov-btn:active,
+.ov-form-item:active,
+.ov-leader:active,
+.ov-club:active,
+.ov-news .rd-card-link:active {
+  transform: scale(0.97);
+}
+
+/* On load, the cards rise into place one after another. Nothing moves for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ov-stats,
+  .ov-col > * {
+    animation: ov-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ov-col > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  .ov-col > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+
+  .ov-col > :nth-child(4) {
+    animation-delay: 0.18s;
+  }
+
+  .ov-chip {
+    animation: ov-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ov-form li:nth-child(2) .ov-chip { animation-delay: 0.05s; }
+  .ov-form li:nth-child(3) .ov-chip { animation-delay: 0.1s; }
+  .ov-form li:nth-child(4) .ov-chip { animation-delay: 0.15s; }
+  .ov-form li:nth-child(5) .ov-chip { animation-delay: 0.2s; }
+}
+
+@keyframes ov-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes ov-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* ================= Every other page: the same header, cards and colours ================= */
+
+/* The pages built on the old glass parts still find the colours those parts expect. */
+.ov-page {
+  --text-heading: var(--ivory);
+  --text-secondary: rgb(244 239 230 / 0.7);
+  --focus-ring: var(--barca-gold);
+  --gl-line: var(--ov-line);
+  --gl-tint: rgb(255 255 255 / 0.06);
+  --gl-win: var(--ov-blau);
+  --gl-loss: var(--ov-grana);
+  color: var(--text-secondary);
+}
+
+.ov-hero-page {
+  min-height: 11rem;
+}
+
+.ov-hero-page .ov-hero-inner {
+  padding-block: 4.5rem 2.25rem;
+}
+
+.ov-page-body {
+  position: relative;
+  z-index: 2;
+  margin-top: -1rem;
+}
+
+.ov-page-body > .ov-grid {
+  margin-top: 0;
+}
+
+.ov-page .segmented {
+  background: rgb(0 0 0 / 0.25);
+  border-color: var(--ov-line);
+}
+
+.ov-page .segmented button {
+  color: var(--ov-text);
+}
+
+/* ---- Matches: the season as rows, the way FotMob lists fixtures ---- */
+
+.ov-board .gl-season-bar {
+  gap: 0.625rem;
+}
+
+.ov-board .gl-record {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ov-board .gl-months {
+  margin-inline: -0.25rem;
+}
+
+.ov-board .gl-months button {
+  min-height: 2.25rem;
+  color: var(--ov-muted);
+  font-weight: 600;
+}
+
+.ov-board .gl-months button[aria-pressed="true"] {
+  color: var(--night);
+  background: var(--ov-text);
+  border-color: transparent;
+}
+
+.ov-board .gl-month-title {
+  margin-top: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+:root .ov-board .gl-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 0.25rem;
+}
+
+:root .ov-board .mt {
+  display: grid;
+  grid-template-areas:
+    "top teams"
+    "name teams"
+    "foot teams";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.125rem;
+  padding: 0.75rem 0.25rem;
+  font-size: 0.75rem;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--ov-line);
+  border-radius: 0;
+}
+
+:root .ov-board .mt:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+
+:root .ov-board .mt[data-next] {
+  background: rgb(0 77 152 / 0.18);
+  box-shadow: inset 3px 0 0 var(--ov-grana);
+}
+
+[dir="rtl"] .ov-board .mt[data-next] {
+  box-shadow: inset -3px 0 0 var(--ov-grana);
+}
+
+:root .ov-board .mt[data-target] {
+  background: rgb(207 166 78 / 0.16);
+  box-shadow: none;
+}
+
+.ov-board .mt-top {
+  grid-area: top;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  color: var(--ov-muted);
+}
+
+.ov-board .mt-name {
+  grid-area: name;
+  overflow: hidden;
+  color: var(--ov-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-board .mt-foot {
+  grid-area: foot;
+  margin: 0;
+  color: var(--ov-muted);
+}
+
+.ov-board .mt-teams {
+  grid-area: teams;
+  grid-template-columns: 1.75rem 4rem 1.75rem;
+  gap: 0.375rem;
+  width: auto;
+}
+
+.ov-board .mt-teams img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.ov-board .mt-mark {
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.ov-board .mt-badge {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 0.6875rem;
+}
+
+/* The old glass panels become plain cards: no blur, no glow, the same surface as home. */
+:root .ov-page .gl {
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ov-page .gl-standing-row {
+  margin-top: 0;
+}
+
+.ov-page .gl-figure {
+  font-size: 2rem;
+}
+
+/* ---- Table ---- */
+
+.ov-league {
+  padding: 0.5rem 0;
+}
+
+:root .ov-league .league-wrap {
+  margin: 0;
+  overflow-x: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root .ov-league .league {
+  color: rgb(244 239 230 / 0.85);
+  font-size: 0.8125rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-league .league thead th {
+  color: var(--ov-muted);
+  font-weight: 500;
+}
+
+.ov-league .league tbody tr {
+  border-color: var(--ov-line);
+}
+
+.ov-league .league tbody tr:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+
+:root .ov-league .league tbody tr[data-barca="true"] {
+  color: var(--ov-text);
+  font-weight: 600;
+  background: rgb(0 77 152 / 0.22);
+  box-shadow: inset 3px 0 0 var(--ov-grana);
+}
+
+[dir="rtl"] .ov-league .league tbody tr[data-barca="true"] {
+  box-shadow: inset -3px 0 0 var(--ov-grana);
+}
+
+.ov-league .league-points {
+  color: var(--ov-text);
+  font-weight: 700;
+}
+
+.ov-league .meeting {
+  color: #fff;
+  border-radius: 0.5rem;
+}
+
+.ov-league .meeting[data-outcome="W"] {
+  background: var(--ov-blau);
+}
+
+.ov-league .meeting[data-outcome="D"] {
+  background: var(--ov-draw);
+}
+
+.ov-league .meeting[data-outcome="L"] {
+  background: var(--ov-grana);
+}
+
+.ov-league .meeting[data-outcome="none"] {
+  color: var(--ov-muted);
+  background: transparent;
+  outline: none;
+}
+
+/* ---- News: the same cards as home, no glow behind them, headlines at reading size ---- */
+
+:root .nf-page {
+  --gl-fill: var(--ov-card);
+  --gl-shine: none;
+  --gl-radius: 1rem;
+  --gl-line: var(--ov-line);
+}
+
+:root .nf-page::before {
+  background: none;
+}
+
+:root .nf-page :is(.edition-switch, .nf-cover-words, .nd-card, .nf-rest > section, .nf-brief) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root .nf-page .nf-masthead-title {
+  font-size: 1.75rem;
+}
+
+:root .nf-page :is(.nd-title, .nf-row-title, .nd-cities-title) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root .nf-page .nd-title {
+  font-size: 1.1875rem;
+}
+
+:root .nf-page .nf-row-title {
+  font-size: 0.9375rem;
+}
+
+/* The rows of coloured outlet squares: busy on a small card, so the card keeps the plain count. */
+:root .nf-page .nd-card .nf-stand {
+  display: none;
+}
+
+:root .nf-page .nd-topic[aria-pressed="true"] {
+  color: var(--night);
+  background: var(--ov-text);
+}
+
+/* ---- Squad: the shirts on their rail, inside a card, every name written underneath ---- */
+
+.ov-squad .squad-controls {
+  margin-top: 0;
+}
+
+.ov-squad .wardrobe {
+  margin-top: 1rem;
+}
+
+:root .ov-squad .hanger-caption {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Filter chips on the dark pages: one scrolling row, the chosen one solid. */
+:root .ov-page .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root .ov-page .chip {
+  flex: none;
+  color: var(--ov-text);
+  background: rgb(255 255 255 / 0.07);
+  border-color: transparent;
+}
+
+:root .ov-page .chip:hover:not(:disabled) {
+  border-color: var(--ov-line);
+}
+
+:root .ov-page .chip[aria-pressed="true"] {
+  color: var(--night);
+  background: var(--ov-text);
+  border-color: var(--ov-text);
+}
+
+.ov-squad .squad-controls {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* The season numbers under the table: once on paper, now on the same night as every page. */
+:root .ov-night-paper {
+  --text-heading: var(--ivory);
+  --text-secondary: rgb(244 239 230 / 0.65);
+  --line-warm: var(--ov-line);
+  --paper: var(--ov-card);
+  --stone: var(--night);
+  color: var(--text-secondary);
+  background: var(--night);
+}
+
+/* ---- Insights: the two sides' numbers, side by side ---- */
+
+.br-compare {
+  margin-top: 1rem;
+}
+
+.br-compare-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.br-compare-head img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.br-compare-rows {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.br-compare-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  row-gap: 0.375rem;
+}
+
+.br-compare-value {
+  margin: 0;
+  color: var(--ov-muted);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Placed by the grid's own direction, so the numbers sit at the outer edges in Hebrew too. */
+.br-compare-value[data-side="barca"] {
+  justify-self: start;
+}
+
+.br-compare-value[data-side="opponent"] {
+  justify-self: end;
+}
+
+.br-compare-value[data-better] {
+  color: var(--ov-text);
+}
+
+.br-compare-label {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* One bar per stat: Barça's share in blau from their side, the rest in grana. */
+.br-compare-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  height: 0.375rem;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ov-grana);
+  border-radius: 999px;
+}
+
+.br-compare-bar span {
+  display: block;
+  background: var(--ov-blau);
+  border-inline-end: 2px solid var(--ov-card);
+}
+
+/* News lead: the day's biggest story alone and large, above the cards to swipe. */
+.nf-page .nd-lead {
+  margin-block: 0.25rem 1.25rem;
+}
+
+:root .nf-page .nd-lead .nd-picture {
+  aspect-ratio: 4 / 3;
+}
+
+:root .nf-page .nd-lead .nd-words {
+  gap: 0.625rem;
+  padding: 1rem 1.125rem 1.125rem;
+}
+
+:root .nf-page .nd-lead .nd-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+:root .nf-page .nd-lead .nd-summary {
+  font-size: 1rem;
+  -webkit-line-clamp: 3;
+}
+
+@media (min-width: 56rem) {
+  :root .nf-page .nd-lead .nd-card {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+  }
+
+  :root .nf-page .nd-lead .nd-picture {
+    aspect-ratio: auto;
+    min-height: 22rem;
+  }
+
+  :root .nf-page .nd-lead .nd-words {
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  :root .nf-page .nd-lead .nd-title {
+    font-size: 2rem;
+  }
+}
+
+/* ---- Insights: the same header and solid cards; no gold spotlight, no tilt ---- */
+
+.ov-hero-sub {
+  max-inline-size: 40ch;
+  margin-block-start: 0.5rem;
+  color: rgb(244 239 230 / 0.78);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+:root .ov-insights {
+  --sx-radius: 1rem;
+  --sx-glass: linear-gradient(var(--ov-card), var(--ov-card));
+  padding-block-start: 1rem;
+}
+
+:root .ov-insights :is(.sx-glass, .sx-tile, .dz-card, .br-key, .br-panel) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root .ov-insights .sx-tile {
+  transform: none;
+}
+
+:root .ov-insights .sx-tile::before {
+  display: none;
+}
+
+:root .ov-insights .sx-tile:hover {
+  border-color: var(--ov-line);
+}
+
+/* The big gold tile becomes a club-colour card, like the next-match card on home. */
+:root .ov-insights .sx-numbers .sx-tile[data-tone="hero"] {
+  color: var(--ov-text);
+  background: linear-gradient(135deg, var(--ov-blau), var(--ov-grana));
+}
+
+:root .ov-insights .sx-numbers .sx-tile[data-tone="hero"] small {
+  color: rgb(244 239 230 / 0.8);
+}
+
+:root .ov-insights .sx-numbers .sx-tile[data-tone="hero"] .sx-big {
+  font-size: clamp(5rem, 22vw, 10rem);
+}
+
+/* The chosen match and the chapter links: white like every other chosen chip, no gold glow. */
+:root .ov-insights .br-tab[aria-selected="true"] {
+  background: var(--ov-card-2);
+  border-color: var(--ov-text);
+  box-shadow: none;
+}
+
+:root .ov-insights .dz-rail a[aria-current] {
+  color: var(--night);
+  background: var(--ov-text);
+}
+
+/* ---- Match room: the score as a big card, the facts as one list, sharing last ---- */
+
+:root .ov-room .match-card {
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  color: var(--ov-text);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(0 77 152 / 0.45), transparent 60%),
+    radial-gradient(120% 90% at 100% 100%, rgb(165 0 68 / 0.4), transparent 60%),
+    var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
+  box-shadow: none;
+}
+
+:root .ov-room .match-card-top {
+  color: var(--ov-muted);
+}
+
+:root .ov-room .match-card-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+:root .ov-room .match-card-team {
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--ov-text);
+  font-size: 0.9375rem;
+}
+
+:root .ov-room .match-card-team img {
+  width: 4rem;
+  height: 4rem;
+}
+
+:root .ov-room .match-card-score {
+  color: var(--ov-text);
+  font-size: 3.25rem;
+}
+
+:root .ov-room .match-card-foot {
+  color: var(--ov-muted);
+}
+
+:root .ov-room .room {
+  margin-top: 0;
+}
+
+:root .ov-room .room-facts {
+  display: block;
+  padding: 0.25rem 1rem;
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
+}
+
+:root .ov-room .room-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root .ov-room .room-fact + .room-fact {
+  border-top: 1px solid var(--ov-line);
+}
+
+:root .ov-room .room-fact dt {
+  color: var(--ov-muted);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+:root .ov-room .room-fact dd {
+  margin: 0;
+  color: var(--ov-text);
+  text-align: end;
+}
+
+:root .ov-room .room-section {
+  margin-top: 0;
+  padding: 1rem;
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
+}
+
+:root .ov-room .room-section :is(.nw-section-title, h2) {
+  color: var(--ov-text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+:root .ov-room .section-note {
+  color: var(--ov-muted);
+}
+
+/* ---- Player card (opens from the squad): a dark card like the rest, the shirt on club colours ---- */
+
+:root .ov-page .card-dialog {
+  color: var(--ov-muted);
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+}
+
+:root .ov-page .card-dialog::backdrop {
+  background: rgb(8 8 20 / 0.7);
+}
+
+:root .ov-page .player-card-cloth {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgb(0 77 152 / 0.55), transparent 60%),
+    radial-gradient(120% 100% at 100% 100%, rgb(165 0 68 / 0.5), transparent 60%),
+    var(--ov-card-2);
+}
+
+:root .ov-page .player-card-name {
+  color: var(--ov-text);
+}
+
+:root .ov-page .player-share {
+  color: var(--ov-text);
+}
+
+:root .ov-page .wall-step {
+  color: var(--ov-text);
+  background: rgb(255 255 255 / 0.07);
+  border-color: var(--ov-line);
+}
+
+:root .ov-page .wall-step:hover:not(:disabled) {
+  border-color: var(--ov-text);
+}
+
+:root .ov-page .player-card {
+  background: var(--ov-card);
+}
+
+:root .ov-page .player-card-details,
+:root .ov-page .player-card-empty {
+  color: var(--ov-muted);
+}
+
+:root .ov-page .player-figures dd {
+  color: var(--ov-text);
+}

@@ -20,21 +20,21 @@ describe("translations", () => {
     expect(translate("en", "hero.kicker", { season: "2026–27", played: 15, total: 46 })).toBe(
       "Season 2026–27 · 15 of 46 played",
     );
-    expect(translate("he", "headline.wins", { wins: 13, played: 15 })).toBe("13 ניצחונות מתוך 15.");
+    expect(translate("he", "headline.wins", { wins: 13, played: 15 })).toBe("13 ניצחונות מתוך 15");
   });
 
   it("writes ordinals the way each language does", () => {
     expect(translate("en", "headline.rank", { rank: 2, league: "La Liga" })).toBe(
-      "2nd in La Liga.",
+      "2nd in La Liga",
     );
     expect(translate("en", "headline.rank", { rank: 11, league: "La Liga" })).toBe(
-      "11th in La Liga.",
+      "11th in La Liga",
     );
     expect(translate("he", "headline.rank", { rank: 2, league: "La Liga" })).toBe(
-      "במקום ה־2 ב\u2068La Liga\u2069.",
+      "במקום ה־2 ב\u2068La Liga\u2069",
     );
     expect(translate("he", "headline.rank", { rank: 11, league: "La Liga" })).toBe(
-      "במקום ה־11 ב\u2068La Liga\u2069.",
+      "במקום ה־11 ב\u2068La Liga\u2069",
     );
   });
 

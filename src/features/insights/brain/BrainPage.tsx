@@ -1,18 +1,17 @@
 // The Insights page: the next matches first (chances, head to head, keys), then the title race,
 // the season in numbers, and Barça's file (identity, league map, game plan, pain points,
-// match-winners, Europe). Every number comes from football-data.org through our database; the
-// written preview is Claude's, checked against those numbers by the previews job.
+// match-winners, Europe). Every number comes from football-data.org through our database.
+// The previews job still writes Claude's preview; the page shows the numbers instead (StatCompare).
 
 import type { CSSProperties, ReactNode } from "react";
-import Image from "next/image";
 import { connection } from "next/server";
+import { PageHeader } from "@/components/PageHeader";
 import { BARCA_CREST_URL } from "@/config/display";
 import { BRAIN_FORM_MATCHES, RUN_IN_MATCHES } from "@/config/insights";
 import { MOMENTS } from "@/config/moments";
-import type { MatchPreview } from "@/domain/brain";
 import type { TextKey } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
-import { getMatchPreviews, getRemainingLeagueMatches } from "@/server/db/queries/brain";
+import { getRemainingLeagueMatches } from "@/server/db/queries/brain";
 import { getAppDatabase } from "@/server/db/app-database";
 import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
@@ -30,7 +29,7 @@ import { Heartbeat } from "./Heartbeat";
 import { seasonOf } from "./season-pulse";
 import { loadBrainData } from "./load";
 import { teamMatches } from "./profile";
-import { Read } from "./Read";
+import { StatCompare } from "./StatCompare";
 import { seasonNumbers } from "./numbers";
 import { SeasonTiles } from "./SeasonTiles";
 import { Spotlight } from "./Spotlight";
@@ -51,10 +50,6 @@ export async function BrainPage() {
   ]);
   const breakdowns = data ? buildBreakdowns(data, new Date()) : [];
   const dossier = data ? buildDossier(data) : null;
-  const previews = await getMatchPreviews(
-    db,
-    breakdowns.map((b) => b.match.id),
-  );
   // Barça's scorers in squad photos (freely licensed, from Wikimedia).
   const photos = matchPhotos(dossier?.players.map((p) => p.name) ?? [], squad);
   const season = data ? seasonOf(data.results, data.barcaId) : null;
@@ -89,45 +84,32 @@ export async function BrainPage() {
     : [];
 
   return (
-    <div className="br dz sx">
-      {/* The Camp Nou at night behind the opening. */}
-      <div className="br-stage" aria-hidden="true">
-        <Image src={MOMENTS.campNouNight.src} alt="" fill priority sizes="100vw" className="br-stage-photo" />
-      </div>
-      <Spotlight root=".sx" selector=".sx-tile, .br-key, .br-tab" />
-
-      {data && breakdowns.length > 0 ? (
-        <section id="next" className="sx-next" aria-labelledby="next-title">
-          <header className="sx-opening">
-            <p className="sx-eyebrow">
-              <SeasonLabel season={scope.season} />
-            </p>
-            <h1 id="next-title" className="sx-headline">
-              <T k="dossier.next.title" />
-            </h1>
-            <p className="sx-lede">
-              <T k="brain.hero.lede" vars={{ count: breakdowns.length }} />
-            </p>
-          </header>
-          <FixtureTabs
-            tabs={breakdowns.map((b) => (
-              <FixtureTab key={b.match.id} breakdown={b} />
-            ))}
-            panels={breakdowns.map((b) => (
-              <FixturePanel key={b.match.id} breakdown={b} data={data} strengths={strengthsOfMatch(data, b)} preview={previews.get(b.match.id)} />
-            ))}
-          />
-        </section>
-      ) : (
-        <header className="sx-opening">
-          <h1 className="sx-headline">
-            <T k="dossier.next.title" />
-          </h1>
-          <p className="sx-lede">
+    <div className="ov-page">
+      {/* The same header as every page: the Camp Nou at night, the title over it. */}
+      <PageHeader moment={MOMENTS.campNouNight} titleId="next-title" title={<T k="dossier.next.title" />}>
+        <p className="ov-hero-sub">
+          {data && breakdowns.length > 0 ? (
+            <T k="brain.hero.lede" vars={{ count: breakdowns.length }} />
+          ) : (
             <T k="brain.hero.none" />
-          </p>
-        </header>
-      )}
+          )}
+        </p>
+      </PageHeader>
+      <div className="br dz sx ov-insights">
+        <Spotlight root=".sx" selector=".sx-tile, .br-key, .br-tab" />
+
+        {data && breakdowns.length > 0 && (
+          <section id="next" className="sx-next" aria-labelledby="next-title">
+            <FixtureTabs
+              tabs={breakdowns.map((b) => (
+                <FixtureTab key={b.match.id} breakdown={b} />
+              ))}
+              panels={breakdowns.map((b) => (
+                <FixturePanel key={b.match.id} breakdown={b} data={data} strengths={strengthsOfMatch(data, b)} />
+              ))}
+            />
+          </section>
+        )}
 
       {rail.length > 0 && <Rail items={rail} />}
 
@@ -163,6 +145,7 @@ export async function BrainPage() {
       <p className="br-source">
         <T k="brain.source" />
       </p>
+      </div>
     </div>
   );
 }
@@ -316,12 +299,10 @@ function FixturePanel({
   breakdown,
   data,
   strengths,
-  preview,
 }: {
   breakdown: Breakdown | ThinBreakdown;
   data: BrainData;
   strengths: Strengths | null;
-  preview: MatchPreview | undefined;
 }) {
   const { match } = breakdown;
   const opponentName = match.opponent?.name ?? "";
@@ -426,7 +407,8 @@ function FixturePanel({
             </div>
           )}
         </section>
-        <Read preview={preview} />
+        {/* The numbers side by side, in place of the written preview: Daniel found the block of text hard going. */}
+        <StatCompare barca={barca.profile} opponent={opponent.profile} opponentCrest={match.opponent?.logoUrl ?? null} />
       </div>
     </div>
   );

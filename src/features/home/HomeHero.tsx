@@ -1,6 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Icon } from "@/components/Icon";
 import { BARCA_CREST_URL } from "@/config/display";
 import { STADIUM_PHOTO } from "@/config/photos";
 import type { HomeStanding } from "@/domain/home";
@@ -13,7 +11,7 @@ import { buildHeadlineParts, type SeasonSummary } from "./season-story";
 import { MatchdayBanner } from "./MatchdayBanner";
 import type { MatchdayState } from "./matchday";
 
-type Tile = { label: TextKey; value: number; suffix?: string; ordinalSuffix?: boolean };
+type Tile = { label: TextKey; value: number; ordinalSuffix?: boolean };
 
 type HomeHeroProps = {
   season: number;
@@ -24,7 +22,11 @@ type HomeHeroProps = {
   now: Date;
 };
 
-/** The first thing you see: where Barça stand, in big numbers that count up. */
+/**
+ * The top of home: the stadium as a short header band with the crest and the season line, then
+ * one card of season numbers. Built like a team page in FotMob or Apple Sports: a clear header,
+ * then facts in cards, instead of a poster-sized headline.
+ */
 export function HomeHero({ season, summary, total, standing, matchday, now }: HomeHeroProps) {
   // League position and points come from the league table; wins, draws, defeats and goals count
   // every competition. They sit in two labelled groups so "17 wins" never seems to sit beside
@@ -41,75 +43,69 @@ export function HomeHero({ season, summary, total, standing, matchday, now }: Ho
     { label: "hero.defeats", value: summary.losses },
     { label: "hero.goals", value: summary.goalsFor },
   ];
+  const headline = buildHeadlineParts(summary, standing);
 
   return (
-    <header className="hero" data-matchday={matchday.kind !== "none"}>
-      {/* The stadium sits under a dark wash, so white text keeps its contrast over any part of it. */}
-      <Image
-        className="hero-stadium"
-        src={STADIUM_PHOTO.src}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-      />
-      <div aria-hidden="true" className="hero-stripes" />
-      <MatchdayBanner state={matchday} now={now} />
-      <div className="page-gutter hero-inner">
-        <div className="hero-top">
+    <>
+      <header className="ov-hero">
+        {/* The stadium sits under a dark wash, so white text keeps its contrast over any part of it. */}
+        <Image className="ov-hero-photo" src={STADIUM_PHOTO.src} alt="" fill priority sizes="100vw" />
+        <MatchdayBanner state={matchday} now={now} />
+        <div className="ov-wrap ov-hero-inner">
           <Image src={BARCA_CREST_URL} alt="FC Barcelona" width={64} height={64} unoptimized />
-          <p className="hero-kicker">
-            <T
-              k="hero.kicker"
-              vars={{ season: formatSeason(season), played: summary.played, total }}
-            />
-          </p>
+          <div className="ov-hero-text">
+            <p className="ov-hero-kicker">
+              <T
+                k="hero.kicker"
+                vars={{ season: formatSeason(season), played: summary.played, total }}
+              />
+            </p>
+            {/* The first line is the title; the rest read as a badge under it, not a second sentence. */}
+            <h1 className="ov-hero-title">
+              {headline.slice(0, 1).map(({ key, vars, competition }) => (
+                <HeadlineLine key={key} k={key} vars={vars} competition={competition} />
+              ))}
+            </h1>
+            {headline.slice(1).map(({ key, vars, competition }) => (
+              <p key={key} className="ov-hero-badge">
+                <HeadlineLine k={key} vars={vars} competition={competition} />
+              </p>
+            ))}
+          </div>
         </div>
-        <h1 className="hero-title">
-          {buildHeadlineParts(summary, standing).map(({ key, vars, competition }, index) => (
-            <span key={key} className={index === 0 ? "block" : "block hero-hot"}>
-              <HeadlineLine k={key} vars={vars} competition={competition} />
-            </span>
-          ))}
-        </h1>
-        <div className="hero-stat-groups">
+      </header>
+
+      <div className="ov-wrap ov-stats-wrap">
+        <div className="ov-card ov-stats">
           {standing && leagueTiles.length > 0 && (
-            <section className="hero-stat-group">
-              <h2 className="hero-stat-group-label">
+            <section className="ov-stats-group" data-group="league">
+              <h2 className="ov-stats-label">
                 <HeadlineLine k="hero.group.league" vars={{}} competition={standing.competition} />
               </h2>
-              <StatTiles tiles={leagueTiles} delayFrom={0} />
+              <StatTiles tiles={leagueTiles} />
             </section>
           )}
-          <section className="hero-stat-group">
-            <h2 className="hero-stat-group-label">
+          <section className="ov-stats-group">
+            <h2 className="ov-stats-label">
               <T k="hero.group.all" />
             </h2>
-            <StatTiles tiles={allTiles} delayFrom={leagueTiles.length} />
+            <StatTiles tiles={allTiles} />
           </section>
         </div>
-        <Link href="/club" className="hero-story">
-          <T k="hero.story" />
-          <Icon name="arrow" className="icon icon-flip" />
-        </Link>
       </div>
-    </header>
+    </>
   );
 }
 
-function StatTiles({ tiles, delayFrom }: { tiles: Tile[]; delayFrom: number }) {
+function StatTiles({ tiles }: { tiles: Tile[] }) {
   return (
-    <dl className="hero-stats">
-      {tiles.map(({ label, value, suffix, ordinalSuffix }, index) => (
-        <div
-          key={label}
-          className="hero-stat"
-          style={{ animationDelay: `${0.25 + (delayFrom + index) * 0.08}s` }}
-        >
-          <dd className="hero-stat-number">
-            <CountUp value={value} suffix={suffix} ordinalSuffix={ordinalSuffix} />
+    <dl className="ov-stats-row">
+      {tiles.map(({ label, value, ordinalSuffix }) => (
+        <div key={label} className="ov-stat">
+          <dd className="ov-stat-value">
+            <CountUp value={value} ordinalSuffix={ordinalSuffix} />
           </dd>
-          <dt className="hero-stat-label">
+          <dt className="ov-stat-label">
             <T k={label} />
           </dt>
         </div>
