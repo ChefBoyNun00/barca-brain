@@ -7,7 +7,6 @@ import type { Language } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
 import { NewsBoard } from "./NewsBoard";
 import { NewCount } from "./NewMarks";
-import { Stand } from "./Stand";
 import { StoryFacts } from "./StoryFacts";
 import { StoryLink } from "./StoryLink";
 import { isolate, PosterPicture } from "./StoryPicture";
@@ -104,7 +103,6 @@ function Card({ story, squad, now, priority }: StoryProps & { priority: boolean 
           </p>
         )}
         <div className="nd-foot">
-          {story.outletCount > 1 && <Stand story={story} />}
           <StoryFacts story={story} now={now} />
         </div>
       </div>

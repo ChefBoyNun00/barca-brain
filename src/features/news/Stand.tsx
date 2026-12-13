@@ -1,3 +1,4 @@
+// TODO(debt): no longer shown anywhere since 13 Dec (Daniel removed the coloured outlet squares) — delete this file, FirstReport.tsx, STORY_PAGE_OUTLETS_SHOWN and the .nf-stand / .ns-coverage styles once the news layout settles.
 import type { CSSProperties } from "react";
 import { standOf, type Story } from "./stories";
 

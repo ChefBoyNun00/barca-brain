@@ -1541,3 +1541,22 @@
 :root .ov-page .player-figures dd {
   color: var(--ov-text);
 }
+
+/* A story's papers, as one line of links under the write-up. */
+.ns-sources {
+  margin-block-start: 0.5rem;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.ns-sources a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ov-line);
+  text-underline-offset: 0.2em;
+}
+
+.ns-sources a:hover {
+  color: var(--ov-text);
+}

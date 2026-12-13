@@ -4,9 +4,8 @@ import type { LeagueRow, SquadPlayer } from "@/domain/home";
 import { T } from "@/i18n/language";
 import { AskLink } from "../ask/AskLink";
 import { CertaintyMeter } from "./CertaintyMeter";
-import { Coverage } from "./Coverage";
+import { SourceLinks } from "./Coverage";
 import { Row } from "./NewsFront";
-import { Stand } from "./Stand";
 import { StoryFacts } from "./StoryFacts";
 import { StoryLink } from "./StoryLink";
 import { StagePicture } from "./StoryPicture";
@@ -61,6 +60,8 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
               <p className="ns-note">
                 <T k="news.aiNote" vars={{ count: writeup.articleCount }} />
               </p>
+              {/* The papers it came from, each a link to its own report: credit without the old "reported by" section. */}
+              <SourceLinks story={story} />
             </>
           ) : (
             <>
@@ -71,7 +72,11 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
                 {story.coverage.slice(0, STORY_PAGE_REPORTS_SHOWN).map((article) => (
                   <li key={article.id}>
                     <CoverageText article={article} />
-                    <p className="ns-report-outlet">{article.outlet}</p>
+                    <p className="ns-report-outlet">
+                      <a href={article.url} target="_blank" rel="noreferrer">
+                        <bdi>{article.outlet}</bdi>
+                      </a>
+                    </p>
                   </li>
                 ))}
               </ul>
@@ -87,8 +92,6 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
         </aside>
       </div>
 
-      <Coverage story={story} now={now} />
-
       {next && (
         <section className="ns-next-up" aria-labelledby="ns-next-up-title">
           <h2 id="ns-next-up-title" className="nf-section-title">
@@ -103,7 +106,6 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
                 <h3 className="ns-next-title" dir="auto">
                   <StoryHeadline story={next} />
                 </h3>
-                {next.outletCount > 1 && <Stand story={next} />}
                 <StoryFacts story={next} now={now} />
               </div>
             </StoryLink>
