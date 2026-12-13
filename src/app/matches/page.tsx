@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
-import { BACKDROPS } from "@/config/moments";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
@@ -15,9 +13,8 @@ export default function MatchesRoute() {
   return (
     <>
       <SiteNav />
-      <PhotoBackdrop moment={BACKDROPS.page.matches} tone="page" priority />
-      <main className="flex-1 pb-16">
-        <Suspense fallback={<PageLoader label="loading.matches" />}>
+      <main className="gl-main flex-1" data-ground="night">
+        <Suspense fallback={<PageLoader label="loading.matches" tone="night" />}>
           <MatchesPage />
         </Suspense>
       </main>

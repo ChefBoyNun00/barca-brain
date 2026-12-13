@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
-import { BACKDROPS } from "@/config/moments";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
@@ -15,9 +13,8 @@ export default function TableRoute() {
   return (
     <>
       <SiteNav />
-      <PhotoBackdrop moment={BACKDROPS.page.table} tone="page" priority />
-      <main className="flex-1 pb-16">
-        <Suspense fallback={<PageLoader />}>
+      <main className="gl-main flex-1" data-ground="night">
+        <Suspense fallback={<PageLoader tone="night" />}>
           <TablePage />
         </Suspense>
       </main>

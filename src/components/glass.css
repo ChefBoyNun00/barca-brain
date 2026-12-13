@@ -1,0 +1,670 @@
+/* The night stage and its glass, shared by the Matches and Table pages.
+   Glass = a few large translucent panels that blur the light behind them. Small things inside
+   a panel are plain tints: a blur inside a blur shows nothing and costs a lot on a phone. */
+
+.gl-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.gl-paper {
+  padding-bottom: 4rem;
+  background: var(--stone) var(--grain);
+  background-size: 180px;
+}
+
+.gl-paper:empty {
+  display: none;
+}
+
+.gl-stage {
+  --text-heading: var(--ivory);
+  --text-secondary: rgba(244, 239, 230, 0.7);
+  --focus-ring: var(--barca-gold);
+  --gl-line: rgba(255, 255, 255, 0.13);
+  --gl-tint: rgba(255, 255, 255, 0.07);
+  --gl-win: #2668bd;
+  --gl-loss: #b30c52;
+
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  overflow: clip;
+  padding-block: 1.25rem 4rem;
+  color: var(--text-secondary);
+  /* Blaugrana light for the glass to pick up, repeated so long pages never go flat. */
+  background:
+    radial-gradient(22rem 22rem at 8% 14rem, rgba(0, 92, 190, 0.55), transparent 70%),
+    radial-gradient(24rem 24rem at 96% 26rem, rgba(175, 0, 72, 0.5), transparent 70%),
+    radial-gradient(28rem 28rem at 10% 62rem, rgba(175, 0, 72, 0.28), transparent 70%),
+    radial-gradient(30rem 30rem at 92% 96rem, rgba(0, 92, 190, 0.3), transparent 70%),
+    var(--night);
+}
+
+.gl-stage > .backdrop {
+  inset: 0 0 auto;
+  height: 38rem;
+  z-index: -1;
+}
+
+.gl-title {
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.gl {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--gl-line);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 28px 50px -30px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+.gl-kicker {
+  color: var(--gold-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gl-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  color: var(--ivory);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.gl-button {
+  display: inline-flex;
+  flex: 1 1 10rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  color: var(--ivory);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  background: var(--gl-tint);
+  border: 1px solid var(--gl-line);
+  border-radius: 999px;
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease;
+}
+
+.gl-button[data-primary] {
+  color: var(--night);
+  background: var(--gold-soft);
+  border-color: transparent;
+}
+
+.gl-button:active,
+.gl-soon:active,
+.mt:active {
+  transform: scale(0.98);
+}
+
+/* ---------- The next match, first ---------- */
+
+.gl-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.gl-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.125rem 1rem 1rem;
+  text-align: center;
+}
+
+.gl-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.gl-hero-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.gl-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ivory);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gl-team img {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+}
+
+.gl-hero-mark {
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-hero-when {
+  font-size: 0.875rem;
+}
+
+.gl-hero .countdown-wrap {
+  width: 100%;
+}
+
+.gl-hero .countdown {
+  justify-content: center;
+  gap: 0;
+  margin-top: 0;
+}
+
+.gl-hero .countdown > div {
+  flex: 1;
+  max-width: 5rem;
+}
+
+.gl-hero .countdown > div + div {
+  border-inline-start: 1px solid var(--gl-line);
+}
+
+.gl-hero .countdown-value {
+  color: var(--ivory);
+  font-size: 2rem;
+}
+
+.gl-hero .countdown-label {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+
+.gl-hero .countdown-thread {
+  height: 3px;
+  margin: 0.75rem auto 0;
+}
+
+.gl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+/* The three after that: side by side, so none is hidden below a scroll. */
+.gl-after {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.5rem;
+}
+
+.gl-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.75rem 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 18px;
+}
+
+.gl-soon img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+}
+
+.gl-soon strong {
+  color: var(--ivory);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 900px) {
+  .gl-top {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 1rem;
+  }
+
+  .gl-after {
+    grid-auto-flow: row;
+  }
+
+  .gl-soon {
+    justify-content: center;
+  }
+}
+
+/* ---------- The season, one month at a time ---------- */
+
+.gl-season {
+  margin-top: 1.5rem;
+  padding: 1rem 0.75rem;
+}
+
+.gl-season-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.gl-stage .segmented {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: var(--gl-line);
+}
+
+.gl-stage .segmented button {
+  color: var(--ivory);
+}
+
+.gl-record {
+  color: var(--ivory);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.gl-months {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gl-months button {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.gl-months button[aria-pressed="true"] {
+  color: var(--ivory);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--gl-line);
+}
+
+.gl-month-title {
+  margin-top: 0.875rem;
+  color: var(--ivory);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.gl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+@media (min-width: 640px) {
+  .gl-season {
+    padding: 1.25rem;
+  }
+
+  .gl-grid {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  }
+}
+
+.mt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.625rem 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  background: var(--gl-tint);
+  border: 1px solid var(--gl-line);
+  border-radius: 18px;
+  scroll-margin-block: calc(var(--hdr-h) + 1rem) 1rem;
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease;
+}
+
+.mt:hover,
+.gl-button:not([data-primary]):hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.mt[data-next] {
+  border-color: var(--gold-soft);
+}
+
+.mt[data-target] {
+  background: rgba(207, 166, 78, 0.22);
+  border-color: var(--barca-gold);
+  box-shadow: 0 0 0 2px var(--barca-gold);
+}
+
+.mt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.mt-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #fff;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+
+.mt-badge[data-outcome="W"] {
+  background: var(--gl-win);
+}
+
+.mt-badge[data-outcome="L"] {
+  background: var(--gl-loss);
+}
+
+.mt-teams {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.mt-teams img {
+  width: 1.875rem;
+  height: 1.875rem;
+  object-fit: contain;
+}
+
+.mt-mark {
+  grid-column: 2;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-name {
+  color: var(--ivory);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.mt-foot {
+  margin-top: auto;
+}
+
+/* ---------- The table ---------- */
+
+.gl-stage .section {
+  padding-block: 0;
+}
+
+.gl-stage .section-note {
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+}
+
+.gl-standing {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.125rem 1rem;
+}
+
+.gl-standing-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.gl-standing-head img {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+
+.gl-figures {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+}
+
+.gl-figures > div + div {
+  border-inline-start: 1px solid var(--gl-line);
+}
+
+.gl-figure {
+  display: block;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-figure-label {
+  font-size: 0.75rem;
+}
+
+.gl-gap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem 0.625rem;
+  padding: 0.625rem 0.75rem;
+  color: var(--ivory);
+  font-size: 0.875rem;
+  font-weight: 700;
+  background: rgba(207, 166, 78, 0.16);
+  border-radius: 14px;
+}
+
+.gl-gap img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.gl-mini {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.6875rem;
+}
+
+.gl-mini strong {
+  display: block;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+}
+
+.gl-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.75rem;
+}
+
+.gl-next-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-decoration: none;
+  border-radius: 18px;
+}
+
+.gl-next-row img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+}
+
+.gl-next-row strong {
+  display: block;
+  color: var(--ivory);
+  font-size: 0.9375rem;
+}
+
+.gl-stage .league-wrap {
+  margin-top: 0.75rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--gl-line);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 28px 50px -30px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+.gl-stage .league {
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.gl-stage .league tbody tr {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.gl-stage .league tbody tr:hover {
+  background: var(--gl-tint);
+}
+
+.gl-stage .league tbody tr[data-barca="true"] {
+  background: rgba(207, 166, 78, 0.2);
+}
+
+.gl-stage .meeting {
+  border-radius: 999px;
+}
+
+.gl-stage .meeting[data-outcome="W"] {
+  background: var(--gl-win);
+}
+
+.gl-stage .meeting[data-outcome="D"] {
+  color: var(--ivory);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.gl-stage .meeting[data-outcome="L"] {
+  background: var(--gl-loss);
+}
+
+/* Still to come: quiet text, so the results are what catches the eye. */
+.gl-stage .meeting[data-outcome="none"] {
+  color: var(--text-secondary);
+  background: transparent;
+  outline: none;
+}
+
+@media (min-width: 900px) {
+  .gl-standing-row {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .gl-standing-row .gl-next-row {
+    margin-top: 0;
+  }
+}
+
+/* Solid panels where blur isn't available or the visitor asked for less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gl,
+  .gl-stage .league-wrap {
+    background: #1d1a2b;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .gl,
+  .gl-stage .league-wrap {
+    background: #1d1a2b;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-button,
+  .gl-soon,
+  .mt {
+    transition: none;
+  }
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage, useT } from "@/i18n/language";
 import { formatScore, formatSigned } from "@/i18n/numbers";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import type { LeagueRow, SeasonMatch } from "@/domain/home";
 import { FormPips } from "./FormPips";
 import { displayTeam, formatMatchDate } from "./format";
@@ -36,10 +37,10 @@ function MeetingButton({ match }: Meeting) {
   );
 }
 
-type LeagueTableProps = { table: LeagueRow[]; matches: SeasonMatch[] };
+type LeagueTableProps = { table: LeagueRow[]; matches: SeasonMatch[]; summary?: ReactNode };
 
 /** The league table, with Barça's meetings against each side linking back to the shirt. */
-export function LeagueTable({ table, matches }: LeagueTableProps) {
+export function LeagueTable({ table, matches, summary }: LeagueTableProps) {
   const t = useT();
   const language = useLanguage();
   const meetingsByTeam = new Map<string, Meeting[]>();
@@ -50,10 +51,11 @@ export function LeagueTable({ table, matches }: LeagueTableProps) {
   });
 
   return (
-    <section id="table" aria-labelledby="table-title" className="page-gutter section reveal">
-      <h1 id="table-title" className="section-title">
+    <section id="table" aria-labelledby="table-title" className="page-gutter section">
+      <h1 id="table-title" className="gl-title">
         {t("table.title")}
       </h1>
+      {summary}
       <p className="section-note">{t("table.note")}</p>
       {table.length === 0 ? (
         <p className="section-note">{t("table.empty")}</p>
