@@ -577,10 +577,18 @@ export const NEWS_BRIEFING_FRESH_HOURS = 24;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */
 export const NEWS_LEAD_CANDIDATES = 5;
 /** The news page opens with this many stories; the rest wait behind "More stories".
- *  The swipe deck first, then rows. */
+ *  The lead, the numbered top stories, the topic cards, then "Latest". */
 export const NEWS_FIRST_STORIES = 12;
-/** How many of the biggest stories are swiped through, before the list starts. */
-export const NEWS_DECK_STORIES = 5;
+/** How many stories follow the lead in the numbered "Top stories" list. */
+export const NEWS_TOP_STORIES = 4;
+/** A topic gets a card of its own (one large story, the rest as rows) from this many stories. */
+export const NEWS_SECTION_MIN_STORIES = 2;
+/** The most stories in one topic card. */
+export const NEWS_SECTION_STORIES = 3;
+/** "Latest" always opens with at least this many rows: topic cards that would leave fewer are skipped. */
+export const NEWS_LATEST_MIN_STORIES = 2;
+/** Key facts from the write-up shown on the lead story. */
+export const NEWS_LEAD_KEY_POINTS = 3;
 /** How many headlines run past in the ticker, newest first. */
 export const NEWS_TICKER_STORIES = 8;
 /** The ticker says "Breaking" only while its newest story is this fresh; otherwise "Latest". */

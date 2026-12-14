@@ -1,8 +1,6 @@
 "use client";
 
 import { Fragment } from "react";
-import { DuoPhoto } from "@/components/DuoPhoto";
-import type { SquadPlayer } from "@/domain/home";
 import type { NewsArticle, NewsBriefing, StoryWriteup } from "@/domain/news";
 import { T, useLanguage } from "@/i18n/language";
 import {
@@ -50,7 +48,7 @@ function quoteAfter(paragraphs: number, quotes: number, index: number): number {
 }
 
 /** The write-up, with its quotes set large between the paragraphs, where a reader wants a breath. */
-export function StoryBody({ writeup, squad }: { writeup: StoryWriteup; squad: SquadPlayer[] }) {
+export function StoryBody({ writeup }: { writeup: StoryWriteup }) {
   const text = useWriteupText(writeup);
   const quotesAfter = (paragraph: number) =>
     text.quotes.flatMap((quote, index) =>
@@ -62,22 +60,15 @@ export function StoryBody({ writeup, squad }: { writeup: StoryWriteup; squad: Sq
         {text.body.map((paragraph, at) => (
           <Fragment key={paragraph}>
             <p dir="auto">{paragraph}</p>
-            {quotesAfter(at).map(({ quote, index }) => {
-              // The English quote carries the name as the squad list spells it, in either language.
-              const speaker = writeup.quotes[index]?.speaker;
-              // His face goes with his first quote only; three in a row would be wallpaper.
-              const isFirst = writeup.quotes.findIndex((other) => other.speaker === speaker) === index;
-              const player = isFirst && squad.find(({ name, photo }) => photo && name === speaker);
-              return (
-                <figure key={quote.text} className="ns-quote" dir="auto">
-                  {player && <DuoPhoto player={player} className="ns-quote-face" sizes="5rem" />}
-                  <blockquote>“{quote.text}”</blockquote>
-                  <figcaption>
-                    {quote.speaker} · <cite>{quote.outlet}</cite>
-                  </figcaption>
-                </figure>
-              );
-            })}
+            {quotesAfter(at).map(({ quote }) => (
+              // No player photo beside a quote: Daniel asked for the faces to go from the news.
+              <figure key={quote.text} className="ns-quote" dir="auto">
+                <blockquote>“{quote.text}”</blockquote>
+                <figcaption>
+                  {quote.speaker} · <cite>{quote.outlet}</cite>
+                </figcaption>
+              </figure>
+            ))}
           </Fragment>
         ))}
       </div>
@@ -91,6 +82,27 @@ export function StoryBody({ writeup, squad }: { writeup: StoryWriteup; squad: Sq
         </section>
       )}
     </>
+  );
+}
+
+/** The first few key facts, as short gold-marked lines on a story card. Nothing without a write-up. */
+export function StoryKeyPoints({ writeup, max }: { writeup: StoryWriteup; max: number }) {
+  const text = useWriteupText(writeup);
+  const points = text.keyFacts.slice(0, max);
+  if (points.length === 0) return null;
+  return (
+    <div className="fm-points">
+      <p className="fm-points-label">
+        <T k="news.keyFacts" />
+      </p>
+      <ul>
+        {points.map((point) => (
+          <li key={point} dir="auto">
+            {point}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

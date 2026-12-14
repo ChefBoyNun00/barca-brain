@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { NEWS_CATEGORIES, type NewsCategory } from "@/domain/news";
-import { T, useT } from "@/i18n/language";
+import { T } from "@/i18n/language";
+import { arrangeFront, type FrontLayoutLimits } from "./front-layout";
 import { MoreStories } from "./MoreStories";
 
 export type BoardStory = {
   id: string;
   topic: NewsCategory;
-  headline: string;
-  /** The same story drawn twice on the server: large for the deck, small for the list. */
-  card: ReactNode;
+  /** The same story drawn on the server three ways: as the lead, as a topic card's big story, and as a row. */
+  hero: ReactNode;
+  feature: ReactNode;
   row: ReactNode;
 };
 
@@ -20,21 +21,16 @@ type NewsBoardProps = {
   stories: BoardStory[];
   /** A card that is not a story of its own (the two cities), shown with its topic. */
   extra?: { topic: NewsCategory; card: ReactNode };
-  /** How many stories are swiped through, and how many show in all before "More stories". */
-  deckSize: number;
-  first: number;
+  limits: FrontLayoutLimits;
   children?: ReactNode;
 };
 
-/** Where the extra card sits among the stories: after the two biggest (the lead, then the first card). */
-const EXTRA_POSITION = 2;
-
 /**
- * The news page: topic buttons, the biggest stories as cards to swipe sideways, and everything else
- * in a short list. A topic button refills both, so nothing on that topic is left further down.
+ * The news front, laid out like a sports app: topic buttons, the lead story, a numbered list of the
+ * next biggest, a card per topic, then "Latest". A topic button shows that topic alone, as the lead
+ * and a list.
  */
-export function NewsBoard({ stories, extra, deckSize, first, children }: NewsBoardProps) {
-  const t = useT();
+export function NewsBoard({ stories, extra, limits, children }: NewsBoardProps) {
   const [topic, setTopic] = useState<Topic>("all");
 
   // Next keeps the page alive when the reader leaves it: come back to everything, not a filter.
@@ -44,61 +40,89 @@ export function NewsBoard({ stories, extra, deckSize, first, children }: NewsBoa
     "all",
     ...NEWS_CATEGORIES.filter((id) => stories.some((story) => story.topic === id)),
   ];
+  const countOf = (id: Topic) => (id === "all" ? stories.length : stories.filter((story) => story.topic === id).length);
   const chosen = topics.includes(topic) ? topic : "all";
   const shown = chosen === "all" ? stories : stories.filter((story) => story.topic === chosen);
-
-  // The biggest story stands alone at the top, large; the next ones are the cards to swipe.
-  const [lead] = shown;
-  const slides = shown.slice(1, deckSize).map((story) => ({ id: story.id, name: story.headline, node: story.card }));
-  if (extra && (chosen === "all" || chosen === extra.topic)) {
-    slides.splice(Math.min(EXTRA_POSITION - 1, slides.length), 0, { id: "extra", name: t("news.twoCities"), node: extra.card });
-  }
-  const rows = shown.slice(deckSize, first);
-  const more = shown.slice(first);
+  // One topic needs no cards by topic: everything after the lead is one list.
+  const front = arrangeFront(shown, chosen === "all" ? NEWS_CATEGORIES : [], limits);
+  const showExtra = extra && (chosen === "all" || chosen === extra.topic);
 
   return (
-    <div className="nf nd">
+    <div className="fm">
       {topics.length > 2 && (
-        <div className="nd-topics">
+        <div className="fm-chips">
           {topics.map((id) => (
             <button
               key={id}
               type="button"
-              className="nd-topic"
+              className="fm-chip"
               aria-pressed={id === chosen}
               onClick={() => setTopic(id)}
             >
-              <T k={id === "all" ? "filter.all" : `news.${id}`} />
+              <T k={id === "all" ? "filter.all" : `news.${id}`} />{" "}
+              <span className="fm-chip-count">{countOf(id)}</span>
             </button>
           ))}
         </div>
       )}
       {children}
-      {lead && <div className="nd-lead">{lead.card}</div>}
-      {/* Keyed, so a new topic starts from its first card. */}
-      {slides.length > 0 && <Deck key={chosen} slides={slides} />}
-      {rows.length > 0 && (
-        <div className="nf-rest">
-          <section aria-labelledby="nf-rows-title">
-            <div className="nf-section-head">
-              <h2 id="nf-rows-title" className="nf-section-title">
-                <T k="news.everything" />
-              </h2>
-            </div>
-            <ol className="nf-rows">
-              {rows.map((story) => (
-                <Item key={story.id} node={story.row} />
-              ))}
-            </ol>
-            <MoreStories count={more.length}>
-              <ol className="nf-rows">
-                {more.map((story) => (
+
+      {front.lead && <div className="fm-lead">{front.lead.hero}</div>}
+
+      {front.top.length > 0 && (
+        <section className="fm-card" aria-labelledby="fm-top-title">
+          <h2 id="fm-top-title" className="fm-card-title">
+            <T k={chosen === "all" ? "news.topStories" : `news.${chosen}`} />
+          </h2>
+          <ol className="fm-rows fm-ranked">
+            {front.top.map((story) => (
+              <Item key={story.id} node={story.row} />
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {showExtra && <div className="fm-extra">{extra.card}</div>}
+
+      {front.sections.map((section) => {
+        const [feature, ...rows] = section.stories;
+        return (
+          <section key={section.topic} className="fm-card" data-topic={section.topic} aria-labelledby={`fm-${section.topic}-title`}>
+            <h2 id={`fm-${section.topic}-title`} className="fm-card-title">
+              <T k={`news.${section.topic}`} />
+            </h2>
+            {feature?.feature}
+            {rows.length > 0 && (
+              <ol className="fm-rows">
+                {rows.map((story) => (
                   <Item key={story.id} node={story.row} />
                 ))}
               </ol>
-            </MoreStories>
+            )}
           </section>
-        </div>
+        );
+      })}
+
+      {front.latest.length + front.more.length > 0 && (
+        <section className="fm-card" aria-labelledby="fm-latest-title">
+          <h2 id="fm-latest-title" className="fm-card-title">
+            <T k="news.latest" />
+          </h2>
+          {front.latest.length > 0 && (
+            <ol className="fm-rows">
+              {front.latest.map((story) => (
+                <Item key={story.id} node={story.row} />
+              ))}
+            </ol>
+          )}
+          <MoreStories count={front.more.length}>
+            <ol className="fm-rows">
+              {front.more.map((story) => (
+                <Item key={story.id} node={story.row} />
+              ))}
+            </ol>
+          </MoreStories>
+        </section>
       )}
     </div>
   );
@@ -106,76 +130,3 @@ export function NewsBoard({ stories, extra, deckSize, first, children }: NewsBoa
 
 /** A row is already an <li> from the server. */
 const Item = ({ node }: { node: ReactNode }) => <>{node}</>;
-
-type Slide = { id: string; name: string; node: ReactNode };
-
-/** Cards side by side that snap into place: the finger swipes them, the buttons step through them. */
-function Deck({ slides }: { slides: Slide[] }) {
-  const track = useRef<HTMLUListElement>(null);
-  const [seen, setSeen] = useState({ first: 0, last: 0 });
-  const count = slides.length;
-
-  // Which cards are in view, watched rather than worked out from scroll positions, which run
-  // backwards in Hebrew.
-  useEffect(() => {
-    const list = track.current;
-    if (!list) return;
-    const visible = new Set<number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const index = Array.prototype.indexOf.call(list.children, entry.target);
-          if (entry.intersectionRatio >= 0.6) visible.add(index);
-          else visible.delete(index);
-        }
-        if (visible.size > 0) setSeen({ first: Math.min(...visible), last: Math.max(...visible) });
-      },
-      { root: list, threshold: 0.6 },
-    );
-    for (const slide of list.children) observer.observe(slide);
-    return () => observer.disconnect();
-  }, [count]);
-
-  const go = (index: number) =>
-    track.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "start" });
-
-  const atStart = seen.first <= 0;
-  const atEnd = seen.last >= count - 1;
-
-  return (
-    <div className="nd-deck">
-      <ul className="nd-track" ref={track}>
-        {slides.map((slide) => (
-          <li key={slide.id} className="nd-slide">
-            {slide.node}
-          </li>
-        ))}
-      </ul>
-      {!(atStart && atEnd) && (
-        <div className="nd-steps">
-          <button
-            type="button"
-            className="nd-step"
-            aria-label={slides[seen.first - 1]?.name ?? slides[0]?.name}
-            disabled={atStart}
-            onClick={() => go(seen.first - 1)}
-          >
-            <T k="arrow.back" />
-          </button>
-          <p className="nd-count" dir="ltr">
-            {seen.first + 1} / {count}
-          </p>
-          <button
-            type="button"
-            className="nd-step"
-            aria-label={slides[seen.first + 1]?.name ?? slides[count - 1]?.name}
-            disabled={atEnd}
-            onClick={() => go(seen.first + 1)}
-          >
-            <T k="arrow.forward" />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}

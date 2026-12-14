@@ -6,7 +6,6 @@ import { CertaintyMeter } from "./CertaintyMeter";
 import { SourceLinks } from "./Coverage";
 import { Row } from "./NewsFront";
 import { StoryFacts } from "./StoryFacts";
-import { StoryLink } from "./StoryLink";
 import { StagePicture } from "./StoryPicture";
 import { CoverageText, StoryBody, StoryHeadline, StoryKeyFacts, StoryStandfirst } from "./StoryText";
 import { meterStepOf, standfirstOf, topicOf, type NewsStory } from "./stories";
@@ -20,42 +19,40 @@ type StoryViewProps = {
 };
 
 /** One story, in full. Without a write-up yet, each outlet's own summary stands in. */
-export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "table">) {
+export function StoryView({ story, related, now }: Omit<StoryViewProps, "table">) {
   const { writeup } = story;
-  const [next, ...others] = related;
   return (
-    <article className="ns">
+    <article className="ns ar">
       {/* How far through the story you are: a thin gold line under the header. */}
       <div className="ns-progress" aria-hidden="true" />
 
-      <header className="ns-stage" data-surface="dark">
-        <div className="nf-frame">
-          <StagePicture story={story} squad={squad} />
-        </div>
-        <Link href="/news" className="ns-back">
+      <header className="ar-head">
+        <Link href="/news" className="ar-back">
           <T k="arrow.back" /> <T k="news.back" />
         </Link>
-        <div className="ns-words">
-          <h1 className="ns-title" dir="auto">
-            <StoryHeadline story={story} />
-          </h1>
-          {standfirstOf(story) && (
-            <p className="ns-summary" dir="auto">
-              <StoryStandfirst story={story} />
-            </p>
-          )}
-          <div className="ns-facts">
-            <StoryFacts story={story} now={now} />
-            {topicOf(story) === "transfers" && <CertaintyMeter step={meterStepOf(story)} />}
-          </div>
+        <h1 className="ar-title" dir="auto">
+          <StoryHeadline story={story} />
+        </h1>
+        {standfirstOf(story) && (
+          <p className="ar-summary" dir="auto">
+            <StoryStandfirst story={story} />
+          </p>
+        )}
+        <div className="ar-facts">
+          <StoryFacts story={story} now={now} />
+          {topicOf(story) === "transfers" && <CertaintyMeter step={meterStepOf(story)} />}
         </div>
       </header>
+
+      <div className="ar-picture">
+        <StagePicture story={story} />
+      </div>
 
       <div className="ns-layout">
         <div className="ns-main">
           {writeup ? (
             <>
-              <StoryBody writeup={writeup} squad={squad} />
+              <StoryBody writeup={writeup} />
               <p className="ns-note">
                 <T k="news.aiNote" vars={{ count: writeup.articleCount }} />
               </p>
@@ -88,31 +85,16 @@ export function StoryView({ story, related, squad, now }: Omit<StoryViewProps, "
         </aside>
       </div>
 
-      {next && (
-        <section className="ns-next-up" aria-labelledby="ns-next-up-title">
-          <h2 id="ns-next-up-title" className="nf-section-title">
+      {related.length > 0 && (
+        <section className="fm-card ar-next" aria-labelledby="ns-next-up-title">
+          <h2 id="ns-next-up-title" className="fm-card-title">
             <T k="news.readNext" />
           </h2>
-          <div className="ns-next-story">
-            <StoryLink story={next} className="ns-next-link">
-              <div className="ns-next-picture">
-                <StagePicture story={next} squad={squad} />
-              </div>
-              <div className="ns-next-words">
-                <h3 className="ns-next-title" dir="auto">
-                  <StoryHeadline story={next} />
-                </h3>
-                <StoryFacts story={next} now={now} />
-              </div>
-            </StoryLink>
-          </div>
-          {others.length > 0 && (
-            <ol className="nf-rows">
-              {others.map((other) => (
-                <Row key={other.id} story={other} squad={squad} now={now} />
-              ))}
-            </ol>
-          )}
+          <ol className="fm-rows">
+            {related.map((other) => (
+              <Row key={other.id} story={other} now={now} />
+            ))}
+          </ol>
         </section>
       )}
     </article>

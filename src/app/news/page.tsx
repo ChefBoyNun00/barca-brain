@@ -5,8 +5,10 @@ import { SiteNav } from "@/components/SiteNav";
 import { T } from "@/i18n/language";
 import { NewsPage } from "@/features/news/NewsPage";
 import { TodayDate } from "@/features/news/TodayDate";
+import { newsSerif } from "@/features/news/news-fonts";
 import "@/features/news/news.css";
 import "@/features/news/news-glass.css";
+import "@/features/news/news-fm.css";
 
 export const metadata: Metadata = {
   title: "Today at Barça · Barça Brain",
@@ -18,7 +20,7 @@ export default function News({ searchParams }: PageProps<"/news">) {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter nf-page flex-1" data-ground="night">
+      <main className={`page-gutter nf-page flex-1 ${newsSerif.variable}`} data-ground="night">
         <header className="nf-masthead" data-surface="dark">
           <h1 className="nf-masthead-title">
             <T k="news.title" />

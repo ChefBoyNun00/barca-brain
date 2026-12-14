@@ -11,6 +11,7 @@ import type { NewsBriefing } from "@/domain/news";
 import type { Language } from "@/i18n/dictionary";
 import { ByLanguage } from "@/i18n/language";
 import { EditionSwitch } from "./EditionSwitch";
+import { TitleRaceStrip } from "./TitleRaceStrip";
 import { getNewsData } from "./get-news-data";
 import { chooseNewsEdition } from "./news-edition";
 import { InBrief } from "./InBrief";
@@ -77,6 +78,7 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
   return (
     <>
       <EditionSwitch value={edition} />
+      <TitleRaceStrip table={data.table} />
       {/* Keyed, so changing edition turns the floodlights on again. */}
       <div key={edition} className="nf-edition" data-edition={edition}>
         <ByLanguage en={storiesIn("en")} he={storiesIn("he")} />

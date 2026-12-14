@@ -1,0 +1,775 @@
+/* The news as a classic sports paper, after The Athletic and FotMob, in Barça Brain's own night,
+   gold, garnet and blue. No boxes: sections are set apart by rules and space, the way a printed
+   page is. The front (fm-): Barça in the league, the lead story, the numbered top stories, a section
+   per topic, "Latest". The story page (ar-): headline, summary and facts, the photo, a narrow column.
+   Loaded after news.css and news-glass.css; everything is under .nf-page, so no other page changes.
+   Logical properties throughout, so Hebrew mirrors on its own. Looks only: no words change here. */
+
+.nf-page {
+  --fm-rule: rgb(255 255 255 / 0.12);
+  --fm-rule-strong: rgb(255 255 255 / 0.85);
+  --fm-photo-radius: 4px;
+  --fm-thumb: 6.5rem;
+  /* Headlines: the app's display face; in English, a newspaper serif (Latin only, so Hebrew keeps
+     its own font and a club name inside a Hebrew headline never switches face). */
+  --fm-head: var(--font-display), sans-serif;
+  --fm-head-weight: 800;
+  --fm-head-track: -0.01em;
+}
+
+html[dir="ltr"] .nf-page {
+  --fm-head: var(--font-news-serif), Georgia, "Times New Roman", serif;
+  --fm-head-weight: 700;
+  --fm-head-track: -0.015em;
+}
+
+/* ---------- A tighter first screen ---------- */
+
+.nf-page .nf-masthead {
+  padding-block: 0.875rem 0;
+}
+
+/* ---------- World / Israel: plain tabs with a gold underline ---------- */
+
+.nf-page .edition-switch {
+  gap: 0 1.75rem;
+  margin-block: 0.25rem 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-block-end: 1px solid var(--fm-rule);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.nf-page:has(.nf-lights) .edition-switch {
+  background: none;
+}
+
+.nf-page .edition-switch .edition-tab,
+.nf-page .edition-switch .edition-tab[aria-current="page"] {
+  flex: none;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  border-radius: 0;
+}
+
+.nf-page .edition-switch .edition-tab {
+  color: var(--nf-faint);
+}
+
+.nf-page .edition-switch .edition-tab[aria-current="page"] {
+  color: var(--nf-ink);
+  border-block-end-color: var(--barca-gold);
+}
+
+.nf-page .edition-switch .edition-label {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ---------- Barça in the league: a scoreboard line under the tabs ---------- */
+
+.nf-page .fm-race {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "rank crests line"
+    "rank crests form";
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding-block: 1rem;
+  color: var(--nf-ink);
+  border-block-end: 1px solid var(--fm-rule);
+}
+
+.nf-page .fm-race-rank {
+  grid-area: rank;
+  min-inline-size: 2.5rem;
+  color: var(--barca-gold);
+  font-family: var(--font-display), sans-serif;
+  font-size: 3.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.85;
+  text-align: center;
+}
+
+.nf-page .fm-race-crests {
+  grid-area: crests;
+  display: flex;
+}
+
+.nf-page .fm-race-crests img {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0.3125rem;
+  background: #fff;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.nf-page .fm-race-crests img + img {
+  margin-inline-start: -0.5rem;
+  box-shadow: 0 0 0 2px var(--night);
+}
+
+.nf-page .fm-race-line {
+  grid-area: line;
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.nf-page .fm-race-text {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nf-page .fm-race-points {
+  color: var(--nf-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.nf-page .fm-race .form-pips {
+  grid-area: form;
+  justify-self: start;
+}
+
+@media (hover: hover) {
+  .nf-page .fm-race-text {
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s;
+  }
+  .nf-page .fm-race:hover .fm-race-text {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (min-width: 700px) {
+  .nf-page .fm-race {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "rank crests line form";
+  }
+}
+
+/* ---------- Topic buttons: quiet outlined pills, the chosen one filled ---------- */
+
+.nf-page .fm-chips {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline: -1rem;
+  padding: 1rem 1rem 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nf-page .fm-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--tap);
+  padding-inline: 1rem;
+  color: var(--nf-ink);
+  background: none;
+  border: 1px solid var(--fm-rule);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    border-color 0.2s,
+    transform 0.12s;
+}
+
+.nf-page .fm-chip:hover {
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.nf-page .fm-chip:active {
+  transform: scale(0.97);
+}
+
+.nf-page .fm-chip[aria-pressed="true"] {
+  color: var(--night);
+  background: var(--nf-ink);
+  border-color: var(--nf-ink);
+}
+
+.nf-page .fm-chip-count {
+  color: var(--nf-faint);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nf-page .fm-chip[aria-pressed="true"] .fm-chip-count {
+  color: rgb(11 10 22 / 0.6);
+}
+
+/* ---------- The front: one column on phones, a newspaper grid on a wide screen ---------- */
+
+.nf-page .fm {
+  display: grid;
+  gap: 2rem;
+}
+
+.nf-page .fm > * {
+  min-width: 0;
+}
+
+/* A section is a strong rule and a heading, not a box. */
+.nf-page .fm-card {
+  padding-block-start: 0.75rem;
+  border-block-start: 2px solid var(--fm-rule-strong);
+}
+
+.nf-page .fm-card-title {
+  margin-block-end: 0.25rem;
+  color: var(--nf-ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+/* Every picture fills its frame, cropped to it. */
+.nf-page :is(.fm-hero-picture, .fm-feature-picture, .ar-picture) {
+  position: relative;
+  overflow: hidden;
+  background: #141630;
+  border-radius: var(--fm-photo-radius);
+}
+
+.nf-page :is(.fm-hero-picture, .fm-feature-picture, .ar-picture) > :is(.rd-photo, .nf-moment) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.nf-page :is(.fm-hero-picture, .fm-feature-picture, .fm-row-picture, .ar-picture) > * img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The pointer: the photo leans in a little, the headline underlines. */
+@media (hover: hover) {
+  .nf-page :is(.fm-hero-picture, .fm-feature-picture, .fm-row-picture) > * img {
+    transition: transform 0.6s var(--nf-in);
+  }
+  .nf-page :is(.fm-hero, .fm-feature, .fm-row-link):hover :is(.fm-hero-picture, .fm-feature-picture, .fm-row-picture) > * img {
+    transform: scale(1.03);
+  }
+  .nf-page :is(.fm-hero-title, .fm-feature-title, .fm-row-title) {
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 0.2s;
+  }
+  .nf-page :is(.fm-hero, .fm-feature, .fm-row-link):hover :is(.fm-hero-title, .fm-feature-title, .fm-row-title) {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- The lead story: a big photo, then a big headline under it ---------- */
+
+.nf-page .fm-hero {
+  display: grid;
+  gap: 1rem;
+  color: var(--nf-ink);
+}
+
+.nf-page .fm-hero-picture {
+  aspect-ratio: 4 / 3;
+}
+
+.nf-page .fm-hero-words {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.nf-page .fm-hero-title {
+  color: var(--nf-ink);
+  font-family: var(--fm-head);
+  font-size: clamp(1.875rem, 7.2vw, 3.25rem);
+  font-weight: var(--fm-head-weight);
+  letter-spacing: var(--fm-head-track);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.nf-page .fm-hero-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 40rem;
+  color: var(--nf-muted);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Key facts from the write-up: a plain list under a hairline. */
+.nf-page .fm-points {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--fm-rule);
+}
+
+.nf-page .fm-points-label {
+  color: var(--nf-faint);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.nf-page .fm-points ul {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.nf-page .fm-points li {
+  position: relative;
+  padding-inline-start: 1.125rem;
+  color: var(--nf-ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.nf-page .fm-points li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.6em;
+  inset-inline-start: 0;
+  inline-size: 0.5rem;
+  block-size: 2px;
+  background: var(--barca-gold);
+}
+
+/* ---------- A section's big story: the photo, then the headline under it ---------- */
+
+.nf-page .fm-feature {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.75rem 1rem;
+  color: var(--nf-ink);
+}
+
+.nf-page .fm-feature-picture {
+  aspect-ratio: 16 / 9;
+}
+
+.nf-page .fm-feature-words {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.nf-page .fm-feature-title {
+  color: var(--nf-ink);
+  font-family: var(--fm-head);
+  font-size: 1.5rem;
+  font-weight: var(--fm-head-weight);
+  letter-spacing: var(--fm-head-track);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* ---------- Rows: the headline and its facts, a small photo at the end of the line ---------- */
+
+.nf-page .fm-row + .fm-row,
+.nf-page .fm-feature + .fm-rows,
+.nf-page .fm-rows + .fm-rows,
+.nf-page .fm-card .rd-more-list .fm-row:first-child {
+  border-block-start: 1px solid var(--fm-rule);
+}
+
+.nf-page .fm-row-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--fm-thumb);
+  align-items: start;
+  gap: 1rem;
+  padding-block: 1rem;
+  color: var(--nf-ink);
+}
+
+.nf-page .fm-row-words {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.nf-page .fm-row-title {
+  color: var(--nf-ink);
+  font-family: var(--fm-head);
+  font-size: 1.125rem;
+  font-weight: var(--fm-head-weight);
+  letter-spacing: var(--fm-head-track);
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+
+/* The picture is a fixed frame; its credit sits under it in small type, read in full. */
+.nf-page .fm-row-picture {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.nf-page .fm-row-picture > .nf-moment,
+.nf-page .fm-row-picture .rd-photo img {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--fm-photo-radius);
+}
+
+.nf-page .fm-row-picture .rd-photo {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  background: none;
+}
+
+.nf-page .fm-row-picture .rd-credit {
+  position: static;
+  padding: 0;
+  color: var(--nf-faint);
+  background: none;
+  font-size: 0.625rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Top stories: numbered, like a paper's "most read". */
+.nf-page .fm-ranked {
+  --fm-thumb: 5.25rem;
+  counter-reset: fm-rank;
+}
+
+.nf-page .fm-ranked .fm-row {
+  counter-increment: fm-rank;
+}
+
+.nf-page .fm-ranked .fm-row-link {
+  grid-template-columns: 2rem minmax(0, 1fr) var(--fm-thumb);
+  gap: 0.875rem;
+}
+
+.nf-page .fm-ranked .fm-row-link::before {
+  content: counter(fm-rank);
+  color: var(--barca-gold);
+  font-family: var(--font-display), sans-serif;
+  font-size: 2.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+
+/* "More stories" at the foot of a section. */
+.nf-page .fm-card .rd-more {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-block: 0.5rem 1rem;
+}
+
+/* One story, two cities: the same story as Barcelona's paper and Madrid's paper tell it, side by
+   side like two columns of a page, a line of each club's colour over its column. */
+.nf-page .fm-extra .nd-cities {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: auto;
+  padding-block-start: 0.75rem;
+  overflow: visible;
+  color: var(--nf-ink);
+  background: none;
+  border: 0;
+  border-block-start: 2px solid var(--fm-rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.nf-page .fm-extra .nd-cities-title {
+  grid-column: 1 / -1;
+  padding: 0 0 0.75rem;
+  font-size: 1.125rem;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.nf-page .fm-extra .nd-city,
+.nf-page .fm-extra .nd-city[data-city] {
+  justify-content: space-between;
+  gap: 0.875rem;
+  padding: 0.875rem 0 0.25rem;
+  color: var(--nf-ink);
+  background: none;
+  border-block-start: 3px solid var(--city);
+}
+
+.nf-page .fm-extra .nd-city[data-city="barcelona"] {
+  --city: var(--barca-garnet);
+  padding-inline-end: 1rem;
+}
+
+.nf-page .fm-extra .nd-city[data-city="madrid"] {
+  --city: #f2f2f2;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--fm-rule);
+}
+
+.nf-page .fm-extra .nd-city blockquote {
+  font-family: var(--fm-head);
+  font-size: 1.1875rem;
+  font-weight: var(--fm-head-weight);
+  letter-spacing: var(--fm-head-track);
+  line-height: 1.2;
+  -webkit-line-clamp: 5;
+}
+
+.nf-page .fm-extra .nd-city p {
+  color: var(--nf-muted);
+  font-size: 0.75rem;
+}
+
+.nf-page .fm-extra .nd-city img {
+  padding: 2px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .nf-page .fm-extra .nd-city blockquote {
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 0.2s;
+  }
+  .nf-page .fm-extra .nd-cities:hover .nd-city blockquote {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Barça's crest beside the rival's, in the photo's top corner, on a match story. */
+.nf-page .fm-crests {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  display: flex;
+}
+
+.nf-page .fm-crest {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0.375rem;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.6);
+}
+
+.nf-page .fm-crest + .fm-crest {
+  margin-inline-start: -0.625rem;
+}
+
+.nf-page .fm-crest img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* ---------- Wide screens: the lead across two columns, top stories in a rail beside it ---------- */
+
+@media (min-width: 1000px) {
+  .nf-page .fm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 2.5rem 2.5rem;
+  }
+  .nf-page .fm > :not(.fm-lead, .fm-card, .fm-extra) {
+    grid-column: 1 / -1;
+  }
+  .nf-page .fm-lead {
+    grid-column: span 2;
+  }
+  .nf-page .fm-hero-picture {
+    aspect-ratio: 3 / 2;
+  }
+  .nf-page .fm-hero-title {
+    font-size: 3.25rem;
+  }
+  /* The rail beside the lead starts level with the photo's top. */
+  .nf-page .fm-lead + .fm-card {
+    position: relative;
+  }
+  .nf-page .fm-lead + .fm-card::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1.25rem;
+    border-inline-start: 1px solid var(--fm-rule);
+  }
+}
+
+/* ---------- The one moment: the lead photo settles into place on arrival ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .nf-page .fm-lead .fm-hero-picture > :first-child {
+    animation: fm-settle 1.4s var(--nf-in) both;
+  }
+}
+
+@keyframes fm-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* ---------- The story page, after The Athletic ---------- */
+
+.nf-page .ar-head {
+  display: grid;
+  gap: 1rem;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding-block: clamp(1rem, 3vw, 2.25rem) 1.5rem;
+}
+
+/* The headline lines up with the text below it, not centred over the photo. */
+.nf-page .ar-head > * {
+  max-width: 46rem;
+}
+
+.nf-page .ar-back {
+  justify-self: start;
+  color: var(--nf-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nf-page .ar-back:hover {
+  color: var(--nf-ink);
+}
+
+.nf-page .ar-title {
+  color: var(--nf-ink);
+  font-family: var(--fm-head);
+  font-size: clamp(2.125rem, 8vw, 3.5rem);
+  font-weight: var(--fm-head-weight);
+  letter-spacing: var(--fm-head-track);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.nf-page .ar-summary {
+  color: var(--nf-muted);
+  font-size: clamp(1.125rem, 2.6vw, 1.3125rem);
+  line-height: 1.5;
+}
+
+.nf-page .ar-facts {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--fm-rule);
+}
+
+/* Phones: the photo edge to edge. Wider: inside the column. */
+.nf-page .ar-picture {
+  aspect-ratio: 16 / 10;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  border-radius: 0;
+}
+
+@media (min-width: 700px) {
+  .nf-page .ar-picture {
+    aspect-ratio: 16 / 9;
+    width: auto;
+    max-width: 62rem;
+    margin-inline: auto;
+    border-radius: var(--fm-photo-radius);
+  }
+}
+
+.nf-page .ar .ns-layout {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+
+/* English story text in the same serif as the headline, as a paper sets it. */
+html[dir="ltr"] .nf-page .ar :is(.ns-body > p, .ns-whats-next p, .ns-quote blockquote) {
+  font-family: var(--font-news-serif), Georgia, serif;
+}
+
+html[dir="ltr"] .nf-page .ar .ns-body > p {
+  font-size: 1.1875rem;
+  line-height: 1.65;
+}
+
+/* Phones: the key facts come before the story. */
+@media (max-width: 999px) {
+  .nf-page .ar .ns-side {
+    order: -1;
+  }
+}
+
+.nf-page .ar-next {
+  max-width: 62rem;
+  margin-block-start: clamp(2.5rem, 6vw, 4rem);
+  margin-inline: auto;
+}
+
+/* Key facts, "What happens next" and "In brief": sections under a rule, like the front, not glass
+   boxes or a colour wash. */
+.nf-page :is(.ar .ns-key-facts, .ar .ns-whats-next, .fm .nf-brief) {
+  padding: 0.875rem 0 0;
+  background: none;
+  border: 0;
+  border-block-start: 2px solid var(--fm-rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.nf-page .ar :is(.ns-key-facts, .ns-whats-next) h2 {
+  font-size: 1.125rem;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.nf-page .ar .ns-key-facts li {
+  position: relative;
+  padding-inline-start: 1.125rem;
+}
+
+.nf-page .ar .ns-key-facts li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(0.875rem + 0.65em);
+  inset-inline-start: 0;
+  inline-size: 0.5rem;
+  block-size: 2px;
+  background: var(--barca-gold);
+}
+
+.nf-page .ar .ns-whats-next p {
+  margin-block-start: 0.625rem;
+  color: var(--nf-ink);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
