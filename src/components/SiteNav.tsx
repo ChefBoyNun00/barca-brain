@@ -59,7 +59,7 @@ function NavShell({ pathname }: { pathname: string }) {
       <header className="hdr" data-open={open || undefined}>
         <div className="hdr-inner">
           <Link href="/" className="hdr-brand" aria-label="Barça Brain">
-            <Image src={SITE_LOGO_URL} alt="" width={28} height={30} unoptimized />
+            <Image src={SITE_LOGO_URL} alt="" width={30} height={35} unoptimized />
             <span className="hdr-name">Barça Brain</span>
           </Link>
           <nav ref={links} aria-label={t("a11y.main")} className="hdr-links">
