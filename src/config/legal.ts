@@ -32,8 +32,8 @@ export const LEGAL_UPDATED: Words = { en: "10 December 2026", he: "10 בדצמב
 export const PRIVACY: LegalPageText = {
   title: { en: "Privacy", he: "פרטיות" },
   intro: {
-    en: "Barça Brain is a free fan site with no accounts. It was built to know as little about you as possible. This page says what that little is.",
-    he: "Barça Brain הוא אתר אוהדים חינמי, בלי הרשמה ובלי חשבונות. הוא נבנה כך שידע עליכם כמה שפחות. כאן מוסבר מה בדיוק.",
+    en: "Casa Barça is a free fan site with no accounts. It was built to know as little about you as possible. This page says what that little is.",
+    he: "Casa Barça הוא אתר אוהדים חינמי, בלי הרשמה ובלי חשבונות. הוא נבנה כך שידע עליכם כמה שפחות. כאן מוסבר מה בדיוק.",
   },
   sections: [
     {
@@ -132,16 +132,16 @@ export const PRIVACY: LegalPageText = {
 export const TERMS: LegalPageText = {
   title: { en: "Terms of use", he: "תנאי שימוש" },
   intro: {
-    en: "By using Barça Brain you agree to these terms. They're short and in plain words on purpose.",
-    he: "השימוש ב־Barça Brain מהווה הסכמה לתנאים האלה. הם קצרים וכתובים בפשטות בכוונה.",
+    en: "By using Casa Barça you agree to these terms. They're short and in plain words on purpose.",
+    he: "השימוש ב־Casa Barça מהווה הסכמה לתנאים האלה. הם קצרים וכתובים בפשטות בכוונה.",
   },
   sections: [
     {
       heading: { en: "An unofficial fan project", he: "פרויקט אוהדים לא רשמי" },
       paragraphs: [
         {
-          en: "Barça Brain is made by a fan. It is not affiliated with, or endorsed by, FC Barcelona, La Liga, UEFA or any other club or league. Club names, crests and trademarks belong to their owners and appear only to show which team is which.",
-          he: "Barça Brain נבנה בידי אוהד. הוא אינו קשור ל־FC ברצלונה, ללה ליגה, לאופ״א או לשום מועדון או ליגה אחרים, ואינו מטעמם. שמות המועדונים, הסמלים והסימנים המסחריים שייכים לבעליהם, ומופיעים רק כדי לזהות את הקבוצות.",
+          en: "Casa Barça is made by a fan. It is not affiliated with, or endorsed by, FC Barcelona, La Liga, UEFA or any other club or league. Club names, crests and trademarks belong to their owners and appear only to show which team is which.",
+          he: "Casa Barça נבנה בידי אוהד. הוא אינו קשור ל־FC ברצלונה, ללה ליגה, לאופ״א או לשום מועדון או ליגה אחרים, ואינו מטעמם. שמות המועדונים, הסמלים והסימנים המסחריים שייכים לבעליהם, ומופיעים רק כדי לזהות את הקבוצות.",
         },
       ],
     },
@@ -209,8 +209,8 @@ export const TERMS: LegalPageText = {
 export const ACCESSIBILITY: LegalPageText = {
   title: { en: "Accessibility statement", he: "הצהרת נגישות" },
   intro: {
-    en: "We want every fan to be able to use Barça Brain, including people with disabilities. This statement explains what has been done, what still falls short, and how to reach us.",
-    he: "אנחנו רוצים שכל אוהד ואוהדת יוכלו להשתמש ב־Barça Brain, כולל אנשים עם מוגבלות. ההצהרה הזו מסבירה מה נעשה, מה עדיין חסר ואיך לפנות אלינו.",
+    en: "We want every fan to be able to use Casa Barça, including people with disabilities. This statement explains what has been done, what still falls short, and how to reach us.",
+    he: "אנחנו רוצים שכל אוהד ואוהדת יוכלו להשתמש ב־Casa Barça, כולל אנשים עם מוגבלות. ההצהרה הזו מסבירה מה נעשה, מה עדיין חסר ואיך לפנות אלינו.",
   },
   sections: [
     {
@@ -274,11 +274,11 @@ export const ACCESSIBILITY: LegalPageText = {
       heading: { en: "Tell us", he: "ספרו לנו" },
       paragraphs: [
         {
-          en: "If something is hard to use, tell us what it was and on which page, and we'll fix it as soon as we can. Our accessibility contact is the Barça Brain team.",
-          he: "אם משהו קשה לשימוש, ספרו לנו מה ובאיזה דף, ונתקן בהקדם האפשרי. רכז הנגישות שלנו הוא צוות Barça Brain.",
+          en: "If something is hard to use, tell us what it was and on which page, and we'll fix it as soon as we can. Our accessibility contact is the Casa Barça team.",
+          he: "אם משהו קשה לשימוש, ספרו לנו מה ובאיזה דף, ונתקן בהקדם האפשרי. רכז הנגישות שלנו הוא צוות Casa Barça.",
         },
       ],
     },
   ],
-  contact: { en: "Accessibility contact, the Barça Brain team:", he: "פנייה לרכז הנגישות, צוות Barça Brain:" },
+  contact: { en: "Accessibility contact, the Casa Barça team:", he: "פנייה לרכז הנגישות, צוות Casa Barça:" },
 };

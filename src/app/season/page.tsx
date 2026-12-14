@@ -5,7 +5,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { SeasonPage } from "@/features/season/SeasonPage";
 
 export const metadata: Metadata = {
-  title: "Weave the ending · Barça Brain",
+  title: "Weave the ending · Casa Barça",
   description: "Decide the rest of the league season and see where it leads.",
 };
 

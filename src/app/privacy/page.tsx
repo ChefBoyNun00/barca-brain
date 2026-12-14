@@ -4,8 +4,8 @@ import { PRIVACY } from "@/config/legal";
 import { LegalPage } from "@/features/legal/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Privacy · Barça Brain",
-  description: "What Barça Brain keeps about you, which is almost nothing.",
+  title: "Privacy · Casa Barça",
+  description: "What Casa Barça keeps about you, which is almost nothing.",
 };
 
 export default function PrivacyPage() {

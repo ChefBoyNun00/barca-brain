@@ -80,10 +80,10 @@ const LANGUAGE_SCRIPT = `try{var d=document.documentElement,l=null;try{l=localSt
 
 /**
  * Link previews (WhatsApp, LinkedIn, Facebook) in Hebrew, for the Israel launch. The picture is a
- * still made in the ad's style (public/og-he.jpg; photo by Jordi Roca, CC BY-SA 2.0, on /credits).
+ * still made in the ad's style (public/og-casa.jpg; photo by Jordi Roca, CC BY-SA 2.0, on /credits).
  * The live English season card is still at /card/season for anyone who wants to share it.
  */
-const SHARE_TITLE = "Barça Brain · כל החדשות של בארסה, בעברית";
+const SHARE_TITLE = "Casa Barça · כל החדשות של בארסה, בעברית";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -92,12 +92,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: SHARE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [{ url: "/og-he.jpg", width: 1200, height: 630, alt: "Barça Brain: כל החדשות של בארסה, בעברית" }],
+    images: [{ url: "/og-casa.jpg", width: 1200, height: 630, alt: "Casa Barça: כל החדשות של בארסה, בעברית" }],
     siteName: SITE_NAME,
     locale: "he_IL",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SITE_DESCRIPTION, images: ["/og-he.jpg"] },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SITE_DESCRIPTION, images: ["/og-casa.jpg"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

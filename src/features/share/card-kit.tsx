@@ -1,8 +1,8 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { ImageResponse } from "next/og";
 import type { ReactElement, ReactNode } from "react";
-import { BARCA_CREST_URL } from "@/config/display";
 
 export const CARD_SIZE = { width: 1200, height: 630 } as const;
 export const CARD_COLOURS = {
@@ -13,6 +13,11 @@ export const CARD_COLOURS = {
 } as const;
 
 const STRIPES = 25;
+
+/** The site's crest, inlined so the card renderer needs no network to draw it. */
+const SITE_CREST = `data:image/png;base64,${readFileSync(
+  fileURLToPath(new URL("../../assets/brand/casa-barca-crest.png", import.meta.url)),
+).toString("base64")}`;
 
 async function loadFont(): Promise<ArrayBuffer> {
   const file = fileURLToPath(new URL("../../assets/fonts/BebasNeue-Regular.ttf", import.meta.url));
@@ -63,8 +68,8 @@ export function CardFrame({ children }: { children: ReactNode }) {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BARCA_CREST_URL} alt="" width={44} height={44} />
-          <span>BARÇA BRAIN</span>
+          <img src={SITE_CREST} alt="" width={40} height={44} />
+          <span>CASA BARÇA</span>
         </div>
         <span style={{ color: CARD_COLOURS.gold }}>MÉS QUE UN CLUB</span>
       </div>

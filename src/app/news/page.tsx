@@ -11,7 +11,7 @@ import "@/features/news/news-glass.css";
 import "@/features/news/news-fm.css";
 
 export const metadata: Metadata = {
-  title: "Today at Barça · Barça Brain",
+  title: "Today at Barça · Casa Barça",
   description:
     "The Barça stories that matter, summarised, in two editions: the world's press and Israel's own.",
 };

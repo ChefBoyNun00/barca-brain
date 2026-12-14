@@ -15,16 +15,16 @@ type Props = { params: Promise<{ topic: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { topic } = await params;
   const data = await getStoryData(topic);
-  if (!data) return { title: "Story not found · Barça Brain" };
+  if (!data) return { title: "Story not found · Casa Barça" };
   // Hebrew first, like the rest of the link previews (see layout.tsx): stories are shared in Israel.
   const title = hebrewHeadlineOf(data.story) ?? headlineOf(data.story);
   const description = hebrewStandfirstOf(data.story) ?? standfirstOf(data.story) ?? undefined;
   // Our own picture, never the outlet's photo: a link preview would copy it to other sites.
-  const images = ["/og-he.jpg"];
+  const images = ["/og-casa.jpg"];
   return {
-    title: `${title} · Barça Brain`,
+    title: `${title} · Casa Barça`,
     description,
-    openGraph: { title, description, images, siteName: "Barça Brain", locale: "he_IL", type: "article" },
+    openGraph: { title, description, images, siteName: "Casa Barça", locale: "he_IL", type: "article" },
     twitter: { card: "summary_large_image", title, description, images },
   };
 }

@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const imagePath = `/card/today?day=${israelIsoDay(now)}`;
   const image = { url: imagePath, width: 1200, height: 630, alt: shareTitle };
   return {
-    title: "Barça today · Barça Brain",
+    title: "Barça today · Casa Barça",
     description: "The day's Barça news in a minute, and the next match.",
     openGraph: {
       title: shareTitle,

@@ -5,7 +5,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { MatchesPage } from "@/features/matches/MatchesPage";
 
 export const metadata: Metadata = {
-  title: "Matches · Barça Brain",
+  title: "Matches · Casa Barça",
   description: "Every Barça result and fixture this season.",
 };
 

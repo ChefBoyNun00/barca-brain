@@ -19,8 +19,8 @@ async function findPlayer(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const player = await findPlayer(id);
-  if (!player) return { title: "Player not found · Barça Brain" };
-  return { title: `${player.name} · Barça Brain`, openGraph: { images: [`/card/player/${id}`] } };
+  if (!player) return { title: "Player not found · Casa Barça" };
+  return { title: `${player.name} · Casa Barça`, openGraph: { images: [`/card/player/${id}`] } };
 }
 
 async function Detail({ params }: Props) {

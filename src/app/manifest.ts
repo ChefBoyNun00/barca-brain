@@ -14,10 +14,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: SITE_COLOR,
     theme_color: SITE_COLOR,
     icons: [
-      { src: "/icons/app-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icons/app-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/casa-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/casa-512.png", sizes: "512x512", type: "image/png" },
       // Full-bleed square: Android crops it to its own shape, so the logo must not sit on a tile.
-      { src: "/icons/app-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/casa-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

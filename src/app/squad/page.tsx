@@ -5,7 +5,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { SquadPage } from "@/features/squad/SquadPage";
 
 export const metadata: Metadata = {
-  title: "The squad · Barça Brain",
+  title: "The squad · Casa Barça",
   description: "Every Barça player and their season.",
 };
 

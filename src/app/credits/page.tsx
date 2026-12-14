@@ -7,8 +7,8 @@ import { T } from "@/i18n/language";
 import { CreditsList } from "@/features/credits/CreditsList";
 
 export const metadata: Metadata = {
-  title: "Credits · Barça Brain",
-  description: "Where Barça Brain's photos and data come from.",
+  title: "Credits · Casa Barça",
+  description: "Where Casa Barça's photos and data come from.",
 };
 
 export default function CreditsPage() {

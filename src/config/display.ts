@@ -6,8 +6,8 @@ export const DISPLAY_LOCALES = { en: "en-GB", he: "he-IL" } as const;
 export const DISPLAY_TIME_ZONE = "Asia/Jerusalem";
 /** Barça's crest, from the same crest host as every opponent's. */
 export const BARCA_CREST_URL = "https://crests.football-data.org/81.png";
-/** Barça Brain's own logo (the striped brain in a gold shield), for the header: not the club's crest. */
-export const SITE_LOGO_URL = "/brand/barca-brain-crest.svg";
+/** Casa Barça's own crest, for the header: not the club's crest. */
+export const SITE_LOGO_URL = "/brand/casa-barca-crest.png";
 export const RACE_TEAMS_LIMIT = 4;
 
 /** Provider names fans do not use. Anything not listed shows as it arrives. */

@@ -5,7 +5,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { TablePage } from "@/features/table/TablePage";
 
 export const metadata: Metadata = {
-  title: "The table · Barça Brain",
+  title: "The table · Casa Barça",
   description: "Where Barça stand in the league.",
 };
 

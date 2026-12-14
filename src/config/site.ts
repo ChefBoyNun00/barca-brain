@@ -4,7 +4,7 @@ export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
-export const SITE_NAME = "Barça Brain";
+export const SITE_NAME = "Casa Barça";
 
 /**
  * Where people ask for a photo or article to be taken down, shown on /credits. Use an address

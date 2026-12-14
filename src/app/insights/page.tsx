@@ -9,7 +9,7 @@ import "@/features/insights/brain/dossier.css";
 import "@/features/insights/brain/stage.css";
 
 export const metadata: Metadata = {
-  title: "Insights · Barça Brain",
+  title: "Insights · Casa Barça",
   description: "Who this Barça is: identity, game plan, pain points, match-winners and the next opponents, from every result this season.",
 };
 

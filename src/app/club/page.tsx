@@ -6,7 +6,7 @@ import { ClubStory } from "@/features/club/ClubStory";
 import "@/features/club/club-story.css";
 
 export const metadata: Metadata = {
-  title: "More than a club · Barça Brain",
+  title: "More than a club · Casa Barça",
   description:
     "FC Barcelona's story in eight chapters: a newspaper advert, a language, a farmhouse, an idea, a city that keeps the same clock and the nights that made the club.",
 };

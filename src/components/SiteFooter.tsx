@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BARCA_CREST_URL } from "@/config/display";
+import { SITE_LOGO_URL } from "@/config/display";
 import { useT } from "@/i18n/language";
 import { Icon } from "./Icon";
 
@@ -13,8 +13,8 @@ export function SiteFooter() {
     <footer className="site-foot">
       <div className="page-gutter">
         <Link href="/" className="brand">
-          <Image src={BARCA_CREST_URL} alt="" width={28} height={28} unoptimized />
-          <span>Barça Brain</span>
+          <Image src={SITE_LOGO_URL} alt="" width={28} height={30} unoptimized />
+          <span>Casa Barça</span>
         </Link>
         <p className="site-foot-note">{t("footer.unofficial")}</p>
         <p className="site-foot-links">

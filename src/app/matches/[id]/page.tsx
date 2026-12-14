@@ -27,9 +27,9 @@ async function findMatch(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const match = await findMatch(id);
-  if (!match) return { title: "Match not found · Barça Brain" };
+  if (!match) return { title: "Match not found · Casa Barça" };
   return {
-    title: `${describeMatch(match)} · Barça Brain`,
+    title: `${describeMatch(match)} · Casa Barça`,
     openGraph: { images: [`/card/match/${id}`] },
   };
 }
