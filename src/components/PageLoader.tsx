@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { BARCA_CREST_URL } from "@/config/display";
+import { SITE_LOGO_LARGE_URL } from "@/config/display";
+import { SITE_NAME } from "@/config/site";
 import type { TextKey } from "@/i18n/dictionary";
 import { useT } from "@/i18n/language";
 import { CrestRing } from "./CrestRing";
@@ -17,7 +18,8 @@ export function PageLoader({ label = "loading", tone = "page" }: { label?: TextK
     <div role="status" aria-label={t(label)} className="page-loader" data-tone={tone}>
       <span className="crest-loader">
         <CrestRing />
-        <Image src={BARCA_CREST_URL} alt="" width={72} height={72} unoptimized />
+        <Image src={SITE_LOGO_LARGE_URL} alt="" width={72} height={78} unoptimized />
+        <span className="loader-name" dir="ltr" aria-hidden="true">{SITE_NAME}</span>
       </span>
     </div>
   );

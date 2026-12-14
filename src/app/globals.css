@@ -4033,10 +4033,21 @@ body {
     transform: scale(1.35);
   }
 
+  .intro-name {
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 11vw, 3.75rem);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #fff;
+    animation: introCrest 0.8s ease-out 0.2s both;
+  }
+
   .intro-word {
     white-space: nowrap;
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 6vw, 2.5rem);
+    font-size: clamp(1rem, 3.6vw, 1.4rem);
     font-weight: 800;
     letter-spacing: 0.3em;
     text-transform: uppercase;

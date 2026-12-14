@@ -8,6 +8,8 @@ export const DISPLAY_TIME_ZONE = "Asia/Jerusalem";
 export const BARCA_CREST_URL = "https://crests.football-data.org/81.png";
 /** Casa Barça's own crest, for the header: not the club's crest. */
 export const SITE_LOGO_URL = "/brand/casa-barca-crest.png";
+/** The same crest, sharp enough for the opening screen and the loader. */
+export const SITE_LOGO_LARGE_URL = "/brand/casa-barca-crest-large.webp";
 export const RACE_TEAMS_LIMIT = 4;
 
 /** Provider names fans do not use. Anything not listed shows as it arrives. */
