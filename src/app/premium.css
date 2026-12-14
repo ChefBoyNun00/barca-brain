@@ -1541,6 +1541,41 @@ body {
   filter: grayscale(1);
 }
 
+/* A story about a player with no outlet photo: the back of his shirt, name and number, upright on
+   the night, like a shirt laid out in the dressing room. No player photos in the news. */
+.story-art[data-jersey="true"],
+.rd-card-picture .story-art[data-jersey="true"] {
+  background: #0c1433;
+}
+
+.story-art[data-jersey="true"] .story-art-jersey {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-block: 8% 3%;
+  transform: none;
+  transition: transform 300ms var(--ease-smooth);
+}
+
+.story-art[data-jersey="true"] .story-art-jersey .jersey {
+  width: auto;
+  height: 100%;
+  max-height: 16rem;
+  aspect-ratio: 200 / 224;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.45));
+}
+
+.story-art[data-jersey="true"] .story-art-crest,
+.rd-card-picture .story-art[data-jersey="true"] .story-art-crest {
+  display: none;
+}
+
+@media (hover: hover) {
+  :is(.nw-card, .rd-card-link):hover .story-art[data-jersey="true"] .story-art-jersey {
+    transform: translateY(-3px);
+  }
+}
+
 /* ---------- The stage: the lead story, and the top of a story page ----------
    The home page's night. The photo fills the far side of the window and melts into the dark, so
    the headline never sits on a face and any outlet's photo looks like it belongs. */

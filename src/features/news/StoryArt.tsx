@@ -1,16 +1,18 @@
 import Image from "next/image";
-import { DuoPhoto } from "@/components/DuoPhoto";
 import { BARCA_CREST_URL } from "@/config/display";
 import { T } from "@/i18n/language";
 import type { SquadPlayer } from "@/domain/home";
+import { Jersey } from "../squad/Jersey";
+import { getJersey } from "../squad/jersey-data";
 import { MomentPicture } from "./MomentPicture";
 import { topicOf, type Story } from "./stories";
 
 type StoryArtProps = { story: Story; squad: SquadPlayer[]; size: "hero" | "tile" };
 
 /**
- * The picture for a story with no outlet photo: the freely licensed photo of the player the story
- * is about, else a photo of the club.
+ * The picture for a story with no outlet photo: the back of the shirt of the player the story is
+ * about, name and number, as the squad page draws it; else a photo of the club. No player photos:
+ * Daniel took the faces out of the news.
  */
 export function StoryArt({ story, squad, size }: StoryArtProps) {
   const topic = topicOf(story);
@@ -21,7 +23,8 @@ export function StoryArt({ story, squad, size }: StoryArtProps) {
       className="story-art"
       data-topic={topic}
       data-size={size}
-      data-photo="true"
+      data-photo={player ? undefined : "true"}
+      data-jersey={player ? "true" : undefined}
       aria-hidden="true"
     >
       <Image
@@ -32,12 +35,10 @@ export function StoryArt({ story, squad, size }: StoryArtProps) {
         height={160}
         unoptimized
       />
-      {player?.photo ? (
-        <DuoPhoto
-          player={player}
-          className="story-art-photo"
-          sizes={size === "hero" ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
-        />
+      {player ? (
+        <span className="story-art-jersey">
+          <Jersey jersey={getJersey(player)} keeper={player.position === "GK"} mode="back" />
+        </span>
       ) : (
         <MomentPicture
           story={story}
