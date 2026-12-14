@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { BARCA_CREST_URL } from "@/config/display";
+import { SITE_LOGO_URL } from "@/config/display";
 import { SECTIONS, type Section } from "@/config/sections";
 import { useT } from "@/i18n/language";
 import { LanguageToggle } from "./LanguageToggle";
@@ -59,7 +59,7 @@ function NavShell({ pathname }: { pathname: string }) {
       <header className="hdr" data-open={open || undefined}>
         <div className="hdr-inner">
           <Link href="/" className="hdr-brand" aria-label="Barça Brain">
-            <Image src={BARCA_CREST_URL} alt="" width={30} height={30} unoptimized />
+            <Image src={SITE_LOGO_URL} alt="" width={28} height={30} unoptimized />
             <span className="hdr-name">Barça Brain</span>
           </Link>
           <nav ref={links} aria-label={t("a11y.main")} className="hdr-links">
