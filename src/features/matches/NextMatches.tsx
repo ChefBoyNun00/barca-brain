@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import type { SeasonMatch } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
 import { Countdown } from "../home/Countdown";
@@ -71,10 +72,12 @@ export function NextMatches({ featured, after, now }: NextMatchesProps) {
         {countdown && <Countdown kickoffAt={featured.kickoffAt} serverNow={now} />}
         <div className="gl-actions">
           <Link href={`/matches/${featured.id}`} className="gl-button" data-primary>
+            <Icon name="ticket" />
             {t("match.room")}
           </Link>
           {/* A file download, not a page: a plain link, so Next never prefetches it. */}
           <a href="/calendar.ics" className="gl-button">
+            <Icon name="calendar" />
             {t("footer.calendar")}
           </a>
         </div>

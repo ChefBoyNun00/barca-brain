@@ -12,7 +12,7 @@ import { SKIP_TARGET_ID } from "./SkipLink";
 
 const MENU_ID = "site-menu";
 
-function isActive(pathname: string, { href, also = [] }: Section): boolean {
+export function isActive(pathname: string, { href, also = [] }: Section): boolean {
   if (href === "/") return pathname === "/";
   return [href, ...also].some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }

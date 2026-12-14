@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
@@ -86,10 +87,12 @@ export function NextMatchCard({ match, now }: { match: SeasonMatch; now: Date })
       <TimeLeft kickoffAt={match.kickoffAt} serverNow={now} />
       <div className="ov-actions">
         <Link href={`/matches/${match.id}`} className="ov-btn" data-primary>
+          <Icon name="ticket" />
           {t("match.room")}
         </Link>
         {/* A file download, not a page: a plain link, so Next never prefetches it. */}
         <a href="/calendar.ics" className="ov-btn">
+          <Icon name="calendar" />
           {t("footer.calendar")}
         </a>
       </div>

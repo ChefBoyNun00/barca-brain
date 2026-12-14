@@ -8,6 +8,7 @@ import { PointerTilt } from "@/components/motion/PointerTilt";
 import { LanguageReady } from "@/components/LanguageReady";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
+import { TabBar } from "@/components/TabBar";
 import { INTRO_STORAGE_KEY, LANGUAGE_STORAGE_KEY } from "@/config/display";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/site";
 import { FIRST_VISIT_LANGUAGE } from "@/i18n/first-visit";
@@ -17,6 +18,8 @@ import "./globals.css";
 import "./premium.css";
 // One card system for every page, laid out like the leading sports apps. Loaded last, so it wins.
 import "@/features/home/overview.css";
+// Buttons, press feedback and the phone's tab bar, the same on every page. Delete to undo the look.
+import "./controls.css";
 
 // The whole app uses one pair: the display face for headlines and big numbers, and Inter for
 // everything you read. Every page takes them from --font-display and --font-inter.
@@ -121,6 +124,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <div aria-hidden="true" className="mosaic-band" />
         <SiteFooter />
+        <TabBar />
         <SiteAnalytics />
       </body>
     </html>
