@@ -472,17 +472,35 @@ body {
   clip-path: inset(0 -100vmax -4rem);
 }
 
-/* The stadium behind the crest. It melts into the night at every edge, so the crest stays the thing
-   you see. Until the photo arrives, it is plain night. */
+/* The photo behind the crest, 680 by 1209. Its subject is at the bottom, so its bottom edge stands on
+   the bottom of what can be seen (above the phone's tab bar), however tall the loader is. It melts into
+   the night at the edges. Until it arrives, it is plain night. */
 .page-loader[data-tone="night"] {
+  --photo-end: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom));
+  --photo-w: max(100vw, var(--photo-end) * 680 / 1209);
   background-image:
-    linear-gradient(var(--night), transparent 30%, transparent 55%, var(--night)),
-    linear-gradient(90deg, var(--night), transparent 18%, transparent 82%, var(--night)),
-    linear-gradient(color-mix(in srgb, var(--night) 45%, transparent), color-mix(in srgb, var(--night) 45%, transparent)),
+    linear-gradient(var(--night), transparent 25%, transparent calc(var(--photo-end) - 1rem), var(--night) var(--photo-end)),
+    linear-gradient(90deg,
+      var(--night) max(0px, 50% - var(--photo-w) / 2), transparent max(1.5rem, 50% - var(--photo-w) / 2 + 3rem),
+      transparent min(100% - 1.5rem, 50% + var(--photo-w) / 2 - 3rem), var(--night) min(100%, 50% + var(--photo-w) / 2)),
+    linear-gradient(color-mix(in srgb, var(--night) 20%, transparent), color-mix(in srgb, var(--night) 20%, transparent)),
     var(--loader-photo);
-  background-position: center;
-  background-size: cover;
+  background-size: cover, cover, cover, var(--photo-w) auto;
+  background-position: center, center, center, center calc(var(--photo-end) - var(--photo-w) * 1209 / 680);
   background-repeat: no-repeat;
+}
+
+/* A wide screen would blow the photo up until the crest sat on the player: there it stands whole, in
+   the middle. */
+@media (min-width: 900px) {
+  .page-loader[data-tone="night"] {
+    --photo-w: calc(var(--photo-end) * 680 / 1209);
+  }
+}
+
+/* A title above the loader pushes it down; the photo moves up by about as much. */
+:not(template, script) ~ .page-loader[data-tone="night"] {
+  --photo-end: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom) - 4rem);
 }
 
 /* A shadow that travels with the crest, wherever a page puts it, so the photo never competes. */

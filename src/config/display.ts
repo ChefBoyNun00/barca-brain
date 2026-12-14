@@ -144,3 +144,10 @@ export const CLUB_LINKS = [
   { id: "shop", href: "https://store.fcbarcelona.com/" },
   { id: "video", href: "https://www.youtube.com/@fcbarcelona" },
 ] as const;
+
+/**
+ * The photo behind the dark loading screen, chosen by Daniel. Its size (680 by 1209) is repeated in premium.css,
+ * which stands its bottom edge on the bottom of the screen.
+ */
+// TODO(debt): loader photo has no known author or licence, so it is not on the credits page — Daniel supplied it — confirm the right to use it and credit it, or replace it
+export const LOADER_PHOTO_URL = "/images/loader-corner.webp";
