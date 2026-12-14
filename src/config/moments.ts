@@ -184,6 +184,13 @@ export const BACKDROPS = {
     // A short wide band: only a strip of the photo shows. Gold confetti reads in any strip.
     motto: MOMENTS.copaFinal,
   },
+  /**
+   * The dark loading screen. A small, muted portrait cut of the campNouNight photo, so it arrives before the page
+   * does. Change the photo and cut it again; the credit comes from the Moment.
+   */
+  loader: {
+    camp: { ...MOMENTS.campNouNight, src: "/images/loader-camp-nou.webp" },
+  },
   page: {
     news: MOMENTS.canaletes,
     matches: MOMENTS.campNouBowl,

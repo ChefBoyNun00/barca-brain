@@ -472,6 +472,32 @@ body {
   clip-path: inset(0 -100vmax -4rem);
 }
 
+/* The stadium behind the crest. It melts into the night at every edge, so the crest stays the thing
+   you see. Until the photo arrives, it is plain night. */
+.page-loader[data-tone="night"] {
+  background-image:
+    linear-gradient(var(--night), transparent 30%, transparent 55%, var(--night)),
+    linear-gradient(90deg, var(--night), transparent 18%, transparent 82%, var(--night)),
+    linear-gradient(color-mix(in srgb, var(--night) 45%, transparent), color-mix(in srgb, var(--night) 45%, transparent)),
+    var(--loader-photo);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* A shadow that travels with the crest, wherever a page puts it, so the photo never competes. */
+.page-loader[data-tone="night"] .crest-loader {
+  isolation: isolate;
+}
+
+.page-loader[data-tone="night"] .crest-loader::before {
+  content: "";
+  position: absolute;
+  inset: -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--night) 90%, transparent) 30%, transparent);
+}
+
 .crest-loader {
   position: relative;
   display: grid;
