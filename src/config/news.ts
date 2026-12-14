@@ -312,7 +312,21 @@ export const NOT_FOOTBALL_HE =
  * A basketball report often names only the opponent or the arena, so those are listed too.
  */
 export const OTHER_SPORT =
-  /baloncesto|b[aà]squet|basketball|euroliga|euroleague|balonmano|handball|handbol|hockey|hoquei|futsal|f[uú]tbol sala|unicaja|baskonia|joventut (?:de )?badalona|breog[aá]n|baxi manresa|morabanc|san pablo burgos|burgos\b[^.]*\bcoliseum|\bacb\b/i;
+  /baloncesto|b[aà]squet|basketball|euroliga|euroleague|balonmano|handball|handbol|hockey|hoquei|futsal|f[uú]tbol sala|unicaja|baskonia|joventut (?:de )?badalona|breog[aá]n|baxi manresa|morabanc|san pablo burgos|burgos\b[^.]*\bcoliseum|\bacb\b|pívot\b|\bg[- ]league\b/i;
+
+/**
+ * A headline about a basketball player often names only the player ("Dainja confirma su fichaje por
+ * el Barça"), so no sport word can catch it. The first-team squad and coach as listed on
+ * fcbarcelona.com on 14 Dec 2026, plus signings reported since. Surnames a footballer or a club
+ * figure could share (Martin, Parra, Núñez, Gibson, Robinson) are left out on purpose.
+ */
+// TODO(debt): basketball names are a hand-kept list — the press does not say the sport in a headline — have the model confirm a football player for headline-only signings
+export const BARCA_BASKETBALL_NAMES =
+  /\b(?:dainja|punter|brizuela|umude|nkamhoua|evbuomwan|makoundou|balcerowski|nebo|sekuli[cć])(?!\p{L})/iu;
+
+/** Daily link round-ups and site front pages that a search brings in as if they were reports. */
+export const NOT_A_STORY =
+  /^fc barcelona news: \d{1,2} \p{L}+ \d{4}|^página oficial del fc barcelona|^fc barcelona official (?:web ?site|channel)/iu;
 
 /**
  * The women's team, in words that mean the team and nothing else ("women's handbag" is not it). The

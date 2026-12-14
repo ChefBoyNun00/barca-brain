@@ -6,6 +6,9 @@ export type FootballProviderName = (typeof FOOTBALL_PROVIDERS)[number];
 /** 2026 means the 2026-27 season. */
 export const CURRENT_SEASON = 2026;
 
+/** The domestic cup, as stored in the competitions table. It is not a European match. */
+export const DOMESTIC_CUP_NAME = "Copa del Rey";
+
 export const API_FOOTBALL = {
   baseUrl: "https://v3.football.api-sports.io",
   authHeader: "x-apisports-key",

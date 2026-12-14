@@ -1,6 +1,7 @@
 import { STORY_FALLBACK_MOMENTS, type Moment } from "@/config/moments";
 import {
   NEWS_CATCH_ALL_TOPICS,
+  NEWS_MAX_AGE_DAYS,
   NEWS_HEAT_HALF_LIFE_HOURS,
   NEWS_BYLINE_ORDER,
   NEWS_LEAD_CANDIDATES,
@@ -72,6 +73,18 @@ const BYLINE_RANK = new Map(NEWS_BYLINE_ORDER.map((outlet, index) => [outlet, in
 const bylineRank = (outlet: string) => BYLINE_RANK.get(outlet) ?? BYLINE_RANK.size;
 const inBylineOrder = (outlets: string[]) =>
   [...outlets].sort((a, b) => bylineRank(a) - bylineRank(b));
+
+/**
+ * Whether the writer will ever pick this story up: the same rule as getTopicsToWrite. A story made
+ * only of headlines is never written, so its page must not promise that it is on the way.
+ */
+export function willBeWritten(story: Story, now: Date): boolean {
+  if (now.getTime() - story.latestAt.getTime() > NEWS_MAX_AGE_DAYS * DAY_MS) return false;
+  return story.coverage.some(
+    (article) =>
+      article.topic !== null && !CATCH_ALL_TOPICS.has(article.topic) && Boolean(article.snippetOriginal),
+  );
+}
 
 /** Articles arrive newest first. Untranslated ones have no topic, so each stands alone. */
 export function groupStories(articles: NewsArticle[]): Story[] {

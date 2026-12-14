@@ -8,7 +8,7 @@ import { Row } from "./NewsFront";
 import { StoryFacts } from "./StoryFacts";
 import { StagePicture } from "./StoryPicture";
 import { CoverageText, StoryBody, StoryHeadline, StoryKeyFacts, StoryStandfirst } from "./StoryText";
-import { meterStepOf, standfirstOf, topicOf, type NewsStory } from "./stories";
+import { meterStepOf, standfirstOf, topicOf, willBeWritten, type NewsStory } from "./stories";
 
 type StoryViewProps = {
   story: NewsStory;
@@ -61,9 +61,11 @@ export function StoryView({ story, related, now }: Omit<StoryViewProps, "table">
             </>
           ) : (
             <>
-              <p className="ns-writing">
-                <T k="news.writing" />
-              </p>
+              {willBeWritten(story, now) && (
+                <p className="ns-writing">
+                  <T k="news.writing" />
+                </p>
+              )}
               <ul className="ns-reports">
                 {story.coverage.slice(0, STORY_PAGE_REPORTS_SHOWN).map((article) => (
                   <li key={article.id}>

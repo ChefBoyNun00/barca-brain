@@ -63,6 +63,7 @@ export const TEAM_DISPLAY_NAMES_HE: Record<string, string> = {
   "Málaga": "מלאגה",
   Deportivo: "דפורטיבו לה קורוניה",
   Santander: "ראסינג סנטנדר",
+  Zaragoza: "ריאל סרגוסה",
   // Europe
   Arsenal: "ארסנל",
   Liverpool: "ליברפול",

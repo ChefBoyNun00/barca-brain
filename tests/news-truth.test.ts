@@ -46,6 +46,36 @@ describe("Barça's other sports", () => {
     expect(prepareArticles([article(1, { title })], feed, now)).toEqual([]);
   });
 
+  // Headlines that reached the front page as football on 14 Dec 2026: no sport named, no summary.
+  it.each([
+    "¡Dain Dainja anuncia su fichaje por el Barça!",
+    "Dainja también se apunta al Barça",
+    "Dain Dainja confirma su fichaje por el Barça",
+    "El Barça encuentra al jugador que tanto necesitaba: Dainja confirma su fichaje",
+    "El Barça ata a un pívot de la G League",
+    "Punter lidera al Barça en el Palau",
+  ])("drops basketball that only names the player: %s", (title) => {
+    expect(prepareArticles([article(1, { title, snippet: null })], feed, now)).toEqual([]);
+  });
+
+  it.each([
+    "FC Barcelona News: 14 December 2026",
+    "Página oficial del FC Barcelona - Barça | FCBarcelona.es",
+  ])("drops a page that is not a story: %s", (title) => {
+    expect(prepareArticles([article(1, { title, snippet: null })], feed, now)).toEqual([]);
+  });
+
+  it("keeps football whose words are close to basketball's", () => {
+    const titles = [
+      "Barcelona need a double pivot, says Flick",
+      "El Barça busca un pivote para enero",
+      "Gerard Martín renueva con el Barça",
+      "El Barça quiere a Julián Álvarez como nuevo nueve",
+    ];
+    const found = titles.map((title, n) => article(n, { title }));
+    expect(prepareArticles(found, feed, now)).toHaveLength(titles.length);
+  });
+
   it("keeps football, including the women's team", () => {
     const titles = ["El Barça femenino gana en Valencia", "El Barça golea al Málaga"];
     const found = titles.map((title, n) => article(n, { title }));
