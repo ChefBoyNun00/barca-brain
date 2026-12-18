@@ -27,7 +27,7 @@ export type LegalPageText = {
 };
 
 /** When these pages were last checked against the app. Change it whenever a page changes. */
-export const LEGAL_UPDATED: Words = { en: "10 December 2026", he: "10 בדצמבר 2026" };
+export const LEGAL_UPDATED: Words = { en: "17 December 2026", he: "17 בדצמבר 2026" };
 
 export const PRIVACY: LegalPageText = {
   title: { en: "Privacy", he: "פרטיות" },
@@ -60,7 +60,6 @@ export const PRIVACY: LegalPageText = {
           he: "מהדורת החדשות שבחרתם, בעוגייה קטנה אחת שנשמרת לשנה",
         },
         { en: "the end-of-season picks you made", he: "הניחושים שלכם לסוף העונה" },
-        { en: "the Ask access code, if you entered one", he: "קוד הגישה לשאלות, אם הזנתם אותו" },
         {
           en: "whether you've seen the opening animation, until you close the tab",
           he: "אם כבר ראיתם את אנימציית הפתיחה, עד שתסגרו את הלשונית",
@@ -71,21 +70,8 @@ export const PRIVACY: LegalPageText = {
       heading: { en: "Counting visits", he: "ספירת ביקורים" },
       paragraphs: [
         {
-          en: "We count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies and keeps nothing that identifies you. Anything typed into a web address, such as a question, is removed before a visit is counted.",
-          he: "אנחנו סופרים אילו דפים נקראים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. הכלי לא משתמש בעוגיות ולא שומר שום דבר שמזהה אתכם. כל מה שהוקלד בכתובת הדף, כמו שאלה, נמחק לפני שהביקור נספר.",
-        },
-      ],
-    },
-    {
-      heading: { en: "Questions you ask", he: "שאלות שאתם שואלים" },
-      paragraphs: [
-        {
-          en: "When Ask Blaugrana is open, the question you type is sent to Anthropic, the company that makes the Claude AI, to write the answer. Its commercial terms don't let it train its models on what you send. We don't save your questions. Please don't type personal details into Ask.",
-          he: "כששאלו את בלאוגרנה פתוח, השאלה שאתם מקלידים נשלחת ל־Anthropic, החברה שמפתחת את הבינה המלאכותית Claude, כדי לכתוב את התשובה. התנאים המסחריים שלה אוסרים עליה לאמן את המודלים שלה על מה שנשלח. אנחנו לא שומרים את השאלות שלכם. בבקשה אל תקלידו בשאלות פרטים אישיים.",
-        },
-        {
-          en: "To stop abuse, the server counts how many questions come from your internet address in the last hour. That count lives only in the server's memory and is never stored.",
-          he: "כדי למנוע ניצול לרעה, השרת סופר כמה שאלות הגיעו מכתובת האינטרנט שלכם בשעה האחרונה. הספירה נשמרת רק בזיכרון השרת, ולעולם לא נשמרת לצמיתות.",
+          en: "We count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies and keeps nothing that identifies you. Anything typed into a web address is removed before a visit is counted.",
+          he: "אנחנו סופרים אילו דפים נקראים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. הכלי לא משתמש בעוגיות ולא שומר שום דבר שמזהה אתכם. כל מה שהוקלד בכתובת הדף נמחק לפני שהביקור נספר.",
         },
       ],
     },
