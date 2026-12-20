@@ -271,6 +271,63 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number, styl
   return TopicToWriteSchema.parse(rows);
 }
 
+const ArticleMatchSchema = z.array(
+  z.object({
+    id: z.string(),
+    outlet: z.string(),
+    title_original: z.string(),
+    snippet_original: z.string().nullable(),
+    translated: z.boolean(),
+  }),
+);
+
+/**
+ * Recent articles that mention every one of the words, in the original or the English text. The
+ * words are matched as plain text: a % or _ typed on a phone is not a wildcard.
+ */
+export async function getArticlesMatching(db: Db, words: string[], days: number, limit: number) {
+  const patterns = words.map((word) => `%${word.replace(/[\\%_]/g, "\\$&")}%`);
+  const { rows } = await db.query(
+    `select id, outlet, title_original, snippet_original, translated_at is not null as translated
+     from news_articles
+     where kind = 'article' and published_at > now() - make_interval(days => $1)
+       and not exists (
+         select 1 from unnest($3::text[]) as pattern
+         where not (title_original ilike pattern or coalesce(snippet_original, '') ilike pattern
+                    or coalesce(title_en, '') ilike pattern or coalesce(summary_en, '') ilike pattern)
+       )
+     order by published_at desc
+     limit $2`,
+    [days, limit, patterns],
+  );
+  return ArticleMatchSchema.parse(rows).map((row) => ({
+    id: row.id,
+    outlet: row.outlet,
+    title: row.title_original,
+    snippet: row.snippet_original,
+    translated: row.translated,
+  }));
+}
+
+/**
+ * The stories these articles belong to, with their coverage, for a story asked for by hand: unlike
+ * getTopicsToWrite it does not skip one already written, so asking again rewrites it.
+ */
+export async function getTopicsOfArticles(db: Db, articleIds: string[], days: number) {
+  const { rows } = await db.query(
+    `select a.topic, count(*)::int as coverage, max(a.published_at) as latest
+     from news_articles a
+     where a.kind = 'article' and a.is_relevant and a.topic is not null
+       and a.topic <> all($3::text[])
+       and a.published_at > now() - make_interval(days => $1)
+       and a.topic in (select topic from news_articles where id::text = any($2::text[]))
+     group by a.topic
+     order by count(*) desc`,
+    [days, articleIds, NEWS_CATCH_ALL_TOPICS],
+  );
+  return TopicToWriteSchema.parse(rows);
+}
+
 const StorySourceRowSchema = z.object({
   outlet: z.string(),
   // From the one list in config, so a new side (Israel was missed here) can never be refused.

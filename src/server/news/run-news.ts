@@ -10,6 +10,8 @@ import {
   HEBREW_STORY_RETRY_HOURS,
   NEWS_KEEP_DAYS,
   NEWS_MAX_AGE_DAYS,
+  NEWS_PICK_ARTICLES,
+  NEWS_PICK_STORIES,
   NEWS_READ_FIRST,
   NEWS_RECENT_TOPICS_LIMIT,
   NEWS_STORIES_PER_RUN,
@@ -26,6 +28,7 @@ import {
   copyHebrewOriginals,
   deleteOldNews,
   deleteNewsFrom,
+  getArticlesMatching,
   getArticlesWithoutHebrew,
   getBriefingWithoutHebrew,
   getHoursSinceBriefing,
@@ -35,6 +38,7 @@ import {
   getStoriesWithoutHebrew,
   getStoredOutlets,
   getStorySources,
+  getTopicsOfArticles,
   getTopicsToCheck,
   getTopicsToWrite,
   getUntranslatedArticles,
@@ -112,13 +116,13 @@ async function collectFeed(db: Db, provider: NewsProvider, feed: NewsFeed, now: 
   }
 }
 
-async function translateNew(db: Db, ai: NewsAi) {
-  const pending = await getUntranslatedArticles(
-    db,
-    NEWS_MAX_AGE_DAYS,
-    NEWS_TRANSLATE_PER_RUN,
-    NEWS_READ_FIRST,
-  );
+type PendingArticle = Awaited<ReturnType<typeof getUntranslatedArticles>>[number];
+
+/** Translates what is waiting, or only `chosen` when a story was asked for by hand. */
+async function translateNew(db: Db, ai: NewsAi, chosen?: PendingArticle[]) {
+  const pending =
+    chosen ??
+    (await getUntranslatedArticles(db, NEWS_MAX_AGE_DAYS, NEWS_TRANSLATE_PER_RUN, NEWS_READ_FIRST));
   const squad = await getSquadNames(db, CURRENT_SEASON);
   const errors: string[] = [];
   let translated = 0;
@@ -171,13 +175,10 @@ async function mergeSameStories(db: Db, ai: NewsAi) {
 }
 
 /** Each story is written on its own, so one failure leaves the rest, and it is retried next run. */
-async function writeStories(db: Db, ai: NewsAi) {
-  const topics = await getTopicsToWrite(
-    db,
-    NEWS_MAX_AGE_DAYS,
-    NEWS_STORIES_PER_RUN,
-    NEWS_STYLE_SINCE,
-  );
+async function writeStories(db: Db, ai: NewsAi, chosen?: Awaited<ReturnType<typeof getTopicsToWrite>>) {
+  const topics =
+    chosen ??
+    (await getTopicsToWrite(db, NEWS_MAX_AGE_DAYS, NEWS_STORIES_PER_RUN, NEWS_STYLE_SINCE));
   const errors: string[] = [];
   let written = 0;
   let inHebrew = 0;
@@ -340,4 +341,134 @@ export async function runNews({ db, provider, ai, feeds, now = new Date() }: New
     briefing,
     hebrew,
   } satisfies NewsRunResult;
+}
+
+/** The most articles one asked-for story reads, so one phone tap can never cost a full run. */
+const TOPIC_RUN_MAX_ARTICLES = 12;
+
+export type TopicRunResult = {
+  status: NewsRunStatus;
+  /** Words as typed, after trimming. */
+  words: string[];
+  /** Articles that had every word. Zero means nothing was sent to Claude. */
+  matched: number;
+  translated: number;
+  topics: string[];
+  storiesWritten: number;
+  errors: string[];
+  hebrew: NewsRunResult["hebrew"];
+};
+
+/** "Raphinha  contract" -> ["raphinha", "contract"]. Quotes and punctuation are dropped. */
+export function wordsOf(input: string): string[] {
+  return input
+    .toLowerCase()
+    .split(/[\s"'`,;:]+/)
+    .filter((word) => word.length > 0)
+    .slice(0, 6);
+}
+
+/**
+ * One story, on request: read the feeds (free), pick the articles that mention every word, and only
+ * those go to Claude. The story is written even if it was written before, then put into Hebrew.
+ * No briefing and no other stories, so the cost is a few calls, not a full run.
+ */
+export async function runNewsTopic(
+  { db, provider, ai, feeds, now = new Date() }: NewsDeps & { ai: NewsAi },
+  input: string,
+): Promise<TopicRunResult> {
+  const words = wordsOf(input);
+  const empty = { words, matched: 0, translated: 0, topics: [], storiesWritten: 0, errors: [] as string[] };
+  const noHebrew = { copied: 0, headlines: 0, stories: 0, briefing: false, errors: [] };
+  if (words.length === 0) return { ...empty, status: "failed", errors: ["Type at least one word."], hebrew: noHebrew };
+
+  const feedResults: FeedResult[] = [];
+  for (const feed of feeds) feedResults.push(await collectFeed(db, provider, feed, now));
+  const stored = await getStoredOutlets(db);
+  const untrusted = stored.filter((outlet) => !isTrustedOutlet(outlet));
+  if (untrusted.length < stored.length) await deleteNewsFrom(db, untrusted);
+
+  const matches = await getArticlesMatching(db, words, NEWS_MAX_AGE_DAYS, TOPIC_RUN_MAX_ARTICLES);
+  if (matches.length === 0) {
+    const allFeedsFailed = feedResults.every((result) => result.error);
+    return { ...empty, status: allFeedsFailed ? "failed" : "success", hebrew: noHebrew };
+  }
+
+  const { translated, errors } = await translateNew(
+    db,
+    ai,
+    matches.filter((article) => !article.translated),
+  );
+  if (translated > 0) await mergeSameStories(db, ai);
+  const topics = await getTopicsOfArticles(db, matches.map((article) => article.id), NEWS_MAX_AGE_DAYS);
+  const stories = await writeStories(db, ai, topics);
+  const hebrew = await writeHebrew(db, ai);
+  hebrew.stories += stories.inHebrew;
+  const allErrors = [...errors, ...stories.errors];
+
+  const status = runStatus({
+    allFeedsFailed: false,
+    translated,
+    translationErrors: errors.length,
+    storiesWritten: stories.written,
+    storyErrors: stories.errors.length,
+    briefing: "not needed",
+  });
+  // Nothing relevant is not a failure: the words matched articles, none about Barça's own news.
+  return {
+    status,
+    words,
+    matched: matches.length,
+    translated,
+    topics: topics.map((topic) => topic.topic),
+    storiesWritten: stories.written,
+    errors: allErrors,
+    hebrew,
+  };
+}
+
+/**
+ * No topic given: read the feeds (free), translate only the freshest few articles from the best
+ * outlets, and write the story with the most coverage that is new or has grown. Asking again later
+ * gives the next story, because one already written with the same coverage is skipped.
+ */
+export async function runNewsPick({
+  db,
+  provider,
+  ai,
+  feeds,
+  now = new Date(),
+}: NewsDeps & { ai: NewsAi }): Promise<TopicRunResult> {
+  const feedResults: FeedResult[] = [];
+  for (const feed of feeds) feedResults.push(await collectFeed(db, provider, feed, now));
+  const stored = await getStoredOutlets(db);
+  const untrusted = stored.filter((outlet) => !isTrustedOutlet(outlet));
+  if (untrusted.length < stored.length) await deleteNewsFrom(db, untrusted);
+
+  const pending = await getUntranslatedArticles(db, NEWS_MAX_AGE_DAYS, NEWS_PICK_ARTICLES, NEWS_READ_FIRST);
+  const { translated, errors } = await translateNew(db, ai, pending);
+  if (translated > 0) await mergeSameStories(db, ai);
+  const topics = await getTopicsToWrite(db, NEWS_MAX_AGE_DAYS, NEWS_PICK_STORIES, NEWS_STYLE_SINCE);
+  const stories = await writeStories(db, ai, topics);
+  const hebrew = await writeHebrew(db, ai);
+  hebrew.stories += stories.inHebrew;
+
+  const status = runStatus({
+    allFeedsFailed: feedResults.every((result) => result.error),
+    translated,
+    translationErrors: errors.length,
+    storiesWritten: stories.written,
+    storyErrors: stories.errors.length,
+    briefing: "not needed",
+  });
+  return {
+    status,
+    words: [],
+    matched: pending.length,
+    translated,
+    topics: topics.map((topic) => topic.topic),
+    storiesWritten: stories.written,
+    errors: [...errors, ...stories.errors],
+    hebrew,
+  };
 }

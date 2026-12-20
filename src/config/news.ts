@@ -633,3 +633,7 @@ export const HOME_NEWS_STORIES = 3;
 /** How many stories the page holds at most, counting the ones behind "More stories". */
 export const NEWS_READER_LIMIT = 18;
 export const PLAYER_STORIES_LIMIT = 3;
+
+/** "Run workflow" with an empty topic box: how many fresh articles are read, and stories written. */
+export const NEWS_PICK_ARTICLES = 15;
+export const NEWS_PICK_STORIES = 1;

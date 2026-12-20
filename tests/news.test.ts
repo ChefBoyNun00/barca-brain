@@ -29,7 +29,7 @@ import {
 } from "@/server/db/queries/news";
 import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v5";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
-import { runNews, runStatus } from "@/server/news/run-news";
+import { runNews, runNewsPick, runNewsTopic, runStatus, wordsOf } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";
 import type { NewsAi, Translation } from "@/server/news/types";
 import { mapFeedItems, toPlainText } from "@/server/providers/rss/mapper";
@@ -534,6 +534,73 @@ describe("the news job", () => {
     expect(written).toEqual(["barca-win", "barca-win"]);
     const { writeup } = await getStoryPage(created.database, "barca-win", 10);
     expect(writeup?.articleCount).toBe(2);
+  });
+
+  describe("a story asked for by hand", () => {
+    const articles = [
+      feedArticle({ url: "https://a.test/r1", title: "Raphinha renueva con el Barça" }),
+      feedArticle({ url: "https://a.test/r2", title: "Raphinha firma hasta 2028" }),
+      feedArticle({ url: "https://a.test/o1", title: "El Barça gana al Atlético" }),
+    ];
+    const ask = (ai: NewsAi, words = "Raphinha") =>
+      runNewsTopic(
+        { db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now },
+        words,
+      );
+
+    it("sends only the articles with the words to Claude, and writes that one story in Hebrew too", async () => {
+      const sent: string[] = [];
+      const ai = fakeAi({
+        translate: async (batch) => (
+          sent.push(...batch.map((article) => article.title)),
+          batch.map((article) => translation(article.id, { topic: "raphinha-renews" }))
+        ),
+      });
+      const result = await ask(ai);
+      expect(sent.sort()).toEqual(["Raphinha firma hasta 2028", "Raphinha renueva con el Barça"]);
+      expect(result).toMatchObject({ status: "success", matched: 2, storiesWritten: 1, topics: ["raphinha-renews"] });
+      const { writeup } = await getStoryPage(created.database, "raphinha-renews", 10);
+      expect(writeup?.hebrew?.headline).toContain(writtenStory.headline);
+    });
+
+    it("costs nothing when no article has the words", async () => {
+      let calls = 0;
+      const ai = fakeAi({ translate: async () => (calls++, []), writeStory: async () => (calls++, writtenStory) });
+      const result = await ask(ai, "Messi Miami");
+      expect(result).toMatchObject({ status: "success", matched: 0, storiesWritten: 0 });
+      expect(calls).toBe(0);
+    });
+
+    it("writes the story again when asked again, even with nothing new", async () => {
+      const ai = fakeAi({
+        translate: async (batch) => batch.map((article) => translation(article.id, { topic: "raphinha-renews" })),
+      });
+      await ask(ai);
+      expect((await ask(ai)).storiesWritten).toBe(1);
+    });
+
+    it("treats % and _ typed in the box as plain letters, not wildcards", async () => {
+      expect((await ask(fakeAi(), "%")).matched).toBe(0);
+    });
+
+    it("with no topic, reads only a few articles and writes the one biggest story", async () => {
+      const ai = fakeAi({
+        translate: async (batch) =>
+          batch.map((article) =>
+            translation(article.id, { topic: article.title.includes("Raphinha") ? "raphinha-renews" : "other-news" }),
+          ),
+      });
+      const deps = { db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now };
+      expect(await runNewsPick(deps)).toMatchObject({ status: "success", storiesWritten: 1, topics: ["raphinha-renews"] });
+      // Asked again, the next story comes, not the same one.
+      expect((await runNewsPick(deps)).topics).toEqual(["other-news"]);
+      expect((await runNewsPick(deps)).storiesWritten).toBe(0);
+    });
+
+    it("splits what was typed into at most six lowercase words", () => {
+      expect(wordsOf('  "Raphinha"  Contract, 2028 ')).toEqual(["raphinha", "contract", "2028"]);
+      expect(wordsOf("a b c d e f g h")).toHaveLength(6);
+    });
   });
 
   it("writes one full story per topic, and rewrites it only when more coverage arrives", async () => {

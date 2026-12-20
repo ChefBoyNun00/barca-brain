@@ -1,10 +1,18 @@
 name: News
 
 on:
-  schedule:
-    # Every hour, off the hour because GitHub delays jobs most at the top of each hour.
-    - cron: "23 * * * *"
-  workflow_dispatch: # adds a "Run workflow" button for manual runs
+  # No timer on purpose: every run costs Claude credit, so news is written when Daniel asks.
+  # On the phone: GitHub app -> this repo -> Actions -> News -> Run workflow -> leave the topic empty and tap Run.
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional words for one story, e.g. Raphinha contract. Empty = I pick the top story"
+        required: false
+        default: ""
+      full:
+        description: "Full run of every story and the briefing (costs much more)"
+        type: boolean
+        default: false
 
 # Never let two runs overlap: they could translate the same articles twice.
 concurrency:
@@ -31,3 +39,7 @@ jobs:
         env:
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Passed as an environment variable, never pasted into the command, so what is typed on
+          # the phone can never run as code.
+          NEWS_TOPIC: ${{ inputs.topic }}
+          NEWS_FULL: ${{ inputs.full }}
