@@ -38,3 +38,14 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
           DAILY_REQUEST_BUDGET: ${{ secrets.DAILY_REQUEST_BUDGET }}
+      # Kick-off reminder and full-time result for everyone who turned alerts on. It never fails the
+      # run: until the alert keys are set in GitHub, or if a push service is down, the result and
+      # table above must still count as a good run.
+      - run: npm run notify
+        continue-on-error: true
+        env:
+          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}

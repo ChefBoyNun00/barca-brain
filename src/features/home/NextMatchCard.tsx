@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
+import { AlertsButton } from "../alerts/AlertsButton";
 import type { SeasonMatch } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
 import { kickoffTime, matchSides, type Side } from "../matches/sides";
@@ -96,6 +97,7 @@ export function NextMatchCard({ match, now }: { match: SeasonMatch; now: Date })
           {t("footer.calendar")}
         </a>
       </div>
+      <AlertsButton />
     </section>
   );
 }

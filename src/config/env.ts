@@ -9,6 +9,12 @@ const envVars = {
   FOOTBALL_DATA_KEY: requiredText,
   DATABASE_URL: requiredText,
   DATABASE_URL_INGEST: requiredText,
+  /** A role that can only insert and delete push_subscriptions rows: the subscribe route's one write. */
+  DATABASE_URL_PUSH: requiredText,
+  VAPID_PRIVATE_KEY: requiredText,
+  /** A mailto: or https address the push services can reach us at. */
+  VAPID_SUBJECT: requiredText,
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: requiredText,
   ANTHROPIC_API_KEY: requiredText,
   ASK_ACCESS_CODE: requiredText,
   DAILY_REQUEST_BUDGET: z.coerce.number().int().positive(),

@@ -103,3 +103,12 @@ gate: with no code set, the live site stays closed. An in-memory hourly limit ba
 Rejected: giving the web app a write login just for logging.
 Revisit: before opening Ask to other people. Add Upstash or a write-only role, then logging and
 the 20-question eval.
+
+**2026-12-20 · Match alerts: a second, tiny database login for the subscribe route**
+Why: web push needs the app to store each opted-in browser, but the app's login is read-only by
+design. The role `barca_push` has no table access at all; it can only run two database functions
+(`save_push_subscription`, `remove_push_subscription`). It cannot read, list or change anything else.
+The sender job runs as the ingest login. Alerts are a kick-off reminder and the full-time result
+only: the free football feed has no goals or lineups, and scores arrive after the 15-minute refresh.
+Rejected: giving the web app a general write login; a caching service worker (it could serve stale pages).
+Revisit: when a feed with live events is added (then goal alerts become possible).
