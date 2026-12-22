@@ -7,6 +7,7 @@ const envVars = {
   FOOTBALL_PROVIDER: z.enum(FOOTBALL_PROVIDERS),
   API_FOOTBALL_KEY: requiredText,
   FOOTBALL_DATA_KEY: requiredText,
+  HIGHLIGHTLY_KEY: requiredText,
   DATABASE_URL: requiredText,
   DATABASE_URL_INGEST: requiredText,
   ANTHROPIC_API_KEY: requiredText,

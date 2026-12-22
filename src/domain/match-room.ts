@@ -35,7 +35,8 @@ export type TeamSheet = {
   /** Empty until the lineup is announced, about an hour before kickoff. */
   starters: LineupPlayer[];
   bench: LineupPlayer[];
-  absences: Absence[];
+  /** Null when the source does not say who is missing, which is not the same as nobody. */
+  absences: Absence[] | null;
 };
 
 export type MatchEventKind =
@@ -59,6 +60,16 @@ export type MatchRoomEvent = {
   forBarca: boolean;
 };
 
+/** One side's match numbers. Null means the source did not give it, which is not zero. */
+export type RoomSideStats = {
+  /** Share of the ball, 0 to 100. */
+  possession: number | null;
+  xg: number | null;
+  shots: number | null;
+  shotsOnTarget: number | null;
+  bigChances: number | null;
+};
+
 /** Everything the room shows about one match. A section the source could not give is null. */
 export type MatchRoomDetails = {
   barca: TeamSheet | null;
@@ -72,9 +83,11 @@ export type MatchRoomDetails = {
   playerOfTheMatch: { name: string; rating: number | null; forBarca: boolean } | null;
   stadium: string | null;
   referee: string | null;
+  stats: { barca: RoomSideStats; opponent: RoomSideStats } | null;
 };
 
-export type MatchRoom = MatchRoomDetails & { updatedAt: Date };
+/** `source` is the provider the room came from, as stored: "highlightly" or "fotmob". */
+export type MatchRoom = MatchRoomDetails & { source: string; updatedAt: Date };
 
 /** One match as a provider found it, before it is tied to one of our fixtures. */
 export type FetchedMatchRoom = {

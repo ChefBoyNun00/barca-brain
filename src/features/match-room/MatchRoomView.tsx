@@ -12,8 +12,10 @@ import type {
 } from "@/domain/match-room";
 import type { TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
+import { personName } from "../insights/Person";
 import { displayCompetition, displayRound, displayTeam, formatKickoff, formatUpdatedAgo } from "../home/format";
 import { formatExpectedReturn, formatMinute } from "./format";
+import { MatchNumbers } from "./MatchNumbers";
 
 const EVENT_LABELS: Record<MatchEventKind, TextKey> = {
   goal: "room.event.goal",
@@ -75,6 +77,7 @@ function Events({
   opponentName: string;
 }) {
   const t = useT();
+  const language = useLanguage();
   const best = room.playerOfTheMatch;
   return (
     <section className="room-section" aria-labelledby="room-events-title">
@@ -84,7 +87,7 @@ function Events({
       {best && (
         <p className="room-potm" data-side={best.forBarca ? "barca" : "opponent"}>
           <span className="room-potm-label">{t("room.potm")}</span>
-          <bdi className="room-potm-name">{best.name}</bdi>
+          <bdi className="room-potm-name">{personName(best.name, language)}</bdi>
           {best.rating !== null && (
             <span className="room-rating">{t("room.rating", { rating: formatRating(best.rating) })}</span>
           )}
@@ -101,7 +104,7 @@ function Events({
               </bdi>
               <EventMarker kind={event.kind} />
               <span className="room-event-text">
-                <bdi className="room-event-player">{event.player}</bdi>
+                <bdi className="room-event-player">{personName(event.player, language)}</bdi>
                 <span className="room-event-kind">
                   {t(EVENT_LABELS[event.kind])} · <bdi>{event.forBarca ? barcaName : opponentName}</bdi>
                 </span>
@@ -125,16 +128,23 @@ const pitchPosition = ({ x, y }: { x: number; y: number }) => ({
 });
 
 /** Barça's eleven on a pitch. It stays left to right in Hebrew, because a pitch has a real left. */
+/** Each man gets an equal share of his row, so long names wrap instead of covering a neighbour. */
+function shareOfRow(player: LineupPlayer, players: LineupPlayer[]): string {
+  const row = players.filter((other) => other.pitch?.y === player.pitch?.y).length;
+  return `${Math.min(28, 85 / row)}%`;
+}
+
 function Pitch({ players, label }: { players: LineupPlayer[]; label: string }) {
+  const language = useLanguage();
   return (
     <ol className="room-pitch" dir="ltr" aria-label={label}>
       {players.map((player) =>
         player.pitch ? (
-          <li key={player.name} className="room-pitch-player" style={pitchPosition(player.pitch)}>
+          <li key={player.name} className="room-pitch-player" style={{ ...pitchPosition(player.pitch), width: shareOfRow(player, players) }}>
             <span className="room-pitch-shirt" aria-hidden="true">
               {player.shirtNumber ?? ""}
             </span>
-            <bdi className="room-pitch-name">{player.name}</bdi>
+            <bdi className="room-pitch-name">{personName(player.name, language)}</bdi>
           </li>
         ) : null,
       )}
@@ -144,6 +154,7 @@ function Pitch({ players, label }: { players: LineupPlayer[]; label: string }) {
 
 function PlayerRow({ player }: { player: LineupPlayer }) {
   const t = useT();
+  const language = useLanguage();
   const changes = [
     player.subbedOnAt !== null ? t("room.cameOn", { minute: formatMinute(player.subbedOnAt, null) }) : null,
     player.subbedOffAt !== null ? t("room.wentOff", { minute: formatMinute(player.subbedOffAt, null) }) : null,
@@ -152,7 +163,7 @@ function PlayerRow({ player }: { player: LineupPlayer }) {
     <li className="room-player">
       <span className="room-player-number">{player.shirtNumber ?? ""}</span>
       <span className="room-player-name">
-        <bdi>{player.name}</bdi>
+        <bdi>{personName(player.name, language)}</bdi>
         {player.isCaptain && (
           <abbr className="room-captain" title={t("room.captain")}>
             {t("room.captainShort")}
@@ -264,7 +275,7 @@ function AbsenceList({ name, absences }: { name: string; absences: Absence[] }) 
         <ul className="room-absences">
           {absences.map((absence) => (
             <li key={absence.name} className="room-absence">
-              <bdi className="room-absence-name">{absence.name}</bdi>
+              <bdi className="room-absence-name">{personName(absence.name, language)}</bdi>
               <span className="room-absence-reason" data-reason={absence.reason}>
                 {t(REASON_LABELS[absence.reason])}
               </span>
@@ -281,15 +292,18 @@ function AbsenceList({ name, absences }: { name: string; absences: Absence[] }) 
 
 function Missing({ room, barcaName, opponentName }: { room: MatchRoom; barcaName: string; opponentName: string }) {
   const t = useT();
-  if (room.barca === null && room.opponent === null) return null;
+  const ours = room.barca?.absences ?? null;
+  const theirs = room.opponent?.absences ?? null;
+  // Not told who is missing: say nothing, rather than "nobody".
+  if (ours === null && theirs === null) return null;
   return (
     <section className="room-section" aria-labelledby="room-missing-title">
       <h2 id="room-missing-title" className="nw-section-title">
         {t("room.missing")}
       </h2>
       <div className="room-teams">
-        {room.barca && <AbsenceList name={barcaName} absences={room.barca.absences} />}
-        {room.opponent && <AbsenceList name={opponentName} absences={room.opponent.absences} />}
+        {ours && <AbsenceList name={barcaName} absences={ours} />}
+        {theirs && <AbsenceList name={opponentName} absences={theirs} />}
       </div>
     </section>
   );
@@ -340,6 +354,7 @@ export function MatchRoomView({ match, room, now }: { match: SeasonMatch; room: 
       {kickedOff ? (
         <>
           {eventsSection}
+          {room.stats && <MatchNumbers stats={room.stats} />}
           {lineups}
           {missing}
         </>
@@ -350,7 +365,7 @@ export function MatchRoomView({ match, room, now }: { match: SeasonMatch; room: 
         </>
       )}
       <p className="room-source">
-        {t("room.source")} {formatUpdatedAgo(room.updatedAt, now, language)}.
+        {t(room.source === "highlightly" ? "room.sourceHighlightly" : "room.source")} {formatUpdatedAgo(room.updatedAt, now, language)}.
       </p>
     </div>
   );

@@ -1479,6 +1479,16 @@
   border-radius: 1rem;
 }
 
+/* The room's own cards and ratings, in the dark palette. */
+:root .ov-room .room-section {
+  --surface: var(--ov-card-2);
+  --line: var(--ov-line);
+  --ink: var(--ov-text);
+  --ink-muted: var(--ov-muted);
+  --primary: var(--ov-text);
+  --primary-wash: rgb(255 255 255 / 0.1);
+}
+
 :root .ov-room .room-section :is(.nw-section-title, h2) {
   color: var(--ov-text);
   font-family: var(--font-sans);

@@ -201,7 +201,7 @@ describe("FotMob provider", () => {
       reason: "injury",
       expectedReturn: { kind: "period", part: "late", month: 11, year: 2026 },
     });
-    expect(room.details.opponent?.absences.length).toBeGreaterThan(0);
+    expect(room.details.opponent?.absences?.length).toBeGreaterThan(0);
     expect(room.details.playerOfTheMatch).toBeNull();
     // FotMob sends an empty referee before one is named.
     expect(room.details.referee).toBeNull();
@@ -357,7 +357,7 @@ describe("runMatchRoom", () => {
     expect(finished?.updatedAt).toBeInstanceOf(Date);
 
     const upcoming = await getMatchRoom(database, villarreal.id);
-    expect(upcoming?.barca?.absences.map((absence) => absence.name)).toContain("Frenkie de Jong");
+    expect(upcoming?.barca?.absences?.map((absence) => absence.name)).toContain("Frenkie de Jong");
   });
 
   it("reads a room saved before lineupKind existed as not said", async () => {

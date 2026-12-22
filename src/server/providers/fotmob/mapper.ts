@@ -206,6 +206,7 @@ export function mapMatchDetails(raw: RawMatchDetails, warnings: string[]): Fetch
         : null,
       stadium: info?.Stadium?.name?.trim() || null,
       referee: info?.Referee?.text?.trim() || null,
+      stats: null,
     },
   };
 }
