@@ -15,8 +15,9 @@ import { getRemainingLeagueMatches } from "@/server/db/queries/brain";
 import { getAppDatabase } from "@/server/db/app-database";
 import { getSquad } from "@/server/db/queries/squad";
 import { getCurrentTeamScope } from "@/server/db/team-scope";
+import { FixtureGround } from "../../matches/Fixture";
 import { Crest } from "../Face";
-import { matchPhotos } from "../faces";
+import { matchPlayers } from "../faces";
 import { Competition, FormCrests, Kickoff, Team, type CrestResult } from "../Localized";
 import { buildBreakdowns, isFullBreakdown, type BrainData, type Breakdown, type SideView, type ThinBreakdown } from "./build";
 import { Europe, GamePlan, GameShape, Identity, Landscape, PainPoints, Winners } from "./Chapters";
@@ -50,8 +51,8 @@ export async function BrainPage() {
   ]);
   const breakdowns = data ? buildBreakdowns(data, new Date()) : [];
   const dossier = data ? buildDossier(data) : null;
-  // Barça's scorers in squad photos (freely licensed, from Wikimedia).
-  const photos = matchPhotos(dossier?.players.map((p) => p.name) ?? [], squad);
+  // Barça's scorers in the squad list, for the number on each shirt.
+  const squadPlayers = matchPlayers(dossier?.players.map((p) => p.name) ?? [], squad);
   const season = data ? seasonOf(data.results, data.barcaId) : null;
   const hasNext = data !== null && breakdowns.length > 0;
   const numbers = data ? seasonNumbers(data.results, data.barcaId) : null;
@@ -76,7 +77,7 @@ export async function BrainPage() {
         { label: "dossier.nav.game", panel: <GamePlan key="game" dossier={dossier} /> },
         { label: "dossier.nav.matches", panel: <GameShape key="matches" dossier={dossier} /> },
         { label: "dossier.nav.pain", panel: <PainPoints key="pain" dossier={dossier} /> },
-        { label: "dossier.nav.players", panel: <Winners key="players" dossier={dossier} photos={photos} /> },
+        { label: "dossier.nav.players", panel: <Winners key="players" dossier={dossier} squadPlayers={squadPlayers} /> },
         ...(dossier.competitions.some((c) => !c.isLeague)
           ? [{ label: "dossier.nav.europe" as const, panel: <Europe key="europe" dossier={dossier} /> }]
           : []),
@@ -120,7 +121,7 @@ export async function BrainPage() {
           runIn={runIn}
         />
       )}
-      {numbers && <SeasonTiles numbers={numbers} involved={involved} photo={involved ? (photos.get(involved.name) ?? null) : null} />}
+      {numbers && <SeasonTiles numbers={numbers} involved={involved} player={involved ? (squadPlayers.get(involved.name) ?? null) : null} />}
       {season && season.beats.length > 0 && <Heartbeat season={season} />}
 
       {dossier ? (
@@ -328,6 +329,7 @@ function FixturePanel({
   return (
     <div className="br-match">
       <header className="br-matchup">
+        <FixtureGround isHome crestUrl={match.opponent?.logoUrl ?? null} />
         <Side
           name={<T k="brain.side.barca" />}
           crest={BARCA_CREST_URL}

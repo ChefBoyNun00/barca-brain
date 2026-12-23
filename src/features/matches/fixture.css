@@ -1,0 +1,127 @@
+/*
+ * One match, two halves (Fixture.tsx). Drawn once with Barça on the right; when Barça stand on the
+ * left the whole ground is mirrored, so the slant and the cloth always agree.
+ */
+
+.fx-ground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1b2c66, #0d1738 70%);
+}
+
+[dir="ltr"] .fx-ground[data-home="true"],
+[dir="rtl"] .fx-ground[data-home="false"] {
+  transform: scaleX(-1);
+}
+
+/* The opponent's own colours: their crest, out of focus. */
+.fx-colour {
+  position: absolute;
+  inset: -20% 30% -20% -20%;
+  background: var(--crest) 50% 42% / 62% auto no-repeat;
+  filter: blur(34px) saturate(1.7);
+  opacity: 0.62;
+}
+
+.fx-cloth {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 58%;
+  background: var(--ov-cloth) 70% 20% / cover;
+  filter: brightness(1.6) saturate(1.1);
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* A wash over both halves: names and dates stay readable whatever colours the crests bring. */
+.fx-ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(6 11 31 / 0.34), rgb(6 11 31 / 0.12) 35%, rgb(6 11 31 / 0.62) 100%);
+}
+
+.fx {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fx-team {
+  display: grid;
+  justify-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.fx-team img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.5));
+}
+
+.fx-name {
+  max-width: 100%;
+  color: var(--ov-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* The score box: one dark plate over the join of the two halves. */
+.fx-mid {
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  gap: 0.25rem;
+  min-width: 7.25rem;
+  padding: 0.625rem 0.75rem 0.5625rem;
+  background: rgb(6 11 31 / 0.86);
+  border-radius: 0.75rem;
+}
+
+.fx-mark {
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 0.95;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-under {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .fx-team img {
+    width: 88px;
+    height: 88px;
+  }
+
+  .fx-name {
+    font-size: 1.125rem;
+  }
+
+  .fx-mid {
+    min-width: 9rem;
+  }
+
+  .fx-mark {
+    font-size: 3.75rem;
+  }
+}

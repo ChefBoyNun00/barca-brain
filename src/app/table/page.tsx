@@ -13,8 +13,8 @@ export default function TableRoute() {
   return (
     <>
       <SiteNav />
-      <main className="gl-main flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader tone="night" />}>
+      <main className="flex-1" data-ground="night">
+        <Suspense fallback={<PageLoader />}>
           <TablePage />
         </Suspense>
       </main>

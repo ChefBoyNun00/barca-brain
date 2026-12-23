@@ -8,7 +8,7 @@ export default function Home() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader label="loading.season" tone="night" />}>
+        <Suspense fallback={<PageLoader label="loading.season" />}>
           <HomeDashboard />
         </Suspense>
       </main>

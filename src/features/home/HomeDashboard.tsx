@@ -1,19 +1,20 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { CURRENT_SEASON } from "@/config/football";
 import { HOME_NEWS_STORIES } from "@/config/news";
 import { ByLanguage, T } from "@/i18n/language";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
 import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
 import { ReaderCard } from "../news/ReaderCard";
 import { orderForReader, type NewsStory } from "../news/stories";
+import { ClubMoments } from "./ClubMoments";
 import { HomeCard } from "./HomeCard";
 import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";
 import { getMatchdayState } from "./matchday";
 import { NextMatchCard } from "./NextMatchCard";
+import { QuickLinks } from "./QuickLinks";
 import { RecentForm } from "./RecentForm";
+import { SeasonCard } from "./SeasonCard";
 import { TableSnapshot } from "./TableSnapshot";
 import { TopScorers } from "./TopScorers";
 import { getHomeData, getHomeSquad } from "./get-home-data";
@@ -88,44 +89,40 @@ export async function HomeDashboard() {
     ) : null;
 
   const nextMatch = matches[getNextMatchIndex(matches, now)];
+  const summary = summariseSeason(matches);
   return (
     <div className="ov-page">
       <HomeHero
         season={CURRENT_SEASON}
-        summary={summariseSeason(matches)}
-        total={matches.length}
+        matches={matches}
+        summary={summary}
         standing={standing}
         matchday={getMatchdayState(matches, now)}
         now={now}
       />
 
+      {/* What everyone opens the app for: the next match and the season so far, over the photo's foot. */}
+      <div className="ov-wrap ov-grid home-top">
+        {nextMatch && <NextMatchCard match={nextMatch} now={now} />}
+        <SeasonCard matches={matches} summary={summary} standing={standing} now={now} />
+      </div>
+
       {/* One column of cards on a phone, two side by side on a wide screen. */}
       <div className="ov-wrap ov-grid">
         <div className="ov-col">
-          {nextMatch && <NextMatchCard match={nextMatch} now={now} />}
+          <QuickLinks />
+          {headlines && (
+            <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
+          )}
+        </div>
+        <div className="ov-col">
           <RecentForm matches={matches} />
           <TableSnapshot table={table} competition={standing?.competition ?? null} />
           <TopScorers squad={squad} />
         </div>
-        <div className="ov-col">
-          {headlines && (
-            <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
-          )}
-
-          {/* One quiet door into the club's story. */}
-          <Link href="/club" className="ov-card ov-club">
-            <PhotoBackdrop moment={BACKDROPS.home.motto} />
-            <span className="ov-club-inner">
-              <span className="ov-club-line" lang="ca" dir="ltr">
-                <T k="motto.line" />
-              </span>
-              <span className="ov-club-cta">
-                <T k="motto.cta" /> <T k="arrow.forward" />
-              </span>
-            </span>
-          </Link>
-        </div>
       </div>
+
+      <ClubMoments moments={BACKDROPS.home.wall} />
 
       <HomeFooter lastUpdatedAt={lastUpdatedAt} now={now} />
     </div>

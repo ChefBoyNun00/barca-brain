@@ -64,7 +64,7 @@ export function LeagueTable({ table, matches, summary, bare = false }: LeagueTab
       className={bare ? "ov-card ov-league" : "page-gutter section"}
     >
       {!bare && (
-        <h1 id="table-title" className="gl-title">
+        <h1 id="table-title">
           {t("table.title")}
         </h1>
       )}

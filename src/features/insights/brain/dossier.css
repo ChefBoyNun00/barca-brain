@@ -19,33 +19,33 @@
   color: var(--barca-gold);
   font-weight: 700;
 }
+/* Four numbers on the club's two halves, like the league figures on Home and Table. */
 .dz-figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
+  gap: 0.75rem;
   margin-block-start: 1.75rem;
-  border-block: 1px solid var(--br-line);
-  background: var(--br-line);
 }
 .dz-figures > div {
   display: flex;
   flex-direction: column-reverse;
-  padding: 1rem 0.25rem;
-  background: var(--night);
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 0.5rem;
+  background: linear-gradient(90deg, var(--ov-blau) 50%, var(--ov-grana) 50%);
+  border-radius: 1rem;
 }
 .dz-figures dd {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 14vw, 5rem);
-  line-height: 1;
   color: var(--barca-gold);
-  text-align: start;
-}
-[dir="rtl"] .dz-figures dd {
-  text-align: right;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1;
 }
 .dz-figures dt {
-  color: var(--br-muted);
-  font-size: 0.9rem;
+  color: var(--ov-text);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 @media (min-width: 720px) {
   .dz-figures {
@@ -128,6 +128,7 @@
 }
 .dz-title {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(2.25rem, 8vw, 4.25rem);
   line-height: 1;
   letter-spacing: -0.02em;
@@ -142,6 +143,7 @@
 }
 .dz-h3 {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.6rem, 5vw, 2.4rem);
   line-height: 1.1;
 }
@@ -152,6 +154,7 @@
   margin-block: 0.75rem 1.25rem;
   max-inline-size: 28ch;
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.4rem, 5vw, 2.1rem);
   line-height: 1.2;
   color: var(--barca-gold);
@@ -182,6 +185,7 @@
 .dz-card strong,
 .dz-card-title {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.6rem;
   line-height: 1.15;
 }
@@ -528,6 +532,7 @@
 }
 .dz-principle h3 {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.35rem;
   line-height: 1.2;
 }
@@ -546,6 +551,7 @@
 }
 .dz-principle-proof b {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 2.4rem;
   line-height: 1;
   color: var(--tone);
@@ -567,6 +573,7 @@
 }
 .dz-margins b {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.6rem;
   line-height: 1;
 }
@@ -737,6 +744,7 @@
 }
 .dz-pain-rank {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 4rem;
   line-height: 1;
   color: var(--br-danger);
@@ -749,6 +757,7 @@
 }
 .dz-pain h3 {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.4rem;
   line-height: 1.2;
 }
@@ -785,6 +794,7 @@
 }
 .dz-depend-figure {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 3.25rem;
   line-height: 1;
   color: var(--barca-gold);
@@ -815,6 +825,7 @@
 }
 .dz-defeat-score {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 2rem;
   color: var(--br-loss);
 }
@@ -839,7 +850,7 @@
   padding: 1.25rem 0.75rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--br-line);
-  background: radial-gradient(90% 55% at 50% 0%, rgb(0 77 152 / 0.45), transparent), var(--br-card);
+  background: var(--ov-card);
   text-align: center;
   transition:
     opacity 600ms var(--dz-ease) calc(var(--i) * 80ms),
@@ -848,7 +859,6 @@
 .dz-player[data-lead] {
   grid-column: 1 / -1;
   border-color: rgb(237 187 0 / 0.55);
-  background: radial-gradient(80% 70% at 50% 0%, rgb(165 0 68 / 0.6), transparent), var(--br-card);
 }
 @media (min-width: 720px) {
   .dz-player[data-lead] {
@@ -859,22 +869,10 @@
   opacity: 0;
   transform: translateY(2rem);
 }
-.dz-player-photo {
-  display: grid;
-  place-items: center;
-  inline-size: clamp(5.5rem, 28vw, 10rem);
+.dz-player-shirt {
+  inline-size: clamp(6.5rem, 32vw, 9rem);
   aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-  border: 2px solid rgb(237 187 0 / 0.6);
-}
-.dz-player[data-lead] .dz-player-photo {
-  inline-size: clamp(8rem, 40vw, 10.5rem);
-}
-.dz-player-photo > * {
-  inline-size: 100% !important;
-  block-size: 100% !important;
-  object-fit: cover;
+  border-radius: 0.75rem;
 }
 .dz-player h3 {
   margin-block-start: 0.75rem;
@@ -890,6 +888,7 @@
 }
 .dz-player-goals b {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 3rem;
   line-height: 1.1;
   color: var(--barca-gold);
@@ -938,6 +937,7 @@
 }
 .dz-table tbody td {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.5rem;
 }
 

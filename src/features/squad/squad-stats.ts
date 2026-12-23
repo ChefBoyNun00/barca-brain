@@ -51,6 +51,12 @@ export function getInitials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
+/** "Frenkie de Jong" is Frenkie + de Jong. A player known by one name has only the second part. */
+export function splitName(name: string): { given: string; family: string } {
+  const [first = "", ...rest] = name.split(/\s+/).filter(Boolean);
+  return rest.length === 0 ? { given: "", family: first } : { given: first, family: rest.join(" ") };
+}
+
 const byName = (a: SquadPlayer, b: SquadPlayer) => a.name.localeCompare(b.name);
 
 const NO_NUMBER = Number.MAX_SAFE_INTEGER;

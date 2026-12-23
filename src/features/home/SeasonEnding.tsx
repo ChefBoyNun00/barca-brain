@@ -117,21 +117,21 @@ export function SeasonEnding({ matches, table }: SeasonEndingProps) {
             <div className="ending-presets">
               <button
                 type="button"
-                className="chip chip-action"
+                className="ov-btn"
                 onClick={() => savePicks(pickEvery(remaining, "W"))}
               >
                 {t("ending.winAll")}
               </button>
               <button
                 type="button"
-                className="chip chip-action"
+                className="ov-btn"
                 onClick={() => savePicks(pickLoseBigGames(remaining, table, BIG_GAME_RIVALS))}
               >
                 {t("ending.loseBig")}
               </button>
               <button
                 type="button"
-                className="chip"
+                className="ov-btn"
                 disabled={ending.picked === 0}
                 onClick={() => savePicks({})}
               >

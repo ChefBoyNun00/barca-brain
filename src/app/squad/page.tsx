@@ -14,7 +14,7 @@ export default function SquadRoute() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader tone="night" />}>
+        <Suspense fallback={<PageLoader />}>
           <SquadPage />
         </Suspense>
       </main>

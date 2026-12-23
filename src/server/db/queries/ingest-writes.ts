@@ -109,7 +109,8 @@ export function upsertTeam(db: Db, provider: string, team: DomainTeam): Promise<
         ).rows,
       ),
     update: async (id) => {
-      await db.query(`update teams set name = $1, short_name = $2, logo_url = $3 where id = $4`, [
+      // A feed with no crest (Zaragoza, a second-tier club in the Copa) must not wipe one we already hold.
+      await db.query(`update teams set name = $1, short_name = $2, logo_url = coalesce($3, logo_url) where id = $4`, [
         ...values,
         id,
       ]);

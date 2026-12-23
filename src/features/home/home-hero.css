@@ -1,0 +1,378 @@
+/*
+ * The top of home: a short photo with the headline, then two cards that climb over its foot
+ * (NextMatchCard.tsx and SeasonCard.tsx), so the next match is on the first screen of every phone.
+ */
+
+.home-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 16.5rem;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.home-hero-photo {
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+/* The top of the photo stays bright; the words stand on its dark foot. */
+.home-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(6 11 31 / 0.1) 0%, rgb(6 11 31 / 0.1) 30%, rgb(6 11 31 / 0.72) 72%, var(--night) 100%);
+}
+
+.home-hero-words {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 2.25rem;
+}
+
+.home-hero-title {
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 16vw, 7rem);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+[dir="rtl"] .home-hero-title {
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.home-hero-season {
+  margin-top: 0.625rem;
+  color: rgb(244 239 230 / 0.86);
+  font-size: 0.9375rem;
+}
+
+.home-top {
+  position: relative;
+  z-index: 2;
+  margin-top: -1.25rem;
+}
+
+/* ---- The season so far (SeasonCard.tsx) ---- */
+
+.sc {
+  display: grid;
+  align-content: space-between;
+  gap: 1rem;
+}
+
+.sc-groups {
+  display: grid;
+  grid-template-columns: 2fr 4fr;
+  gap: 0.75rem;
+}
+
+.sc-groups > :only-child {
+  grid-column: 1 / -1;
+}
+
+.sc-groups section {
+  min-width: 0;
+}
+
+.sc-label {
+  overflow: hidden;
+  color: var(--ov-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.sc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.sc-value {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  padding-block: 0.625rem;
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: var(--ov-card-2);
+  border-radius: 0.5rem;
+}
+
+/* The league's two numbers wear the shirt: half blue, half garnet, printed in yellow. */
+[data-group="league"] .sc-value {
+  color: var(--barca-gold);
+  background: linear-gradient(90deg, var(--ov-blau) 50%, var(--ov-grana) 50%);
+}
+
+.sc-name {
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  .home-hero {
+    min-height: 27rem;
+  }
+
+  .home-hero-words {
+    padding-bottom: 3.75rem;
+  }
+
+  .home-top {
+    align-items: stretch;
+    margin-top: -2.5rem;
+  }
+
+  .sc-value {
+    padding-block: 1rem;
+    font-size: 2.75rem;
+  }
+
+  .sc-name {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---- The season as a strip (SeasonStrip.tsx) ---- */
+
+.strip-bars {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 2.25rem;
+  /* Time runs left to right in both languages, like the shirt on the Table page. */
+  direction: ltr;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.strip-bar {
+  flex: 1;
+  min-width: 0;
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 2px;
+  transition: opacity 160ms ease;
+}
+
+.strip-bar[data-outcome="W"] {
+  background: var(--ov-win-stripe);
+}
+
+.strip-bar[data-outcome="D"] {
+  background: var(--ov-draw-stripe);
+}
+
+.strip-bar[data-outcome="L"] {
+  background: var(--ov-loss-stripe);
+}
+
+.strip-bar[data-next] {
+  background: var(--barca-gold);
+}
+
+.strip-bar[data-selected] {
+  outline: 2px solid var(--ivory);
+  outline-offset: 1px;
+}
+
+.strip-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.strip-bars:has(.strip-input:focus-visible) {
+  outline: 2px solid var(--barca-gold);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+.strip-match {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  margin-bottom: -0.5rem;
+  color: var(--ov-text);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.strip-match img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.strip-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strip-date {
+  flex: none;
+  margin-inline-end: auto;
+  color: var(--ov-muted);
+}
+
+.strip-go {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ov-muted);
+}
+
+[dir="rtl"] .strip-go {
+  transform: scaleX(-1);
+}
+
+/* ---- Shortcuts, phones only (QuickLinks.tsx) ---- */
+
+.ql {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.ql-link {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 5.25rem;
+  padding: 0.75rem 0.875rem;
+  overflow: hidden;
+  color: var(--ov-text);
+  text-decoration: none;
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
+  transition: transform 150ms ease;
+}
+
+.ql-link:active {
+  transform: scale(0.97);
+}
+
+.ql-link img {
+  object-fit: cover;
+}
+
+.ql-cloth {
+  position: absolute;
+  inset: 0;
+  background: var(--ov-cloth) center 30% / cover;
+  filter: brightness(1.5) saturate(1.1);
+}
+
+.ql-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 20%, rgb(6 11 31 / 0.82));
+}
+
+.ql-name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+@media (min-width: 900px) {
+  .ql {
+    display: none;
+  }
+}
+
+/* ---- Top scorers (TopScorers.tsx): three shirts side by side ---- */
+
+.ts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-player {
+  display: grid;
+  gap: 0.125rem;
+  color: var(--ov-text);
+  text-decoration: none;
+  transition: transform 150ms ease;
+}
+
+.ts-player:active {
+  transform: scale(0.97);
+}
+
+.ts-shirt {
+  aspect-ratio: 1;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+.ts-goals {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-goals small {
+  color: var(--ov-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.ts-name {
+  justify-self: start;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}

@@ -6,9 +6,12 @@ import Image from "next/image";
 import { BARCA_CREST_URL } from "@/config/display";
 import { RANK_MIN_SAMPLE } from "@/config/insights";
 import { MOMENTS, type Moment } from "@/config/moments";
+import type { SquadPlayer } from "@/domain/home";
 import { T } from "@/i18n/language";
 import type { TextKey, TextVars } from "@/i18n/dictionary";
-import { Crest, Face } from "../Face";
+import { getJersey } from "../../squad/jersey-data";
+import { ShirtBack } from "../../squad/ShirtBack";
+import { Crest } from "../Face";
 import { Person, TextWithPeople } from "../Person";
 import { Competition, MatchDate, Score, Team } from "../Localized";
 import { HalfBars, LeagueMap, Margins, PitchPlan, Radar, TitleRace } from "./charts";
@@ -432,12 +435,10 @@ export function PainPoints({ dossier }: { dossier: Dossier }) {
 
 /* ---------- Match-winners ---------- */
 
-function PlayerCard({ player, photo, i }: { player: PlayerLine; photo: string | null; i: number }) {
+function PlayerCard({ player, squadPlayer, i }: { player: PlayerLine; squadPlayer: SquadPlayer | null; i: number }) {
   return (
     <li className="dz-player" data-lead={i === 0 ? "" : undefined} style={index(i)}>
-      <span className="dz-player-photo">
-        <Face name={player.name} photo={photo} size={168} />
-      </span>
+      <ShirtBack jersey={getJersey(squadPlayer ?? player)} keeper={squadPlayer?.position === "GK"} className="dz-player-shirt" />
       <h3>
         <Person name={player.name} />
       </h3>
@@ -466,12 +467,12 @@ function PlayerCard({ player, photo, i }: { player: PlayerLine; photo: string | 
   );
 }
 
-export function Winners({ dossier, photos }: { dossier: Dossier; photos: Map<string, string> }) {
+export function Winners({ dossier, squadPlayers }: { dossier: Dossier; squadPlayers: Map<string, SquadPlayer> }) {
   return (
     <Chapter id="players" title="dossier.players.title" note={<T k="dossier.players.note" />} photo={MOMENTS.copaFinal}>
       <ol className="dz-players">
         {dossier.players.map((player, i) => (
-          <PlayerCard key={player.name} player={player} photo={photos.get(player.name) ?? null} i={i} />
+          <PlayerCard key={player.name} player={player} squadPlayer={squadPlayers.get(player.name) ?? null} i={i} />
         ))}
       </ol>
     </Chapter>

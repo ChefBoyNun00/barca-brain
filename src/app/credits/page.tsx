@@ -15,7 +15,7 @@ export default function CreditsPage() {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter flex-1 pt-10 pb-16">
+      <main className="page-gutter ov-plain flex-1 pt-10 pb-16" data-ground="night">
         <h1 className="section-title">
           <T k="credits.title" />
         </h1>

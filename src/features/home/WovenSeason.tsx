@@ -2,22 +2,22 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Segmented } from "@/components/Segmented";
+import { Picker } from "@/components/Picker";
 import type { TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
 import { formatScore } from "@/i18n/numbers";
-import { BARCA_CREST_URL, REPLAY_STEP_MS } from "@/config/display";
+import { REPLAY_STEP_MS } from "@/config/display";
 import type { SeasonMatch } from "@/domain/home";
-import { displayCompetition, displayRound, displayTeam, formatKickoff, formatMatchDate } from "./format";
+import { MatchRow } from "../matches/MatchRow";
 import { SEASON_FILTERS } from "./season-filters";
 import { prefersReducedMotion, useSeasonSelection } from "./season-selection";
 import {
   SEASON_SECTION_ID,
   describeMatch,
-  describeOutcome,
   getMatchOutcome,
   summariseSeason,
 } from "./season-story";
+import { stripeAt } from "./stripe-at";
 
 type StripeProps = {
   match: SeasonMatch;
@@ -28,6 +28,7 @@ type StripeProps = {
   isUnwoven: boolean;
 };
 
+/** One match of the season as a stripe of the shirt. */
 function Stripe({ match, index, isNext, isSelected, isDimmed, isUnwoven }: StripeProps) {
   const outcome = getMatchOutcome(match);
   return (
@@ -60,57 +61,18 @@ function Stripe({ match, index, isNext, isSelected, isDimmed, isUnwoven }: Strip
   );
 }
 
-/** A crest always sits next to its own team's name, whichever side that team is on. */
-function MatchSide({ name, logoUrl }: { name: string; logoUrl: string | null }) {
-  return (
-    <span className="match-side">
-      {logoUrl && <Image src={logoUrl} alt="" width={56} height={56} unoptimized />}
-      <span className="match-team">{name}</span>
-    </span>
-  );
-}
-
-function MatchDetail({ match }: { match: SeasonMatch }) {
+function MatchDetail({ match, isNext }: { match: SeasonMatch; isNext: boolean }) {
   const t = useT();
   const language = useLanguage();
-  const outcome = getMatchOutcome(match);
   const hasHalfTime = match.halfTimeFor !== null && match.halfTimeAgainst !== null;
-  const barca = { name: t("common.barca"), logoUrl: BARCA_CREST_URL as string | null };
-  const opponent = {
-    name: match.opponent ? displayTeam(match.opponent.name, language) : t("common.tbd"),
-    logoUrl: match.opponent?.logoUrl ?? null,
-  };
-  const [left, right] = match.isHome ? [barca, opponent] : [opponent, barca];
-  const [leftGoals, rightGoals] = match.isHome
-    ? [match.goalsFor, match.goalsAgainst]
-    : [match.goalsAgainst, match.goalsFor];
-
   return (
     <div className="match-detail" key={match.id}>
-      <p className="match-meta">
-        {[displayCompetition(match.competition, language), displayRound(match.round, language)]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
-      <div className="match-line">
-        <MatchSide name={left.name} logoUrl={left.logoUrl} />
-        <p className="match-score">{outcome ? formatScore(language, leftGoals, rightGoals) : t("common.vs")}</p>
-        <MatchSide name={right.name} logoUrl={right.logoUrl} />
-      </div>
-      <p className="match-note">
-        {outcome
-          ? [
-              describeOutcome(outcome, language),
-              formatMatchDate(match.kickoffAt, language),
-              hasHalfTime &&
-                t("season.halfTime", {
-                  score: formatScore(language, match.halfTimeFor, match.halfTimeAgainst),
-                }),
-            ]
-              .filter(Boolean)
-              .join(" · ")
-          : t("season.toCome", { when: formatKickoff(match.kickoffAt, language) })}
-      </p>
+      <MatchRow match={match} isNext={isNext} isTarget={false} />
+      {hasHalfTime && (
+        <p className="match-note">
+          {t("season.halfTime", { score: formatScore(language, match.halfTimeFor, match.halfTimeAgainst) })}
+        </p>
+      )}
     </div>
   );
 }
@@ -155,8 +117,7 @@ export function WovenSeason({ matches, lastPlayedIndex, nextIndex }: WovenSeason
   const selectFromPointer = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = wall.current?.getBoundingClientRect();
     if (!bounds) return;
-    const position = (event.clientX - bounds.left) / bounds.width;
-    chooseMatch(Math.min(lastIndex, Math.max(0, Math.floor(position * matches.length))));
+    chooseMatch(stripeAt(event.clientX, bounds, matches.length));
   };
 
   const toggleReplay = () => {
@@ -175,8 +136,8 @@ export function WovenSeason({ matches, lastPlayedIndex, nextIndex }: WovenSeason
 
   return (
     <section id={SEASON_SECTION_ID} aria-label={t("season.aria")}>
-      <div className="page-gutter wall-controls">
-        <Segmented
+      <div className="wall-controls">
+        <Picker
           label={t("season.filterLabel")}
           choices={SEASON_FILTERS.map(({ id }) => ({ id, label: t(`filter.${id}` as TextKey) }))}
           value={filterId}
@@ -191,7 +152,7 @@ export function WovenSeason({ matches, lastPlayedIndex, nextIndex }: WovenSeason
             : describeRecord(shown, t)}
         </p>
         {lastPlayedIndex >= 0 && (
-          <button type="button" className="chip chip-action" onClick={toggleReplay}>
+          <button type="button" className="ov-btn wall-replay" onClick={toggleReplay}>
             {isReplaying ? t("season.stop") : t("season.replay")}
           </button>
         )}
@@ -248,7 +209,7 @@ export function WovenSeason({ matches, lastPlayedIndex, nextIndex }: WovenSeason
         >
           ←
         </button>
-        <MatchDetail match={match} />
+        <MatchDetail match={match} isNext={selected === nextIndex} />
         <button
           type="button"
           className="wall-step"

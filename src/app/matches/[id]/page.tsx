@@ -7,10 +7,12 @@ import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
 import { BACKDROPS } from "@/config/moments";
 import { describeMatch } from "@/features/home/season-story";
+import { DataTabTitle } from "@/components/TabTitle";
+import { withBrand } from "@/i18n/page-titles";
 import { getMatchRoomData } from "@/features/match-room/get-match-room-data";
 import { MatchRoomView } from "@/features/match-room/MatchRoomView";
 import { roomToShow } from "@/features/match-room/room-to-show";
-import { MatchCard } from "@/features/matches/MatchCard";
+import { MatchHead } from "@/features/matches/MatchHead";
 import { MatchShare } from "@/features/matches/MatchShare";
 import { getSeasonData } from "@/features/season/get-season-data";
 import { T } from "@/i18n/language";
@@ -41,9 +43,10 @@ async function Detail({ params }: Props) {
   const now = new Date();
   return (
     <>
-      <div className="share-match">
-        <MatchCard match={data.match} index={0} showShare={false} />
-      </div>
+      <DataTabTitle
+        titles={{ en: withBrand(describeMatch(data.match)), he: withBrand(describeMatch(data.match, "he")) }}
+      />
+      <MatchHead match={data.match} />
       <MatchRoomView
         match={data.match}
         room={roomToShow(data.room, data.match, now)}
@@ -60,9 +63,9 @@ export default function MatchPage({ params }: Props) {
       <SiteNav />
       <main className="flex-1" data-ground="night">
         <div className="ov-page">
-          <PageHeader moment={BACKDROPS.page.matches} title={<T k="room.kicker" />} />
+          <PageHeader moment={BACKDROPS.page.match} title={<T k="room.kicker" />} />
           <div className="ov-wrap ov-page-body ov-col ov-room">
-            <Suspense fallback={<PageLoader tone="night" />}>
+            <Suspense fallback={<PageLoader />}>
               <Detail params={params} />
             </Suspense>
           </div>

@@ -1,4 +1,4 @@
-// Pictures for the Insights page: squad photos for FotMob's player names, and club crests for
+// Names on the Insights page: squad players behind FotMob's player names, and club crests for
 // FotMob's team names. The two sources spell names differently ("Alejandro Balde" / "Álex Balde",
 // "Gavi" / "Pablo Gavira", "Real Madrid" / "Real Madrid CF"), so both are matched loosely.
 
@@ -18,12 +18,11 @@ export function plain(name: string): string {
 const surname = (name: string) => plain(name).split(" ").at(-1) ?? "";
 
 /**
- * The photo URL for each name that can be matched to one squad player with a photo: same name,
- * a known nickname (Gavi), or the same surname when only one squad player has it.
+ * The squad player behind each name: same name, a known nickname (Gavi), or the same surname when
+ * only one squad player has it. A name that can't be matched is left out.
  */
-export function matchPhotos(names: string[], squad: SquadPlayer[]): Map<string, string> {
-  const withPhoto = squad.filter((player) => player.photo !== null);
-  const byName = new Map(withPhoto.map((player) => [plain(player.name), player]));
+export function matchPlayers(names: string[], squad: SquadPlayer[]): Map<string, SquadPlayer> {
+  const byName = new Map(squad.map((player) => [plain(player.name), player]));
   for (const [official, known] of Object.entries(PLAYER_SEARCH_NAMES)) {
     const player = byName.get(plain(official));
     if (player) byName.set(plain(known), player);
@@ -32,14 +31,14 @@ export function matchPhotos(names: string[], squad: SquadPlayer[]): Map<string, 
   for (const player of squad) {
     const key = surname(player.name);
     // Two squad players with one surname (the Garcías): don't guess.
-    bySurname.set(key, bySurname.has(key) ? null : player.photo ? player : null);
+    bySurname.set(key, bySurname.has(key) ? null : player);
   }
-  const result = new Map<string, string>();
-  for (const name of names) {
-    const player = byName.get(plain(name)) ?? bySurname.get(surname(name)) ?? null;
-    if (player?.photo) result.set(name, player.photo.url);
-  }
-  return result;
+  return new Map(
+    names.flatMap((name): [string, SquadPlayer][] => {
+      const player = byName.get(plain(name)) ?? bySurname.get(surname(name));
+      return player ? [[name, player]] : [];
+    }),
+  );
 }
 
 /** Words clubs add to their names that the other source may leave out. */

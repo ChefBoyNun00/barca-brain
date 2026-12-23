@@ -113,7 +113,7 @@ export const MOMENTS = {
     license: "CC BY-SA 2.0",
     licenseUrl: CC_BY_SA_2,
     pageUrl: `${COMMONS}FC_Barcelona_Team_2,_2011.jpg`,
-    focus: "50% 30%",
+    focus: "66% 30%",
   },
   copaFinal: {
     src: "/images/moments/copa-final-2025.jpg",
@@ -181,8 +181,10 @@ export const BACKDROPS = {
   },
   home: {
     poster: MOMENTS.clubWorldCup,
-    // A short wide band: only a strip of the photo shows. Gold confetti reads in any strip.
-    motto: MOMENTS.copaFinal,
+    // A full house under the lights: it shows between the threads of the matches still to play.
+    hero: MOMENTS.campNouNight,
+    // The photo wall that closes home. The first is drawn largest.
+    wall: [MOMENTS.clubWorldCup, MOMENTS.cruyff, MOMENTS.copaFinal, MOMENTS.senyeraMosaic, MOMENTS.team1903],
   },
   /**
    * The dark loading screen. A small, muted portrait cut of the campNouNight photo, so it arrives before the page
@@ -194,10 +196,14 @@ export const BACKDROPS = {
   page: {
     news: MOMENTS.canaletes,
     matches: MOMENTS.campNouBowl,
+    // One match's own page: the walk to the ground.
+    match: MOMENTS.campNouOutside,
     table: MOMENTS.trophyRoom,
-    squad: MOMENTS.berlin,
+    // This team, under the gold rain in Seville.
+    squad: MOMENTS.copaFinal,
+    today: MOMENTS.campNouOutside,
   },
-} as const satisfies Record<string, Record<string, Moment>>;
+} as const satisfies Record<string, Record<string, Moment | readonly Moment[]>>;
 
 /**
  * For a story with no photo of its own: places at the club, which suit any news. No celebrations,

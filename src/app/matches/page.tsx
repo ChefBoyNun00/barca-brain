@@ -13,8 +13,8 @@ export default function MatchesRoute() {
   return (
     <>
       <SiteNav />
-      <main className="gl-main flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader label="loading.matches" tone="night" />}>
+      <main className="flex-1" data-ground="night">
+        <Suspense fallback={<PageLoader label="loading.matches" />}>
           <MatchesPage />
         </Suspense>
       </main>

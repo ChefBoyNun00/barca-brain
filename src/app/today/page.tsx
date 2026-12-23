@@ -44,7 +44,7 @@ export default function TodayPage() {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter today-page flex-1 pt-10 pb-16">
+      <main className="flex-1" data-ground="night">
         <Suspense fallback={<PageLoader />}>
           <Today />
         </Suspense>

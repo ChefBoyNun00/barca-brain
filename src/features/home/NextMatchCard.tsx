@@ -1,29 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { useEffect, useState } from "react";
-import { PhotoBackdrop } from "@/components/PhotoBackdrop";
-import { BACKDROPS } from "@/config/moments";
 import { AlertsButton } from "../alerts/AlertsButton";
 import type { SeasonMatch } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
-import { kickoffTime, matchSides, type Side } from "../matches/sides";
-import { displayCompetition, displayRound, formatMatchDate, getCountdownParts } from "./format";
-
-function Team({ side }: { side: Side }) {
-  return (
-    <div className="ov-side">
-      {side.logoUrl ? (
-        <Image src={side.logoUrl} alt="" width={56} height={56} unoptimized />
-      ) : (
-        <span className="ov-crest-blank" />
-      )}
-      <bdi className="ov-side-name">{side.name}</bdi>
-    </div>
-  );
-}
+import { Fixture } from "../matches/Fixture";
+import { kickoffTime, matchSides } from "../matches/sides";
+import { displayCompetition, displayRound, formatMatchDate, getCountdownParts, isKickoffTimeKnown } from "./format";
 
 /** "6 days 1 hrs 54 min", ticking once a minute. Starts from the server's time so the first paint matches. */
 function TimeLeft({ kickoffAt, serverNow }: { kickoffAt: Date; serverNow: Date }) {
@@ -33,7 +18,8 @@ function TimeLeft({ kickoffAt, serverNow }: { kickoffAt: Date; serverNow: Date }
     const timer = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(timer);
   }, []);
-  if (kickoffAt.getTime() <= now.getTime()) return null;
+  // A kick-off still to be confirmed is stored as midnight: counting down to that would be a lie.
+  if (!isKickoffTimeKnown(kickoffAt) || kickoffAt.getTime() <= now.getTime()) return null;
   const { days, hours, minutes } = getCountdownParts(kickoffAt, now);
   const parts = [
     { value: days, label: t("countdown.days") },
@@ -67,24 +53,20 @@ export function NextMatchCard({ match, now }: { match: SeasonMatch; now: Date })
     .join(" · ");
 
   return (
-    <section aria-labelledby="ov-next" className="ov-card ov-next">
-      <div className="ov-next-photo">
-        <PhotoBackdrop moment={BACKDROPS.home.poster} />
-      </div>
+    <section aria-labelledby="ov-next" className="ov-card ov-match">
       <div className="ov-head">
         <h2 id="ov-next" className="ov-title">
           {t("home.nextMatch")}
         </h2>
         <span className="ov-aside">{competition}</span>
       </div>
-      <div className="ov-fixture">
-        <Team side={left} />
-        <div className="ov-fixture-mid">
-          <span className="ov-time">{kickoffTime(match.kickoffAt, language) ?? t("common.vs")}</span>
-          <span className="ov-date">{formatMatchDate(match.kickoffAt, language)}</span>
-        </div>
-        <Team side={right} />
-      </div>
+      <Fixture
+        left={left}
+        right={right}
+        isHome={match.isHome}
+        mark={kickoffTime(match.kickoffAt, language) ?? t("common.vs")}
+        under={formatMatchDate(match.kickoffAt, language)}
+      />
       <TimeLeft kickoffAt={match.kickoffAt} serverNow={now} />
       <div className="ov-actions">
         <Link href={`/matches/${match.id}`} className="ov-btn" data-primary>
@@ -92,9 +74,8 @@ export function NextMatchCard({ match, now }: { match: SeasonMatch; now: Date })
           {t("match.room")}
         </Link>
         {/* A file download, not a page: a plain link, so Next never prefetches it. */}
-        <a href="/calendar.ics" className="ov-btn">
+        <a href="/calendar.ics" className="ov-btn ov-btn-icon" aria-label={t("footer.calendar")} title={t("footer.calendar")}>
           <Icon name="calendar" />
-          {t("footer.calendar")}
         </a>
       </div>
       <AlertsButton />

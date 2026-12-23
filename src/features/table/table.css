@@ -1,0 +1,131 @@
+/* The Table page: Barça's standing (StandingSummary.tsx), the table, the next league match. */
+
+.tp {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.st {
+  display: grid;
+  align-content: space-between;
+  gap: 0.875rem;
+}
+
+.st-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.st-top img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+/* Position and points wear the shirt, like the same two figures on Home. */
+.st-lead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.st-lead div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem;
+  background: linear-gradient(90deg, var(--ov-blau) 50%, var(--ov-grana) 50%);
+  border-radius: 0.75rem;
+}
+
+.st-lead dd {
+  margin: 0;
+  color: var(--barca-gold);
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-lead dt {
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+}
+
+.st-gap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  color: var(--ov-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  background: var(--ov-card-2);
+  border-radius: 0.75rem;
+}
+
+.st-gap img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.st-record {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  text-align: center;
+}
+
+.st-record dt {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+}
+
+.st-record dd {
+  margin: 0;
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 900px) {
+  .tp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .tp > * {
+    grid-column: 1 / -1;
+  }
+
+  .tp > .st,
+  .tp > .tp-next {
+    grid-row: 1;
+    grid-column: auto;
+  }
+
+  .tp-next > .ov-card {
+    height: 100%;
+  }
+
+  .st-lead dd {
+    font-size: 3.25rem;
+  }
+}

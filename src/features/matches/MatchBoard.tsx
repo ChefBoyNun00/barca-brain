@@ -1,14 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Segmented } from "@/components/Segmented";
+import { Picker } from "@/components/Picker";
 import { DISPLAY_LOCALES, DISPLAY_TIME_ZONE } from "@/config/display";
 import type { SeasonMatch } from "@/domain/home";
 import type { TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
 import { SEASON_FILTERS } from "../home/season-filters";
 import { getMatchOutcome, summariseSeason } from "../home/season-story";
-import { MatchTile } from "./MatchTile";
+import { MatchRow } from "./MatchRow";
+import {
+  defaultView,
+  inView,
+  MATCH_VIEWS,
+  viewOf,
+  type MatchView,
+} from "./views";
+import "./board.css";
 
 const HASH_PREFIX = "#match-";
 
@@ -44,6 +52,7 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
   const language = useLanguage();
   const [filterId, setFilterId] = useState(SEASON_FILTERS[0]?.id ?? "all");
   const [picked, setPicked] = useState<string | null>(null);
+  const [pickedView, setPickedView] = useState<MatchView | null>(null);
   const months = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   // The league table links to one match (/matches#match-…): open its month and mark it.
@@ -52,11 +61,18 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
     () => window.location.hash,
     () => "",
   );
-  const targetId = hash.startsWith(HASH_PREFIX) ? hash.slice(HASH_PREFIX.length) : null;
+  const targetId = hash.startsWith(HASH_PREFIX)
+    ? hash.slice(HASH_PREFIX.length)
+    : null;
 
-  const filter = SEASON_FILTERS.find(({ id }) => id === filterId) ?? SEASON_FILTERS[0];
-  const shown = matches.filter((match) => filter?.includes(match) ?? true);
-  const record = summariseSeason(shown);
+  const filter =
+    SEASON_FILTERS.find(({ id }) => id === filterId) ?? SEASON_FILTERS[0];
+  const target = matches.find((match) => match.id === targetId);
+  // Open on the half that holds a match linked from the table, else on Upcoming (Results once the season is over).
+  const view = pickedView ?? (target ? viewOf(target) : defaultView(matches));
+  const shown = inView(matches, view).filter(
+    (match) => filter?.includes(match) ?? true,
+  );
   const groups = groupByMonth(shown);
   const holding = (id: string | null) =>
     groups.find((group) => group.matches.some((match) => match.id === id));
@@ -64,7 +80,15 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
     groups.find((group) => group.key === picked) ??
     holding(targetId) ??
     holding(nextMatchId) ??
-    groups.at(-1);
+    (view === "upcoming" ? groups[0] : groups.at(-1));
+  // Beside the month's name, so it counts that month only.
+  const record = summariseSeason(month?.matches ?? []);
+  const recordLine = t(record.goalsFor === 1 ? "season.recordOne" : "season.record", {
+    wins: record.wins,
+    draws: record.draws,
+    losses: record.losses,
+    goals: record.goalsFor,
+  });
   const monthName = (date: Date, style: "short" | "long") =>
     new Intl.DateTimeFormat(DISPLAY_LOCALES[language], {
       timeZone: DISPLAY_TIME_ZONE,
@@ -79,7 +103,8 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
     if (!row || !current) return;
     const rowBox = row.getBoundingClientRect();
     const box = current.getBoundingClientRect();
-    row.scrollLeft += box.left + box.width / 2 - (rowBox.left + rowBox.width / 2);
+    row.scrollLeft +=
+      box.left + box.width / 2 - (rowBox.left + rowBox.width / 2);
   }, [month?.key, language]);
 
   // Next keeps a visited page alive: leaving it forgets the choices, so a later link from the
@@ -87,6 +112,7 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
   useEffect(
     () => () => {
       setPicked(null);
+      setPickedView(null);
       setFilterId(SEASON_FILTERS[0]?.id ?? "all");
     },
     [],
@@ -102,29 +128,42 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
 
   return (
     <>
-      <div className="gl-season-bar">
-        <Segmented
+      <div className="mb-bar">
+        <div role="group" aria-label={t("matches.view.label")} className="mb-tabs">
+          {MATCH_VIEWS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === view}
+              onClick={() => {
+                setPickedView(id);
+                setPicked(null);
+              }}
+            >
+              {t(`matches.view.${id}` as TextKey)}
+            </button>
+          ))}
+        </div>
+        <Picker
           label={t("matches.filterLabel")}
           choices={SEASON_FILTERS.map(({ id }) => ({ id, label: t(`filter.${id}` as TextKey) }))}
           value={filterId}
           onChange={setFilterId}
         />
-        <p className="gl-record">
-          {record.played === 0
-            ? t("season.nothing")
-            : t(record.goalsFor === 1 ? "season.recordOne" : "season.record", {
-                wins: record.wins,
-                draws: record.draws,
-                losses: record.losses,
-                goals: record.goalsFor,
-              })}
-        </p>
       </div>
       {!month ? (
-        <p className="section-note">{t("matches.none")}</p>
+        <p className="section-note">
+          {t(
+            matches.length === 0
+              ? "matches.none"
+              : view === "results"
+                ? "matches.noResults"
+                : "matches.noUpcoming",
+          )}
+        </p>
       ) : (
         <>
-          <div ref={months} className="gl-months">
+          <div ref={months} className="mb-months" data-no-swipe>
             {groups.map((group) => (
               <button
                 key={group.key}
@@ -136,10 +175,13 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
               </button>
             ))}
           </div>
-          <h2 className="gl-month-title">{monthName(month.date, "long")}</h2>
-          <div ref={grid} className="gl-grid">
+          <div className="mb-title">
+            <h2>{monthName(month.date, "long")}</h2>
+            {view === "results" && <p>{recordLine}</p>}
+          </div>
+          <div ref={grid}>
             {month.matches.map((match) => (
-              <MatchTile
+              <MatchRow
                 key={match.id}
                 match={match}
                 isNext={match.id === nextMatchId}
@@ -149,9 +191,12 @@ export function MatchBoard({ matches, nextMatchId }: MatchBoardProps) {
           </div>
         </>
       )}
-      {shown.length > 0 && shown.every((match) => getMatchOutcome(match) === null) && (
-        <p className="section-note">{t("matches.allToCome")}</p>
-      )}
+      {view === "upcoming" &&
+        shown.length > 0 &&
+        shown.every((match) => getMatchOutcome(match) === null) &&
+        matches.every((match) => viewOf(match) === "upcoming") && (
+          <p className="section-note">{t("matches.allToCome")}</p>
+        )}
     </>
   );
 }

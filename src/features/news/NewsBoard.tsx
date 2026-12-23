@@ -17,6 +17,9 @@ export type BoardStory = {
 
 type Topic = NewsCategory | "all";
 
+/** Columns of the front on a wide screen (news-fm.css). */
+const WIDE_COLUMNS = 3;
+
 type NewsBoardProps = {
   stories: BoardStory[];
   /** A card that is not a story of its own (the two cities), shown with its topic. */
@@ -104,7 +107,11 @@ export function NewsBoard({ stories, extra, limits, children }: NewsBoardProps) 
       })}
 
       {front.latest.length + front.more.length > 0 && (
-        <section className="fm-card" aria-labelledby="fm-latest-title">
+        <section
+          className="fm-card"
+          data-columns={WIDE_COLUMNS - (front.sections.length % WIDE_COLUMNS)}
+          aria-labelledby="fm-latest-title"
+        >
           <h2 id="fm-latest-title" className="fm-card-title">
             <T k="news.latest" />
           </h2>

@@ -1,5 +1,4 @@
 import { connection } from "next/server";
-import "@/components/glass.css";
 import { PageHeader } from "@/components/PageHeader";
 import { BACKDROPS } from "@/config/moments";
 import { T } from "@/i18n/language";
@@ -7,9 +6,8 @@ import { getSeasonData } from "../season/get-season-data";
 import { getLastPlayedIndex, getNextMatchIndex } from "../home/season-story";
 import { NextMatchCard } from "../home/NextMatchCard";
 import { MatchBoard } from "./MatchBoard";
-import { NextMatches } from "./NextMatches";
-
-const MATCHES_AFTER_NEXT = 3;
+import { ResultCard } from "./ResultCard";
+import { lastResult } from "./views";
 
 /** Runs per request, so results and the next match are always current. */
 export async function MatchesPage() {
@@ -20,12 +18,8 @@ export async function MatchesPage() {
   const nextIndex = liveIndex >= 0 ? liveIndex : getNextMatchIndex(matches, now);
   const next = matches[nextIndex] ?? null;
   const featured = next ?? matches[getLastPlayedIndex(matches)] ?? matches.at(-1);
-  const after = next
-    ? matches
-        .slice(nextIndex + 1)
-        .filter((match) => match.status === "scheduled" && match.kickoffAt >= now)
-        .slice(0, MATCHES_AFTER_NEXT)
-    : [];
+  // Beside a match still to come, the latest result: the two things a fan opens this page for.
+  const last = next && next.status === "scheduled" ? lastResult(matches) : null;
 
   return (
     <div className="ov-page">
@@ -38,11 +32,14 @@ export async function MatchesPage() {
         ) : (
           <div className="ov-grid">
             <div className="ov-col">
-              {/* A match still to come gets the same card as on home; a live or past one keeps its own. */}
+              {/* A match still to come gets the same card as on home; a live or past one shows its score. */}
               {next && next.status === "scheduled" ? (
-                <NextMatchCard match={next} now={now} />
+                <>
+                  <NextMatchCard match={next} now={now} />
+                  {last && <ResultCard match={last} />}
+                </>
               ) : (
-                <NextMatches featured={featured} after={after} now={now} />
+                <ResultCard match={featured} />
               )}
             </div>
             <div className="ov-col">
