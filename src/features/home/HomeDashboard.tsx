@@ -8,6 +8,8 @@ import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
 import { ReaderCard } from "../news/ReaderCard";
 import { orderForReader, type NewsStory } from "../news/stories";
+import { LiveRefresh } from "../live/LiveRefresh";
+import { hasMatchToWatch } from "../live/watch-window";
 import { HomeCard } from "./HomeCard";
 import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";
@@ -90,6 +92,7 @@ export async function HomeDashboard() {
   const nextMatch = matches[getNextMatchIndex(matches, now)];
   return (
     <div className="ov-page">
+      {hasMatchToWatch(matches, now) && <LiveRefresh shown={matches.find((match) => match.live)?.live?.updatedAt} />}
       <HomeHero
         season={CURRENT_SEASON}
         summary={summariseSeason(matches)}

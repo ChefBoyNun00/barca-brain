@@ -47,10 +47,11 @@ export function HomeHero({ season, summary, total, standing, matchday, now }: Ho
 
   return (
     <>
+      {/* A band of its own, above the season header: inside it the two squeeze each other on a phone. */}
+      <MatchdayBanner state={matchday} now={now} />
       <header className="ov-hero">
         {/* The stadium sits under a dark wash, so white text keeps its contrast over any part of it. */}
         <Image className="ov-hero-photo" src={STADIUM_PHOTO.src} alt="" fill priority sizes="100vw" />
-        <MatchdayBanner state={matchday} now={now} />
         <div className="ov-wrap ov-hero-inner">
           <Image src={BARCA_CREST_URL} alt="FC Barcelona" width={64} height={64} unoptimized />
           <div className="ov-hero-text">

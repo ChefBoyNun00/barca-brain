@@ -1,7 +1,9 @@
 name: News
 
 on:
-  # No timer on purpose: every run costs Claude credit, so news is written when Daniel asks.
+  # The database's own timer (migration news_timer) starts this every hour. Reading the feeds is
+  # free; each run then translates a few headlines and writes at most one story, up to
+  # NEWS_STORIES_PER_DAY, so the Claude credit it uses stays small.
   # On the phone: GitHub app -> this repo -> Actions -> News -> Run workflow -> leave the topic empty and tap Run.
   workflow_dispatch:
     inputs:
@@ -43,3 +45,11 @@ jobs:
           # the phone can never run as code.
           NEWS_TOPIC: ${{ inputs.topic }}
           NEWS_FULL: ${{ inputs.full }}
+      # A notification for a big new story. Never fails the run: the news above still counts.
+      - run: npm run news-alerts
+        continue-on-error: true
+        env:
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}

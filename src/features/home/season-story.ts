@@ -53,6 +53,10 @@ export function describeMatch(match: SeasonMatch, language: Language = "en"): st
   const venue = translate(language, match.isHome ? "venue.home" : "venue.away");
   const date = formatMatchDate(match.kickoffAt, language);
   const outcome = getMatchOutcome(match);
+  if (match.live) {
+    const score = formatScore(language, match.live.goalsFor, match.live.goalsAgainst);
+    return translate(language, "describe.live", { opponent, venue, date, score });
+  }
   if (!outcome) return translate(language, "describe.unplayed", { opponent, venue, date });
   return translate(language, "describe.played", {
     outcome: describeOutcome(outcome, language),

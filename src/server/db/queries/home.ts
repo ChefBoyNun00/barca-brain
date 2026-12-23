@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { HomeStanding, MatchStatus, SeasonMatch } from "@/domain/home";
+import { applyLive, LIVE_PHASES, type LiveRow } from "@/domain/live";
 import type { Db } from "../client";
 
 export type TeamScope = { provider: string; teamExternalId: string; season: number };
@@ -9,6 +10,13 @@ export const BARCA_CTE = `
     select internal_id as id from external_ids
     where entity_type = 'team' and provider = $1 and external_id = $2
   )`;
+
+const LastGoalSchema = z.object({
+  player: z.string(),
+  minute: z.number(),
+  addedMinute: z.number().nullable(),
+  forBarca: z.boolean(),
+});
 
 const MatchRowSchema = z.object({
   id: z.string(),
@@ -25,10 +33,31 @@ const MatchRowSchema = z.object({
   goals_against: z.number().nullable(),
   half_time_for: z.number().nullable(),
   half_time_against: z.number().nullable(),
+  live_phase: z.enum(LIVE_PHASES).nullable(),
+  live_minute: z.number().nullable(),
+  live_for: z.number().nullable(),
+  live_against: z.number().nullable(),
+  live_last_goal: LastGoalSchema.nullable(),
+  live_updated_at: z.coerce.date().nullable(),
 });
 
-/** Every Barça match of the season, oldest first, told from Barça's side. */
-export async function getSeasonMatches(db: Db, scope: TeamScope): Promise<SeasonMatch[]> {
+function toLiveRow(row: z.infer<typeof MatchRowSchema>): LiveRow | null {
+  if (row.live_phase === null || row.live_updated_at === null) return null;
+  return {
+    phase: row.live_phase,
+    minute: row.live_minute,
+    goalsFor: row.live_for,
+    goalsAgainst: row.live_against,
+    lastGoal: row.live_last_goal,
+    updatedAt: row.live_updated_at,
+  };
+}
+
+/**
+ * Every Barça match of the season, oldest first, told from Barça's side, with the live score on top
+ * of the one being played.
+ */
+export async function getSeasonMatches(db: Db, scope: TeamScope, now = new Date()): Promise<SeasonMatch[]> {
   const { rows } = await db.query(
     `${BARCA_CTE}
      select f.id, f.kickoff_at, f.status, c.name as competition, c.type as competition_type,
@@ -42,10 +71,15 @@ export async function getSeasonMatches(db: Db, scope: TeamScope): Promise<Season
        case when f.home_team_id = barca.id then f.home_goals_ht else f.away_goals_ht end
          as half_time_for,
        case when f.home_team_id = barca.id then f.away_goals_ht else f.home_goals_ht end
-         as half_time_against
+         as half_time_against,
+       l.phase as live_phase, l.minute as live_minute,
+       case when f.home_team_id = barca.id then l.home_goals else l.away_goals end as live_for,
+       case when f.home_team_id = barca.id then l.away_goals else l.home_goals end as live_against,
+       l.last_goal as live_last_goal, l.updated_at as live_updated_at
      from fixtures f
      join barca on barca.id in (f.home_team_id, f.away_team_id)
      join competitions c on c.id = f.competition_id
+     left join live_matches l on l.fixture_id = f.id
      left join teams o on o.id =
        case when f.home_team_id = barca.id then f.away_team_id else f.home_team_id end
      where f.season = $3
@@ -55,23 +89,26 @@ export async function getSeasonMatches(db: Db, scope: TeamScope): Promise<Season
   return z
     .array(MatchRowSchema)
     .parse(rows)
-    .map((row) => ({
-      id: row.id,
-      kickoffAt: row.kickoff_at,
-      status: row.status satisfies MatchStatus,
-      competition: row.competition,
-      isLeague: row.competition_type === "league",
-      round: row.round,
-      opponent:
-        row.opponent_id === null || row.opponent_name === null
-          ? null
-          : { id: row.opponent_id, name: row.opponent_name, logoUrl: row.opponent_logo },
-      isHome: row.is_home,
-      goalsFor: row.goals_for,
-      goalsAgainst: row.goals_against,
-      halfTimeFor: row.half_time_for,
-      halfTimeAgainst: row.half_time_against,
-    }));
+    .map((row) => {
+      const match: SeasonMatch = {
+        id: row.id,
+        kickoffAt: row.kickoff_at,
+        status: row.status satisfies MatchStatus,
+        competition: row.competition,
+        isLeague: row.competition_type === "league",
+        round: row.round,
+        opponent:
+          row.opponent_id === null || row.opponent_name === null
+            ? null
+            : { id: row.opponent_id, name: row.opponent_name, logoUrl: row.opponent_logo },
+        isHome: row.is_home,
+        goalsFor: row.goals_for,
+        goalsAgainst: row.goals_against,
+        halfTimeFor: row.half_time_for,
+        halfTimeAgainst: row.half_time_against,
+      };
+      return applyLive(match, toLiveRow(row), now);
+    });
 }
 
 const StandingRowSchema = z.object({

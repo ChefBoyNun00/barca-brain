@@ -85,6 +85,7 @@ export const TEAM_DISPLAY_NAMES_HE: Record<string, string> = {
   "Como 1907": "קומו",
   Porto: "פורטו",
   "Sporting CP": "ספורטינג ליסבון",
+  "Sporting Gijón": "ספורטינג חיחון",
   PSV: "פ.ס.וו איינדהובן",
   Feyenoord: "פיינורד",
   "Club Brugge": "קלאב ברוז׳",

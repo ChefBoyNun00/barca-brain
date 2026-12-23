@@ -25,8 +25,8 @@ export const isClasico = (match: SeasonMatch) => match.opponent?.name === CLASIC
 
 /**
  * What the home page should make of this moment: a match later today, one in play, or one
- * that just finished. The data updates once a day, so "live" means "should be in play now",
- * judged from the kick-off time, and the page says so rather than showing a score.
+ * that just finished. With the live feed running the match carries its score. Without it, "live"
+ * means "should be in play now", judged from the kick-off time, and the page says so instead.
  */
 export function getMatchdayState(matches: SeasonMatch[], now: Date): MatchdayState {
   for (const match of matches) {

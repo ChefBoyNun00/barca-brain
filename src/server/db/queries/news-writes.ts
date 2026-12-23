@@ -271,6 +271,14 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number, styl
   return TopicToWriteSchema.parse(rows);
 }
 
+/** How many write-ups were made in the last day, rewrites included: each one costs the same. */
+export async function countStoriesWrittenToday(db: Db): Promise<number> {
+  const { rows } = await db.query(
+    `select count(*)::int as n from news_stories where written_at > now() - interval '24 hours'`,
+  );
+  return z.array(z.object({ n: z.number() })).parse(rows)[0]?.n ?? 0;
+}
+
 const ArticleMatchSchema = z.array(
   z.object({
     id: z.string(),

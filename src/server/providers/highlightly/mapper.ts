@@ -7,6 +7,7 @@ import type {
   RoomSideStats,
   TeamSheet,
 } from "@/domain/match-room";
+import { isInPlay, type FetchedLiveMatch, type LastGoal, type LivePhase } from "@/domain/live";
 import { isSamePerson, knownName, type SourceName } from "./names";
 import type { RawBoxPlayer, RawBoxScore, RawEvent, RawLineupPlayer, RawLineupSide, RawMatchDetail } from "./schemas";
 
@@ -125,10 +126,16 @@ function mapEvents(raw: RawEvent[], people: Person[]): MatchRoomEvent[] {
     .sort((a, b) => a.minute - b.minute || (a.addedMinute ?? 0) - (b.addedMinute ?? 0));
 }
 
+/** "1 - 2" as numbers, home side first. Null when there is no score yet. */
+export function readScore(score: string | null | undefined): { home: number; away: number } | null {
+  const parts = /^(\d+) - (\d+)$/.exec(score ?? "");
+  return parts ? { home: Number(parts[1]), away: Number(parts[2]) } : null;
+}
+
 function goalsAddUp(events: MatchRoomEvent[], score: string, barcaIsHome: boolean): boolean {
-  const parts = /^(\d+) - (\d+)$/.exec(score);
+  const parts = readScore(score);
   if (!parts) return false;
-  const [home, away] = [Number(parts[1]), Number(parts[2])];
+  const { home, away } = parts;
   const count = (forBarca: boolean) =>
     events.filter((event) => GOAL_KINDS.includes(event.kind) && event.forBarca === forBarca).length;
   return count(true) === (barcaIsHome ? home : away) && count(false) === (barcaIsHome ? away : home);
@@ -207,5 +214,45 @@ export function mapMatchRoom(
     // Sent as "Hernandez Maeso, Francisco Jose".
     referee: match?.referee?.name?.trim().split(/,\s*/).reverse().join(" ") || null,
     stats: barcaStats && opponentStats ? { barca: barcaStats, opponent: opponentStats } : null,
+  };
+}
+
+/** Every state in Highlightly's documentation. One we do not know counts as "not started": nothing is shown. */
+const PHASES: Record<string, LivePhase> = {
+  "First half": "first-half",
+  "Half time": "half-time",
+  "Second half": "second-half",
+  "Extra time": "extra-time",
+  "Break time": "break",
+  Penalties: "penalties",
+  "In progress": "in-play",
+  Suspended: "paused",
+  Interrupted: "paused",
+  Finished: "finished",
+  "Finished after penalties": "finished",
+  "Finished after extra time": "finished",
+  Postponed: "called-off",
+  Cancelled: "called-off",
+  Abandoned: "called-off",
+  Awarded: "called-off",
+};
+
+export const readPhase = (state: string): LivePhase => PHASES[state] ?? "not-started";
+
+export function mapLiveMatch(match: RawMatchDetail, details: MatchRoomDetails): FetchedLiveMatch {
+  const phase = readPhase(match.state.description);
+  const score = readScore(match.state.score.current);
+  // `events` is null when the goals do not add up, so a scorer is never put against the wrong score.
+  const goal = details.events?.filter((event) => GOAL_KINDS.includes(event.kind)).at(-1);
+  const lastGoal: LastGoal | null = goal
+    ? { player: goal.player, minute: goal.minute, addedMinute: goal.addedMinute, forBarca: goal.forBarca }
+    : null;
+  return {
+    phase,
+    minute: isInPlay(phase) ? (match.state.clock ?? null) : null,
+    homeGoals: score?.home ?? null,
+    awayGoals: score?.away ?? null,
+    lastGoal,
+    details,
   };
 }

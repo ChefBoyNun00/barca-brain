@@ -1,5 +1,30 @@
 # 03 — Data Sources
 
+## What does what (23 Dec 2026)
+Everything a fan sees comes from our own database. These jobs fill it, and nothing else does.
+
+| What fans see | Where it comes from | Which job | When | Cost |
+|---|---|---|---|---|
+| League and European fixtures, results, tables, scorers, squad | football-data.org | `ingest.yml` → `npm run ingest` | Nightly, and five times on afternoons and evenings | Free |
+| Result and league table soon after a match | football-data.org | `matchday.yml` → `npm run after-match` | Every 15 min, only calls out when the table is behind | Free |
+| Copa del Rey and Super Cup matches | Highlightly | `ingest.yml` → `npm run match-details` | Nightly | Free, 100 requests a day |
+| Lineups, events, ratings, match numbers | Highlightly | same as above, and the live job | Nightly, and on match day | same 100 |
+| **Live score, minute, scorers** | Highlightly | `live-match.yml` → `npm run live` | Every 2 min during a match, about 60 requests | same 100 |
+| Match alerts: kick-off, lineups, goals, full time | our database | the live job; `npm run notify` as a backup | As they happen | Free |
+| News headlines and stories | Newspapers' own feeds, translated by Claude | `news.yml` → `npm run news` | Hourly, at most 8 stories a day | Claude credit |
+| News alerts | our database | `news.yml` → `npm run news-alerts` | Right after the news, at most 3 a day, 08:00 to 23:00 | Free |
+| Player photos | Wikimedia | the nightly ingest | Nightly | Free |
+
+The database's own timer (Supabase `pg_cron`) starts the live job and the news job, because
+GitHub's timer runs late. The live job starts 75 minutes before kick-off and ends at full time.
+
+### Highlightly
+- `https://soccer.highlightly.net`, key in `HIGHLIGHTLY_KEY`. One request (`/matches/{id}`) gives the
+  score, minute, goals, cards and numbers; `/lineups/{id}` is one more, asked only until teams are named.
+- If the day's requests run low, checks get further apart so the final whistle is never missed.
+- A live score older than 15 minutes is hidden, never shown as current. It never counts as a
+  result in season numbers. football-data.org's result replaces it as soon as that arrives.
+
 Researched Nov 2026. **Verify limits with a live key before building on them** — free tiers change.
 
 ## Primary: football-data.org
@@ -41,7 +66,7 @@ Verified with a live token on 2026-11-05 (see `09_DECISIONS_LOG.md`).
 | Squad | 1 |
 | **Total daily ingest** | **~6** — well inside 10/minute |
 
-Live polling (Phase 5) is not possible on free: scores are delayed. Live = paid tier.
+Live scores are not possible here on free: scores are delayed. They come from Highlightly, above.
 
 ## Alternative (not in use): API-Football (api-sports.io)
 - Base URL: `https://v3.football.api-sports.io`

@@ -6,6 +6,7 @@ import type {
   DomainScorer,
   DomainStanding,
 } from "@/domain/football";
+import type { FetchedLiveMatch } from "@/domain/live";
 import type { FetchedMatchRoom, MatchRoomDetails } from "@/domain/match-room";
 import type { FetchedMatchFacts, ListedMatch } from "@/domain/match-stats";
 
@@ -65,14 +66,27 @@ export interface MatchRoomProvider {
   getBarcaMatchRooms(): Promise<{ rooms: FetchedMatchRoom[]; warnings: string[] }>;
 }
 
+/** One of Barça's matches in a provider's season list, in the provider's own ids. */
+export type ListedBarcaMatch = {
+  externalId: string;
+  kickoffAt: Date;
+  barcaIsHome: boolean;
+  finished: boolean;
+  /** It will not be played on this date: postponed or cancelled. */
+  calledOff: boolean;
+  leagueId: string | null;
+  round: string | null;
+  opponent: { externalId: string; name: string };
+  homeGoals: number | null;
+  awayGoals: number | null;
+};
+
 /** Lineups, events and numbers for any one of Barça's matches. */
 export interface MatchDetailsProvider {
   name: string;
   /** Requests left today after the latest reply. Null before the first, or when not told. */
   requestsLeft(): number | null;
-  listBarcaMatches(
-    season: number,
-  ): Promise<{ externalId: string; kickoffAt: Date; barcaIsHome: boolean; finished: boolean }[]>;
+  listBarcaMatches(season: number): Promise<ListedBarcaMatch[]>;
   /**
    * Null when an upcoming match has no announced teams yet. `barcaNames` are the names to show
    * for our players. Sections that could not be read come back as null and are named in `warnings`.
@@ -81,6 +95,14 @@ export interface MatchDetailsProvider {
     match: { externalId: string; played: boolean; barcaNames: readonly string[] },
     warnings: string[],
   ): Promise<MatchRoomDetails | null>;
+  /**
+   * The match as it stands now, for one request. The team sheets cost one more, only until both
+   * are known: they are kept for the rest of this run.
+   */
+  getLiveMatch(
+    match: { externalId: string; barcaNames: readonly string[] },
+    warnings: string[],
+  ): Promise<FetchedLiveMatch>;
 }
 
 /** Match reports (team and player numbers, shots, passing) and head-to-heads, for any team. */

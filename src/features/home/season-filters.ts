@@ -1,4 +1,4 @@
-import { DOMESTIC_CUP_NAME } from "@/config/football";
+import { DOMESTIC_CUP_NAME, SUPER_CUP_NAME } from "@/config/football";
 import type { SeasonMatch } from "@/domain/home";
 
 export type SeasonFilter = {
@@ -14,7 +14,7 @@ export const SEASON_FILTERS: SeasonFilter[] = [
   {
     id: "europe",
     label: "Europe",
-    includes: (match) => !match.isLeague && match.competition !== DOMESTIC_CUP_NAME,
+    includes: (match) => !match.isLeague && match.competition !== DOMESTIC_CUP_NAME && match.competition !== SUPER_CUP_NAME,
   },
   { id: "home", label: "Home", includes: (match) => match.isHome },
   { id: "away", label: "Away", includes: (match) => !match.isHome },

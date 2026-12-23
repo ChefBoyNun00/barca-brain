@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { PERSON_NAMES_HE } from "@/config/names-he";
 import type { SeasonMatch } from "@/domain/home";
 import { listSubscriptions, saveSubscription } from "@/server/db/queries/push-subscriptions";
 import { alertMessage } from "@/server/push/alert-text";
@@ -65,6 +66,27 @@ describe("alert wording", () => {
     expect(away.body).toBe("RCD Espanyol de Barcelona 1–2 Barça");
     expect(away.url).toBe("/matches/00000000-0000-0000-0000-0000000000a1");
     expect(alertMessage("kickoff", match(), "he").title).not.toBe(home.title);
+  });
+
+  it("names a scorer in the reader's letters, or not at all", () => {
+    const goal = (player: string) =>
+      match({
+        status: "live",
+        live: {
+          phase: "second-half",
+          minute: 66,
+          goalsFor: 1,
+          goalsAgainst: 0,
+          lastGoal: { player, minute: 66, addedMinute: null, forBarca: true },
+          updatedAt: now,
+        },
+      });
+    expect(alertMessage("goal", goal("Lamine Yamal"), "he").body).toContain(PERSON_NAMES_HE["Lamine Yamal"]?.full);
+    expect(alertMessage("goal", goal("Lamine Yamal"), "en").body).toContain("Lamine Yamal 66′");
+    // No Hebrew name known: the score alone, never English letters in a Hebrew alert.
+    const unknown = alertMessage("goal", goal("Some Newcomer"), "he");
+    expect(unknown.body).not.toContain("Newcomer");
+    expect(unknown.body).toContain("0–1"); // Barça on the right, so its goal is on the right too.
   });
 });
 

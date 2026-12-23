@@ -112,3 +112,12 @@ The sender job runs as the ingest login. Alerts are a kick-off reminder and the 
 only: the free football feed has no goals or lineups, and scores arrive after the 15-minute refresh.
 Rejected: giving the web app a general write login; a caching service worker (it could serve stale pages).
 Revisit: when a feed with live events is added (then goal alerts become possible).
+
+**2026-12-23 · Live scores and goal alerts on Highlightly's free plan**
+Why: Daniel wants live matches without another bill. One request carries score, minute, goals and
+numbers, so a check every two minutes is about 60 of the free 100 a day. One long GitHub run follows
+the match, started by the database's timer. Live scores sit in their own table (`live_matches`), so
+a wrong or stale reading can never change a stored league result.
+Cost of that choice: up to about two minutes behind the pitch, plus the feed's own delay.
+Rejected: API-Football Pro ($19 a month); FotMob (it refuses us, and we do not work around that).
+Revisit: if fans say two minutes is too slow. Highlightly's paid plan only changes a number in `src/config/live.ts`.

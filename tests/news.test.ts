@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { NEWS_STYLE_SINCE, type NewsFeed } from "@/config/news";
+import { NEWS_STORIES_PER_DAY, NEWS_STYLE_SINCE, type NewsFeed } from "@/config/news";
 import type { NewsArticle } from "@/domain/news";
 import {
   attachWriteups,
@@ -595,6 +595,19 @@ describe("the news job", () => {
       // Asked again, the next story comes, not the same one.
       expect((await runNewsPick(deps)).topics).toEqual(["other-news"]);
       expect((await runNewsPick(deps)).storiesWritten).toBe(0);
+    });
+
+    it("stops writing for the day at the limit, and still reads the headlines", async () => {
+      const ai = fakeAi({ translate: async (batch) => batch.map((article) => translation(article.id, { topic: "raphinha-renews" })) });
+      await created.pg.query(
+        `insert into news_stories (topic, headline, standfirst, body, certainty, article_count, latest_article_at, written_at)
+         select 'old-' || n, 'h', 's', '{b}', 'news', 1, now(), now() from generate_series(1, $1::int) n`,
+        [NEWS_STORIES_PER_DAY],
+      );
+      const result = await runNewsPick({ db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now });
+      expect(result).toMatchObject({ status: "success", storiesWritten: 0 });
+      const { rows } = await created.pg.query("select 1 from news_articles where translated_at is not null");
+      expect(rows.length).toBeGreaterThan(0);
     });
 
     it("splits what was typed into at most six lowercase words", () => {

@@ -26,7 +26,7 @@ function match(over: Partial<SeasonMatch>): SeasonMatch {
 describe("which alerts are due", () => {
   it("sends the reminder inside the last hour before kick-off", () => {
     expect(dueAlerts([match({ kickoffAt: minutes(45) })], new Set(), now)).toEqual([
-      { match: expect.objectContaining({ id: "m1" }), kind: "kickoff" },
+      { match: expect.objectContaining({ id: "m1" }), kind: "kickoff", detail: "" },
     ]);
   });
 

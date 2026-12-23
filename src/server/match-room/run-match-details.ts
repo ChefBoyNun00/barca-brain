@@ -52,6 +52,8 @@ export async function runMatchDetails(deps: {
   scope: TeamScope;
   now?: Date;
   maxMatches?: number;
+  /** The season list, when the caller already asked for it: saves two requests. */
+  listed?: Awaited<ReturnType<MatchDetailsProvider["listBarcaMatches"]>>;
 }): Promise<MatchDetailsResult> {
   const { database, provider, scope, now = new Date(), maxMatches = MATCH_DETAILS_MAX_PER_RUN } = deps;
   const saved: MatchDetailsResult["saved"] = [];
@@ -72,7 +74,7 @@ export async function runMatchDetails(deps: {
 
   let listed: Awaited<ReturnType<MatchDetailsProvider["listBarcaMatches"]>>;
   try {
-    listed = await provider.listBarcaMatches(scope.season);
+    listed = deps.listed ?? (await provider.listBarcaMatches(scope.season));
   } catch (error) {
     return { status: "failed", saved, warnings, requestsLeft: provider.requestsLeft(), error: messageOf(error) };
   }

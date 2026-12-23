@@ -7,6 +7,9 @@ import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
 import { BACKDROPS } from "@/config/moments";
 import { describeMatch } from "@/features/home/season-story";
+import { LiveRefresh } from "@/features/live/LiveRefresh";
+import { LiveScore } from "@/features/live/LiveScore";
+import { hasMatchToWatch } from "@/features/live/watch-window";
 import { getMatchRoomData } from "@/features/match-room/get-match-room-data";
 import { MatchRoomView } from "@/features/match-room/MatchRoomView";
 import { roomToShow } from "@/features/match-room/room-to-show";
@@ -41,9 +44,14 @@ async function Detail({ params }: Props) {
   const now = new Date();
   return (
     <>
-      <div className="share-match">
-        <MatchCard match={data.match} index={0} showShare={false} />
-      </div>
+      {hasMatchToWatch([data.match], now) && <LiveRefresh shown={data.match.live?.updatedAt} />}
+      {data.match.live ? (
+        <LiveScore match={data.match} />
+      ) : (
+        <div className="share-match">
+          <MatchCard match={data.match} index={0} showShare={false} />
+        </div>
+      )}
       <MatchRoomView
         match={data.match}
         room={roomToShow(data.room, data.match, now)}

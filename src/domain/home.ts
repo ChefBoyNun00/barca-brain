@@ -1,3 +1,5 @@
+import type { LiveScore } from "./live";
+
 // What the home page shows, independent of the database and any provider.
 // Matches are told from Barça's side: goalsFor is always Barça's goals.
 
@@ -18,6 +20,8 @@ export type SeasonMatch = {
   goalsAgainst: number | null;
   halfTimeFor: number | null;
   halfTimeAgainst: number | null;
+  /** Only while the match is being played. The goals above stay empty until it is over. */
+  live?: LiveScore;
 };
 
 export type HomeStanding = {

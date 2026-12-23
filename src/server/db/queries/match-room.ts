@@ -87,6 +87,8 @@ const DetailsSchema = z.object({
 
 const RowSchema = z.object({ provider: z.string(), details: z.unknown(), updated_at: z.coerce.date() });
 
+export const parseRoomDetails = (value: unknown) => DetailsSchema.safeParse(value);
+
 /** The room for one fixture, or null when there is none yet or it cannot be read. */
 export async function getMatchRoom(db: Db, fixtureId: string): Promise<MatchRoom | null> {
   const { rows } = await db.query(
@@ -95,7 +97,7 @@ export async function getMatchRoom(db: Db, fixtureId: string): Promise<MatchRoom
   );
   const row = z.array(RowSchema).parse(rows)[0];
   if (!row) return null;
-  const details = DetailsSchema.safeParse(row.details);
+  const details = parseRoomDetails(row.details);
   if (!details.success) {
     console.error(`Match room for fixture ${fixtureId} has an unexpected shape`);
     return null;

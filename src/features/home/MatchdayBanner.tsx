@@ -6,6 +6,7 @@ import { BARCA_CREST_URL } from "@/config/display";
 import { T, useLanguage, useT } from "@/i18n/language";
 import { formatScore } from "@/i18n/numbers";
 import { displayCompetition, displayTeam, formatKickoff } from "./format";
+import { LiveClock } from "../live/LiveScore";
 import { MatchClock } from "./MatchClock";
 import type { MatchdayState } from "./matchday";
 import { describeOutcome, getMatchOutcome } from "./season-story";
@@ -28,6 +29,7 @@ export function MatchdayBanner({ state, now }: { state: MatchdayState; now: Date
     ? t("common.versus", { home: barca, away: opponent })
     : t("common.versus", { home: opponent, away: barca });
   const outcome = getMatchOutcome(match);
+  const { goalsFor, goalsAgainst } = match.live ?? match;
   const labelKey = isClasico
     ? "matchday.clasico"
     : kind === "fulltime"
@@ -55,7 +57,7 @@ export function MatchdayBanner({ state, now }: { state: MatchdayState; now: Date
           {kind === "live" && (
             <>
               {" · "}
-              <T k="matchday.inPlay" />
+              {match.live ? <LiveClock live={match.live} /> : <T k="matchday.inPlay" />}
             </>
           )}
         </p>
@@ -63,12 +65,12 @@ export function MatchdayBanner({ state, now }: { state: MatchdayState; now: Date
         <div className="matchday-teams">
           <Crest url={left} />
           <p className="matchday-versus">
-            {kind === "fulltime" && outcome ? (
+            {match.live || (kind === "fulltime" && outcome) ? (
               <>
                 <span className="matchday-score">
                   {match.isHome
-                    ? formatScore(language, match.goalsFor, match.goalsAgainst)
-                    : formatScore(language, match.goalsAgainst, match.goalsFor)}
+                    ? formatScore(language, goalsFor, goalsAgainst)
+                    : formatScore(language, goalsAgainst, goalsFor)}
                 </span>
                 <span className="matchday-names">{names}</span>
               </>
@@ -87,7 +89,7 @@ export function MatchdayBanner({ state, now }: { state: MatchdayState; now: Date
               <MatchClock kickoffAt={match.kickoffAt} serverNow={now} />
             </>
           )}
-          {kind === "live" && t("matchday.liveNote")}
+          {kind === "live" && t(match.live ? "live.note" : "matchday.liveNote")}
           {kind === "fulltime" && outcome && `${describeOutcome(outcome, language)} · ${venue}`}
         </p>
 

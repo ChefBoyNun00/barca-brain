@@ -14,6 +14,7 @@ import {
   NEWS_PICK_STORIES,
   NEWS_READ_FIRST,
   NEWS_RECENT_TOPICS_LIMIT,
+  NEWS_STORIES_PER_DAY,
   NEWS_STORIES_PER_RUN,
   NEWS_STYLE_SINCE,
   NEWS_STORY_SOURCES_LIMIT,
@@ -26,6 +27,7 @@ import {
 import type { Db } from "@/server/db/client";
 import {
   copyHebrewOriginals,
+  countStoriesWrittenToday,
   deleteOldNews,
   deleteNewsFrom,
   getArticlesMatching,
@@ -448,7 +450,11 @@ export async function runNewsPick({
   const pending = await getUntranslatedArticles(db, NEWS_MAX_AGE_DAYS, NEWS_PICK_ARTICLES, NEWS_READ_FIRST);
   const { translated, errors } = await translateNew(db, ai, pending);
   if (translated > 0) await mergeSameStories(db, ai);
-  const topics = await getTopicsToWrite(db, NEWS_MAX_AGE_DAYS, NEWS_PICK_STORIES, NEWS_STYLE_SINCE);
+  const room = NEWS_STORIES_PER_DAY - (await countStoriesWrittenToday(db));
+  const topics =
+    room > 0
+      ? await getTopicsToWrite(db, NEWS_MAX_AGE_DAYS, Math.min(room, NEWS_PICK_STORIES), NEWS_STYLE_SINCE)
+      : [];
   const stories = await writeStories(db, ai, topics);
   const hebrew = await writeHebrew(db, ai);
   hebrew.stories += stories.inHebrew;

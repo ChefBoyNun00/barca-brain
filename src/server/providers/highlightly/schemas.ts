@@ -11,7 +11,12 @@ export const MatchListSchema = z.object({
       date: z.coerce.date(),
       homeTeam: TeamRefSchema,
       awayTeam: TeamRefSchema,
-      state: z.object({ description: z.string() }),
+      round: z.string().nullish(),
+      league: z.object({ id: z.number(), name: z.string() }).nullish(),
+      state: z.object({
+        description: z.string(),
+        score: z.object({ current: z.string().nullish() }).nullish(),
+      }),
     }),
   ),
 });
@@ -35,6 +40,8 @@ export const MatchDetailSchema = z
       awayTeam: TeamRefSchema,
       state: z.object({
         description: z.string(),
+        /** The minute being played. */
+        clock: z.number().nullish(),
         score: z.object({ current: z.string().nullable() }),
       }),
       events: z.array(EventSchema).nullish(),

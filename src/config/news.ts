@@ -637,3 +637,8 @@ export const PLAYER_STORIES_LIMIT = 3;
 /** "Run workflow" with an empty topic box: how many fresh articles are read, and stories written. */
 export const NEWS_PICK_ARTICLES = 15;
 export const NEWS_PICK_STORIES = 1;
+/**
+ * The hourly run stops writing stories at this many in 24 hours; headlines still come in. A story
+ * asked for by typing words is never held back by it.
+ */
+export const NEWS_STORIES_PER_DAY = 8;

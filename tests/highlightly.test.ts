@@ -58,6 +58,12 @@ describe("a Highlightly match", () => {
       kickoffAt: new Date("2026-11-08T20:00:00Z"),
       barcaIsHome: false,
       finished: true,
+      calledOff: false,
+      leagueId: "119924",
+      round: "Regular Season - 12",
+      opponent: { externalId: "451814", name: "Atlético Madrid" },
+      homeGoals: 1,
+      awayGoals: 2,
     });
     expect(list.find((match) => match.externalId === "1336492029")?.barcaIsHome).toBe(true);
     expect(list.find((match) => match.externalId === "1336516708")?.finished).toBe(false);

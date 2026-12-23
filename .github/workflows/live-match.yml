@@ -1,0 +1,36 @@
+name: Live match
+
+on:
+  # Started by the database's own timer (migration match_timer), every 10 minutes from 75 minutes
+  # before kick-off until the match is over. GitHub's own schedule is too unreliable for this.
+  workflow_dispatch: # also adds a "Run workflow" button for manual runs
+
+# One run follows the whole match. The timer's next start waits here, and takes over if it dies.
+concurrency:
+  group: live-match
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  live-match:
+    runs-on: ubuntu-latest
+    # From 75 minutes before kick-off to extra time and penalties.
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Scripts are skipped so the Supabase CLI binary is not downloaded: this job does not need it.
+      - run: npm ci --ignore-scripts
+      - run: npm run live
+        env:
+          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}

@@ -15,11 +15,13 @@ export function matchSides(match: SeasonMatch, language: Language, names: Names)
     name: match.opponent ? displayTeam(match.opponent.name, language) : names.tbd,
     logoUrl: match.opponent?.logoUrl ?? null,
   };
-  const scored = match.goalsFor !== null && match.goalsAgainst !== null;
+  // While it is being played the score is the live one; afterwards the result.
+  const { goalsFor, goalsAgainst } = match.live ?? match;
+  const scored = goalsFor !== null && goalsAgainst !== null;
   const [left, right] = match.isHome ? [barca, opponent] : [opponent, barca];
   const [leftGoals, rightGoals] = match.isHome
-    ? [match.goalsFor, match.goalsAgainst]
-    : [match.goalsAgainst, match.goalsFor];
+    ? [goalsFor, goalsAgainst]
+    : [goalsAgainst, goalsFor];
   return {
     left,
     right,

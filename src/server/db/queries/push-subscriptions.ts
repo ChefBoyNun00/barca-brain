@@ -47,17 +47,17 @@ export async function listSubscriptions(db: Db): Promise<PushSubscriptionRow[]> 
 }
 
 export async function sentAlertKeys(db: Db): Promise<Set<string>> {
-  const { rows } = await db.query(`select fixture_id, kind from sent_alerts`);
-  const parsed = z.array(z.object({ fixture_id: z.string(), kind: z.enum(ALERT_KINDS) })).parse(rows);
-  return new Set(parsed.map((row) => `${row.fixture_id}:${row.kind}`));
+  const { rows } = await db.query(`select fixture_id, kind, detail from sent_alerts`);
+  const parsed = z.array(z.object({ fixture_id: z.string(), kind: z.enum(ALERT_KINDS), detail: z.string() })).parse(rows);
+  return new Set(parsed.map((row) => `${row.fixture_id}:${row.kind}:${row.detail}`));
 }
 
 /** True if this call claimed the alert. False means another run already did, so skip it. */
-export async function claimAlert(db: Db, fixtureId: string, kind: AlertKind): Promise<boolean> {
+export async function claimAlert(db: Db, fixtureId: string, kind: AlertKind, detail = ""): Promise<boolean> {
   const { rows } = await db.query(
-    `insert into sent_alerts (fixture_id, kind) values ($1, $2)
+    `insert into sent_alerts (fixture_id, kind, detail) values ($1, $2, $3)
      on conflict do nothing returning fixture_id`,
-    [fixtureId, kind],
+    [fixtureId, kind, detail],
   );
   return rows.length === 1;
 }

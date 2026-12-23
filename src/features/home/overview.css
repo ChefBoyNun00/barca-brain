@@ -1603,3 +1603,10 @@
 .ns-sources a:hover {
   color: var(--ov-text);
 }
+
+/* The match-day band is gold or two-coloured, so its buttons take the band's own text colour. */
+:root .ov-page .matchday .matchday-link {
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+}

@@ -1,0 +1,83 @@
+/* The score of a match being played. Uses the shared card and its colours. */
+.lv {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.lv-top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.lv-badge {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  font-weight: 700;
+  background: var(--ov-grana);
+  border-radius: 999px;
+}
+
+.lv-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: currentColor;
+  border-radius: 50%;
+  animation: lvPulse 1.4s ease-in-out infinite;
+}
+
+.lv-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+}
+
+.lv-team {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lv-team img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+}
+
+.lv-score {
+  font-size: clamp(2.25rem, 11vw, 3.25rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lv-goal {
+  font-size: 0.95rem;
+}
+
+.lv-note {
+  font-size: 0.8rem;
+  color: var(--ov-muted);
+}
+
+@keyframes lvPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-dot {
+    animation: none;
+  }
+}

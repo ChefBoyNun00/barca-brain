@@ -8,6 +8,7 @@ export const CURRENT_SEASON = 2026;
 
 /** The domestic cup, as stored in the competitions table. It is not a European match. */
 export const DOMESTIC_CUP_NAME = "Copa del Rey";
+export const SUPER_CUP_NAME = "Supercopa de España";
 
 export const API_FOOTBALL = {
   baseUrl: "https://v3.football.api-sports.io",

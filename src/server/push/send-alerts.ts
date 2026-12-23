@@ -1,4 +1,5 @@
 import type { SeasonMatch } from "@/domain/home";
+import type { Language } from "@/i18n/dictionary";
 import type { Db } from "@/server/db/client";
 import {
   claimAlert,
@@ -25,22 +26,40 @@ export async function runAlerts(args: {
   matches: readonly SeasonMatch[];
   send: SendPush;
   now: Date;
+  lineupsOut?: ReadonlySet<string>;
 }): Promise<AlertRunSummary> {
-  const { db, matches, send, now } = args;
+  const { db, matches, send, now, lineupsOut } = args;
   const summary: AlertRunSummary = { due: 0, sent: 0, gone: 0, failed: 0 };
 
-  const due = dueAlerts(matches, await sentAlertKeys(db), now);
+  const due = dueAlerts(matches, await sentAlertKeys(db), now, lineupsOut);
   if (due.length === 0) return summary;
   const subscriptions = await listSubscriptions(db);
 
-  for (const { match, kind } of due) {
-    if (!(await claimAlert(db, match.id, kind))) continue;
+  for (const { match, kind, detail } of due) {
+    if (!(await claimAlert(db, match.id, kind, detail))) continue;
     summary.due += 1;
-    for (const subscription of subscriptions) {
-      const outcome = await send(subscription, alertMessage(kind, match, subscription.language));
-      summary[outcome === "sent" ? "sent" : outcome] += 1;
-      if (outcome === "gone") await removeSubscription(db, subscription.endpoint);
-    }
+    await sendToAll(db, subscriptions, send, summary, (language) => alertMessage(kind, match, language));
   }
   return summary;
+}
+
+/** At most this many sends at once: a goal reaches everyone quickly without flooding the push services. */
+const SENDS_AT_ONCE = 20;
+
+export async function sendToAll(
+  db: Db,
+  subscriptions: readonly PushSubscriptionRow[],
+  send: SendPush,
+  summary: AlertRunSummary,
+  messageFor: (language: Language) => AlertMessage,
+): Promise<void> {
+  for (let start = 0; start < subscriptions.length; start += SENDS_AT_ONCE) {
+    await Promise.all(
+      subscriptions.slice(start, start + SENDS_AT_ONCE).map(async (subscription) => {
+        const outcome = await send(subscription, messageFor(subscription.language));
+        summary[outcome] += 1;
+        if (outcome === "gone") await removeSubscription(db, subscription.endpoint);
+      }),
+    );
+  }
 }
