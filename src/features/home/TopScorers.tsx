@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { DuoPhoto } from "@/components/DuoPhoto";
 import type { SquadPlayer } from "@/domain/home";
 import { useT } from "@/i18n/language";
+import { getJersey } from "../squad/jersey-data";
+import { ShirtBack } from "../squad/ShirtBack";
 import { getPlayerTotals } from "../squad/squad-stats";
 import { HomeCard } from "./HomeCard";
 
 const LEADERS = 3;
 
-/** The three leading scorers, every competition, with their photos. */
+/** The three leading scorers, every competition, each beside their own shirt. */
 export function TopScorers({ squad }: { squad: SquadPlayer[] }) {
   const t = useT();
   const leaders = squad
@@ -21,14 +22,16 @@ export function TopScorers({ squad }: { squad: SquadPlayer[] }) {
 
   return (
     <HomeCard id="ov-scorers" title={t("stats.scorers")} more={{ href: "/squad", label: "nav.squad" }}>
-      <ol className="ov-leaders">
-        {leaders.map(({ player, goals }, index) => (
+      <ol className="ts">
+        {leaders.map(({ player, goals }) => (
           <li key={player.id}>
-            <Link href="/squad" className="ov-leader" data-lead={index === 0 || undefined}>
-              <span className="ov-leader-rank">{index + 1}</span>
-              <DuoPhoto player={player} sizes={index === 0 ? "72px" : "44px"} className="ov-leader-photo" />
-              <bdi className="ov-leader-name">{player.name}</bdi>
-              <span className="ov-leader-value">{goals}</span>
+            <Link href={`/squad/${player.id}`} className="ts-player">
+              <ShirtBack jersey={getJersey(player)} keeper={player.position === "GK"} className="ts-shirt" />
+              <span className="ts-goals">
+                {goals}
+                <small>{t("player.goals")}</small>
+              </span>
+              <bdi className="ts-name">{player.name}</bdi>
             </Link>
           </li>
         ))}

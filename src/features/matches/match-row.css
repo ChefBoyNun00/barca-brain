@@ -1,0 +1,94 @@
+/* One match as a line in a list (MatchRow.tsx): on Matches, and under the woven shirt on Table. */
+
+.mr {
+  display: grid;
+  grid-template-areas:
+    "when when when"
+    "left mark right";
+  grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+  margin-inline: -1rem;
+  padding: 0.75rem 1rem 0.875rem;
+  color: var(--ov-text);
+  text-decoration: none;
+  border-top: 1px solid var(--ov-line);
+  transition: background-color 150ms ease;
+}
+
+.mr:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+
+.mr:active {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.mr:last-child {
+  margin-bottom: -1rem;
+}
+
+.mr[data-next] {
+  background: linear-gradient(90deg, rgb(0 77 152 / 0.42), rgb(165 0 68 / 0.36));
+}
+
+.mr[data-target] {
+  background: rgb(237 187 0 / 0.16);
+}
+
+.mr-when {
+  display: flex;
+  grid-area: when;
+  gap: 0.5rem;
+  justify-content: center;
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+}
+
+.mr[data-next] .mr-when {
+  color: var(--ov-text);
+}
+
+.mr-when b {
+  color: var(--ov-text);
+  font-weight: 600;
+}
+
+/* Both crests stand against the score; the names run outwards from them. */
+.mr-team {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mr-mark ~ .mr-team {
+  flex-direction: row-reverse;
+}
+
+.mr-team img,
+.mr-team .ov-crest-blank {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.mr-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.mr-mark {
+  justify-self: center;
+  min-width: 3.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}

@@ -13,6 +13,11 @@ import { runAlerts } from "@/server/push/send-alerts";
 import { createSenderFromEnv } from "@/server/push/sender-from-env";
 
 async function main(): Promise<void> {
+  // The timer starts this every few minutes on match day: without a key, say so once per run rather
+  // than sending a failure email each time.
+  if (!process.env.HIGHLIGHTLY_KEY) {
+    return console.warn("::warning::HIGHLIGHTLY_KEY is not set, so there are no live scores.");
+  }
   const { DATABASE_URL_INGEST } = getEnvVars(["DATABASE_URL_INGEST"]);
   const provider = createHighlightlyProvider();
   const send = createSenderFromEnv();

@@ -94,11 +94,11 @@ export function MatchdayBanner({ state, now }: { state: MatchdayState; now: Date
         </p>
 
         <div className="matchday-links">
-          <Link href={`/matches/${match.id}`} className="chip chip-action matchday-link">
+          <Link href={`/matches/${match.id}`} className="ov-btn matchday-link">
             {t("match.room")}
           </Link>
           {isClasico && (
-            <Link href="/news" className="chip chip-action matchday-link">
+            <Link href="/news" className="ov-btn matchday-link">
               {t("matchday.papers")} {t("arrow.forward")}
             </Link>
           )}

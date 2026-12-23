@@ -1,0 +1,139 @@
+/* The photo wall that closes home (ClubMoments.tsx). The photos carry it: no shade, no words on top. */
+
+.cm {
+  margin-top: 3rem;
+}
+
+.cm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.125rem;
+}
+
+.cm-title {
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 9.4vw, 4rem);
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+.cm-wall {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 1rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: 1rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.cm-wall::-webkit-scrollbar {
+  display: none;
+}
+
+.cm-item {
+  flex: 0 0 min(70vw, 18rem);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* The first is wide enough to keep Iniesta, Messi and Puyol all in frame. */
+.cm-item:first-child {
+  flex-basis: min(88vw, 24rem);
+}
+
+.cm-link {
+  display: block;
+  color: var(--ivory);
+  text-decoration: none;
+}
+
+.cm-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 22rem;
+  background: var(--ov-card);
+  border-radius: 1rem;
+}
+
+.cm-photo img {
+  object-fit: cover;
+  transition: scale 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cm-caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.25rem 0;
+}
+
+.cm-year {
+  color: var(--barca-gold);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+.cm-text {
+  color: rgb(244 239 230 / 0.82);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cm-link:hover .cm-photo img {
+    scale: 1.04;
+  }
+}
+
+@media (min-width: 900px) {
+  .cm {
+    margin-top: 5rem;
+  }
+
+  .cm-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  /* One big photo and four around it. */
+  .cm-wall {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1.5rem 1rem;
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .cm-item:first-child {
+    display: grid;
+    grid-row: span 2;
+  }
+
+  .cm-item:first-child .cm-link {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cm-item:first-child .cm-photo {
+    flex: 1;
+    height: auto;
+  }
+
+  .cm-item:not(:first-child) .cm-photo {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}

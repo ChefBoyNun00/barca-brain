@@ -1,0 +1,197 @@
+/* The Squad page: shirt tiles by position (SquadGrid.tsx) and the two top-five lists (SquadLeaders.tsx). */
+
+.sq-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sq-group {
+  margin-top: 1.5rem;
+}
+
+.sq-bar + .sq-group {
+  margin-top: 1rem;
+}
+
+.sq-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.125rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Players the data gives no position: last, under a line rather than a heading. */
+.sq-group + .sq-group:not(:has(.ov-title)) {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ov-line);
+}
+
+.sq-group .ov-title + .sq-grid {
+  margin-top: 0.75rem;
+}
+
+.sq-tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  color: var(--ov-text);
+  text-decoration: none;
+}
+
+.sq-cloth {
+  position: relative;
+  display: block;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sq-shirt {
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+}
+
+.sq-tile:hover .sq-cloth {
+  transform: translateY(-3px);
+}
+
+.sq-tile:active .sq-cloth {
+  transform: scale(0.97);
+}
+
+.sq-tile:focus-visible {
+  outline: 2px solid var(--barca-gold);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+}
+
+/* Given name light, family name bold, the way the club writes its team sheet. */
+.sq-name {
+  display: block;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.sq-name :is(span, b) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sq-name span {
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+}
+
+.sq-name b {
+  font-weight: 700;
+}
+
+.sq-figure {
+  margin-top: -0.25rem;
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La Masia's M, low in the corner of the shirt so it never covers the name. */
+.sq-masia {
+  position: absolute;
+  inset-block-end: 0.375rem;
+  inset-inline-end: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--night);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--barca-gold);
+  border-radius: 50%;
+}
+
+@media (min-width: 640px) {
+  .sq-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  .sq-name {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .sq-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ---- Top scorers and assists ---- */
+
+.sl {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl a {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  color: var(--ov-text);
+  text-decoration: none;
+  border-top: 1px solid var(--ov-line);
+}
+
+.sl li:first-child a {
+  border-top: 0;
+}
+
+.sl a:hover .sl-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.sl a:focus-visible {
+  outline: 2px solid var(--barca-gold);
+  outline-offset: 2px;
+}
+
+/* The shirt number on the club's two halves, the same tile as the league figures on Home. */
+.sl-number {
+  display: grid;
+  place-items: center;
+  height: 2.25rem;
+  color: var(--barca-gold);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--ov-blau) 50%, var(--ov-grana) 50%);
+  border-radius: 0.5rem;
+}
+
+.sl-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-value {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

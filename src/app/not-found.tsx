@@ -26,10 +26,10 @@ export default function NotFound() {
             <T k="lost.note" />
           </p>
           <div className="lost-actions">
-            <Link href="/" className="btn-primary">
+            <Link href="/" className="ov-btn" data-primary>
               <T k="lost.home" />
             </Link>
-            <Link href="/matches" className="chip chip-action">
+            <Link href="/matches" className="ov-btn">
               <T k="lost.matches" />
             </Link>
           </div>

@@ -1,42 +1,42 @@
 import { describe, expect, it } from "vitest";
 import type { SquadPlayer } from "@/domain/home";
-import { crestFinder, matchPhotos, slug } from "@/features/insights/faces";
+import { crestFinder, matchPlayers, slug } from "@/features/insights/faces";
 import { spreadPlayers } from "@/features/insights/pitch";
 
-const player = (name: string, photo: string | null): SquadPlayer => ({
+const player = (name: string): SquadPlayer => ({
   id: name,
   name,
   position: null,
   birthDate: null,
   nationality: null,
-  photo: photo ? { url: photo, credit: null, license: "CC BY-SA 4.0", pageUrl: "https://commons.wikimedia.org" } : null,
+  photo: null,
   stats: [],
 });
 
-describe("matchPhotos", () => {
+describe("matchPlayers", () => {
   const squad = [
-    player("Álex Balde", "balde.jpg"),
-    player("Pablo Gavira", "gavi.jpg"),
-    player("Eric García", "eric.jpg"),
-    player("Joan García", "joan.jpg"),
-    player("Pedri", "pedri.jpg"),
-    player("Xavi Espart", null),
+    player("Álex Balde"),
+    player("Pablo Gavira"),
+    player("Eric García"),
+    player("Joan García"),
+    player("Pedri"),
+    player("Xavi Espart"),
   ];
 
   it("matches FotMob's spelling of a name to the squad's", () => {
-    const photos = matchPhotos(["Pedri", "Alejandro Balde", "Gavi", "Eric Garcia"], squad);
-    expect(photos.get("Pedri")).toBe("pedri.jpg");
-    expect(photos.get("Alejandro Balde")).toBe("balde.jpg");
-    expect(photos.get("Gavi")).toBe("gavi.jpg");
-    expect(photos.get("Eric Garcia")).toBe("eric.jpg");
+    const players = matchPlayers(["Pedri", "Alejandro Balde", "Gavi", "Eric Garcia"], squad);
+    expect(players.get("Pedri")?.name).toBe("Pedri");
+    expect(players.get("Alejandro Balde")?.name).toBe("Álex Balde");
+    expect(players.get("Gavi")?.name).toBe("Pablo Gavira");
+    expect(players.get("Eric Garcia")?.name).toBe("Eric García");
   });
 
   it("does not guess between two players with one surname", () => {
-    expect(matchPhotos(["Marc García"], squad).has("Marc García")).toBe(false);
+    expect(matchPlayers(["Marc García"], squad).has("Marc García")).toBe(false);
   });
 
-  it("leaves out players with no free photo", () => {
-    expect(matchPhotos(["Xavi Espart", "Somebody Else"], squad).size).toBe(0);
+  it("leaves out names that are not in the squad", () => {
+    expect(matchPlayers(["Somebody Else"], squad).size).toBe(0);
   });
 });
 

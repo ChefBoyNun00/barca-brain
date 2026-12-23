@@ -19,8 +19,8 @@
   /* Reading surfaces: stone like a stadium concourse, paper for cards. */
   --stone: #ebe6dc;
   --paper: #f6f2ea;
-  --night: #0b0a16;
-  --night-2: #13111f;
+  --night: #070c20;
+  --night-2: #0d1430;
   --ivory: #f4efe6;
   --gold-soft: #cfa64e;
   --line-warm: rgba(21, 18, 28, 0.12);
@@ -463,19 +463,16 @@ body {
   place-content: center;
   min-height: 100lvh;
   padding-bottom: var(--hdr-h);
-}
-
-.page-loader[data-tone="night"] {
   background: var(--night);
   /* Out to the window's edges on pages with a centred column, but never up over the title. */
   box-shadow: 0 0 0 100vmax var(--night);
   clip-path: inset(0 -100vmax -4rem);
 }
 
-/* The photo behind the crest, 680 by 1209. Its subject is at the bottom, so its bottom edge stands on
-   the bottom of what can be seen (above the phone's tab bar), however tall the loader is. It melts into
-   the night at the edges. Until it arrives, it is plain night. */
-.page-loader[data-tone="night"] {
+/* The photo behind the crest, 680 by 1209. Its bottom edge stands on the bottom of what can be seen
+   (above the phone's tab bar), however tall the loader is. It melts into the night at the edges.
+   Until it arrives, it is plain night. */
+.page-loader {
   --photo-end: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom));
   --photo-w: max(100vw, var(--photo-end) * 680 / 1209);
   background-image:
@@ -490,25 +487,24 @@ body {
   background-repeat: no-repeat;
 }
 
-/* A wide screen would blow the photo up until the crest sat on the player: there it stands whole, in
-   the middle. */
+/* A wide screen would blow the photo up: there it stands whole, in the middle. */
 @media (min-width: 900px) {
-  .page-loader[data-tone="night"] {
+  .page-loader {
     --photo-w: calc(var(--photo-end) * 680 / 1209);
   }
 }
 
 /* A title above the loader pushes it down; the photo moves up by about as much. */
-:not(template, script) ~ .page-loader[data-tone="night"] {
+:not(template, script) ~ .page-loader {
   --photo-end: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom) - 4rem);
 }
 
 /* A shadow that travels with the crest, wherever a page puts it, so the photo never competes. */
-.page-loader[data-tone="night"] .crest-loader {
+.page-loader .crest-loader {
   isolation: isolate;
 }
 
-.page-loader[data-tone="night"] .crest-loader::before {
+.page-loader .crest-loader::before {
   content: "";
   position: absolute;
   inset: -6rem;
@@ -715,27 +711,7 @@ body {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     main:not(.story, .nf-page)
-      :is(
-        .section-title,
-        .section-head,
-        .section-note,
-        .match-card,
-        .nw-card,
-        .moment,
-        .player-card,
-        .league,
-        .tally,
-        .leaders,
-        .board-month-title,
-        .rd-card,
-        .rd-brief,
-        .weave-section .page-gutter > *,
-        .poster-inner > *,
-        .room > *,
-        .credits > *,
-        table,
-        figure
-      ) {
+      :is(.section-title, .section-head, .section-note, .match-card, .nw-card, .moment, .league, .tally, .leaders, .board-month-title, .rd-card, .rd-brief, .poster-inner > *, .room > *, .credits > *, table, figure) {
       animation: riseIn linear both;
       animation-timeline: view();
       /* Done by the time a quarter of it is on screen, so content never feels like it lags. */
@@ -802,7 +778,6 @@ body {
 
 /* Pills: one dark, one light. No gradients, no glow. */
 .btn-primary,
-.chip-action,
 .pill {
   display: inline-flex;
   align-items: center;
@@ -826,7 +801,6 @@ body {
 }
 
 .btn-primary:hover,
-.chip-action:hover,
 .pill:hover {
   transform: translateY(-2px);
   background: var(--barca-garnet);
@@ -834,8 +808,7 @@ body {
 }
 
 /* Filter chips and switches: paper, with night for the chosen one. No gradients. */
-.chip,
-.segmented {
+.chip {
   border-color: var(--line-warm);
   background: var(--paper);
 }
@@ -854,36 +827,11 @@ body {
   border-color: var(--night);
 }
 
-.segmented-thumb {
-  background: var(--night);
-  transition: transform 0.6s var(--ease-premium);
-}
-
 /* Large text on a phone: five equal slots no longer fit, so the switch scrolls sideways inside
    itself and the chosen option is filled directly (the sliding highlight assumes equal slots). */
-@media (max-width: 22em) {
-  .segmented {
-    grid-template-columns: repeat(var(--count), max-content);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .segmented-thumb {
-    display: none;
-  }
-
-  .segmented button {
-    padding-inline: 0.75rem;
-  }
-
-  .segmented button[aria-pressed="true"] {
-    color: var(--ivory);
-    background: var(--night);
-  }
-}
 
 /* Cards: paper on stone, a hairline instead of a heavy shadow. */
-:is(.match-card, .nw-card, .moment-card, .player-card, .league, .tally) {
+:is(.match-card, .nw-card, .moment-card, .league, .tally) {
   border-color: var(--line-warm);
   border-radius: var(--radius-lg);
   background-color: var(--paper);
@@ -995,7 +943,7 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(11, 10, 22, 0.35) 0%, transparent 35%, rgba(11, 10, 22, 0.92) 100%),
+    linear-gradient(180deg, rgba(7, 12, 32, 0.35) 0%, transparent 35%, rgba(7, 12, 32, 0.92) 100%),
     var(--grain);
   background-size: auto, 180px;
   opacity: 0.95;
@@ -1163,19 +1111,6 @@ body {
   color: var(--barca-gold);
 }
 
-.surface-stone {
-  position: relative;
-  overflow: hidden;
-}
-
-.weave-section {
-  padding-block: clamp(4rem, 9vw, 7rem) 2rem;
-}
-
-.weave-section .section-title {
-  margin-bottom: 2rem;
-}
-
 /* Ask Blaugrana while it is "coming soon" (ASK_IS_OPEN = false). */
 .ask-soon {
   display: flex;
@@ -1286,48 +1221,6 @@ body {
 
 /* ---------- Page-specific quieting ---------- */
 
-/* The Replay button is both a chip and an action: the action look wins. */
-.chip.chip-action {
-  color: var(--ivory);
-  background: var(--night);
-  border-color: var(--night);
-}
-
-.chip.chip-action:hover {
-  background: var(--barca-garnet);
-  border-color: var(--barca-garnet);
-}
-
-/* Stats: a ledger, not a wall of boxes. Figures sit on hairlines, like the home hero's numbers,
-   so eleven numbers read as one table instead of eleven separate things asking to be looked at.
-   No hover lift: they aren't buttons, and lifting would suggest they are. */
-.num-grid {
-  gap: 0 1.5rem;
-}
-
-.num-tile,
-.num-tile:nth-child(n) {
-  padding: 1.25rem 0 1rem;
-  color: var(--text-heading);
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line-warm);
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.num-tile-value {
-  color: var(--text-heading);
-  font-weight: 800;
-}
-
-.num-tile-label {
-  color: var(--text-secondary);
-  font-family: var(--font-caption);
-  font-weight: 400;
-  letter-spacing: 0.16em;
-}
-
 /* The one standout number gets the night treatment, once. */
 .pace {
   padding: clamp(1.5rem, 4vw, 2.5rem);
@@ -1336,21 +1229,6 @@ body {
     var(--night);
   outline: 0;
   box-shadow: var(--shadow-lg);
-}
-
-.pace-value {
-  color: var(--gold-soft);
-}
-
-.pace-label {
-  font-family: var(--font-caption);
-  font-weight: 500;
-  letter-spacing: 0.18em;
-}
-
-/* More room above a sub-heading than below it, so it clearly belongs to what follows. */
-.stats-heading {
-  margin-top: 3.5rem;
 }
 
 /* News: the chosen edition is night (World) or a thin flag-blue frame (Israel), never a gradient. */
@@ -1366,7 +1244,7 @@ body {
 
 .story-art-badge {
   color: var(--ivory);
-  background: rgba(11, 10, 22, 0.78);
+  background: rgba(7, 12, 32, 0.78);
   backdrop-filter: blur(6px);
   font-family: var(--font-caption);
   font-weight: 500;
@@ -1739,7 +1617,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 25%, rgba(11, 10, 22, 0.72) 62%, rgba(11, 10, 22, 0.96) 100%);
+  background: linear-gradient(180deg, transparent 25%, rgba(7, 12, 32, 0.72) 62%, rgba(7, 12, 32, 0.96) 100%);
   pointer-events: none;
 }
 
@@ -2291,33 +2169,35 @@ body {
 
 /* ---------- Barça today: the morning page ---------- */
 
-.today-page {
-  max-width: 48rem;
+.today-date {
+  margin-top: 0.75rem;
+  color: var(--ov-text);
+  font-size: 1rem;
 }
 
-.today-page .rd-brief {
-  margin-top: 1.5rem;
+.today-brief {
+  line-height: 1.6;
 }
 
 .today-page .rd-brief-headline {
   margin-top: 0;
+  color: var(--ov-text);
+}
+
+.today-page .rd-brief-list {
+  color: rgb(244 239 230 / 0.86);
 }
 
 .today-story-link {
-  color: var(--barca-garnet);
+  color: var(--barca-gold);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .today-updated {
   margin-top: 1.25rem;
-  color: var(--text-secondary);
+  color: var(--ov-muted);
   font-size: 0.75rem;
-}
-
-.today-next,
-.today-share {
-  margin-top: 2.5rem;
 }
 
 .today-next-link {
@@ -2329,14 +2209,15 @@ body {
 }
 
 .today-next-team {
-  color: var(--text-heading);
-  font-family: var(--font-read);
-  font-size: 1.5rem;
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 2rem;
   font-weight: 800;
+  line-height: 1.1;
 }
 
 .today-next-when {
-  color: var(--text-secondary);
+  color: var(--ov-muted);
 }
 
 .today-share .share-bar {

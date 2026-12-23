@@ -2,9 +2,12 @@
 // component; words and scores switch language on the client.
 
 import type { CSSProperties, ReactNode } from "react";
+import type { SquadPlayer } from "@/domain/home";
 import type { TextKey, TextVars } from "@/i18n/dictionary";
 import { T } from "@/i18n/language";
-import { Crest, Face } from "../Face";
+import { getJersey } from "../../squad/jersey-data";
+import { ShirtBack } from "../../squad/ShirtBack";
+import { Crest } from "../Face";
 import { Score, Team } from "../Localized";
 import { Person } from "../Person";
 import type { PlayerLine } from "./dossier";
@@ -52,12 +55,13 @@ function Venue({ k, record }: { k: TextKey; record: TeamRecord }) {
 export function SeasonTiles({
   numbers,
   involved,
-  photo,
+  player,
 }: {
   numbers: Numbers;
   /** The player with the most goals and assists together. */
   involved: PlayerLine | null;
-  photo: string | null;
+  /** The same player in the squad list, for the shirt; null when the two sources can't be matched. */
+  player: SquadPlayer | null;
 }) {
   const { total, biggestWin } = numbers;
   const run = numbers.winRun >= 2 ? numbers.winRun : null;
@@ -77,7 +81,7 @@ export function SeasonTiles({
         )}
         {involved && (
           <li className="sx-tile sx-involved" style={{ "--i": 1 } as CSSProperties}>
-            <Face name={involved.name} photo={photo} size={112} />
+            <ShirtBack jersey={getJersey(player ?? involved)} keeper={player?.position === "GK"} className="sx-involved-shirt" />
             <span className="sx-tag">
               <T k="stage.num.involved" />
             </span>

@@ -1322,10 +1322,6 @@
   }
 }
 
-.ins-h2h-tiles .num-tile-value {
-  white-space: nowrap;
-}
-
 .ins-meetings {
   display: grid;
   margin-top: 0.5rem;
@@ -1513,28 +1509,6 @@
 
 /* ---------- Faces and crests ---------- */
 
-.ins-face {
-  display: block;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 20%;
-  background: var(--primary-soft);
-}
-
-.ins-face-initials {
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  color: var(--barca-blue);
-  background: var(--primary-soft);
-}
-
-.ins-face-initials[data-tone="opponent"] {
-  color: #fff;
-  background: var(--text-heading);
-}
-
 /* ---------- Pitch with faces ---------- */
 
 .ins-shape-faces {
@@ -1572,30 +1546,6 @@ span.ins-pitch-face-button {
   cursor: default;
 }
 
-.ins-pitch-face-button .ins-face {
-  box-shadow:
-    0 0 0 2px #fff,
-    0 4px 10px -2px rgba(10, 18, 48, 0.4);
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) {
-  button.ins-pitch-face-button:hover .ins-face {
-    transform: scale(1.12);
-    box-shadow:
-      0 0 0 2px var(--barca-gold),
-      0 6px 14px -2px rgba(10, 18, 48, 0.45);
-  }
-}
-
-.ins-pitch-face-button:focus-visible .ins-face {
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 4px var(--focus-ring);
-}
-
 .ins-pitch-face-name {
   padding: 0.0625rem 0.375rem;
   border-radius: var(--radius-xs);
@@ -1607,21 +1557,10 @@ span.ins-pitch-face-button {
   white-space: nowrap;
 }
 
-@media (max-width: 479px) {
-  .ins-pitch-face-button .ins-face {
-    width: 32px !important;
-    height: 32px !important;
-  }
-}
-
 .ins-core-name {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.ins-link-names .ins-face {
-  box-shadow: 0 0 0 2px #fff;
 }
 
 .ins-matchup {
@@ -2481,16 +2420,6 @@ button.mc-list-row:focus-visible {
 .mc-shape .ins-shape-faces {
   max-width: 28rem;
   width: 100%;
-}
-
-.ins-shape-faces[data-chosen] .ins-pitch-face-button:not([aria-pressed="true"]) .ins-face {
-  opacity: 0.72;
-}
-
-.ins-pitch-face-button[aria-pressed="true"] .ins-face {
-  box-shadow:
-    0 0 0 3px var(--barca-gold),
-    0 6px 14px -2px rgba(10, 18, 48, 0.45);
 }
 
 .ins-pitch-face:has([aria-pressed="true"]) {

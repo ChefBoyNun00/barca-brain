@@ -48,14 +48,14 @@ export function ShareBar({ path, cardPath, title }: ShareBarProps) {
   return (
     <div className="share-bar">
       {canShare && (
-        <button type="button" className="btn-primary" onClick={share}>
+        <button type="button" className="ov-btn" data-primary onClick={share}>
           {t("share.share")}
         </button>
       )}
-      <button type="button" className="chip chip-action" onClick={copy} aria-live="polite">
+      <button type="button" className="ov-btn" onClick={copy} aria-live="polite">
         {copied ? t("share.copied") : t("share.copy")}
       </button>
-      <a className="chip chip-action" href={withDownload(cardPath)} download>
+      <a className="ov-btn" href={withDownload(cardPath)} download>
         {t("share.save")}
       </a>
     </div>

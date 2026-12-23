@@ -1,19 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { BARCA_CREST_URL } from "@/config/display";
-import type { LeagueRow, SeasonMatch } from "@/domain/home";
+import type { LeagueRow } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
 import { formatSigned } from "@/i18n/numbers";
 import { FormPips } from "../home/FormPips";
-import { displayTeam, formatKickoff } from "../home/format";
-import { describeMatch } from "../home/season-story";
+import { displayTeam } from "../home/format";
 
-type StandingSummaryProps = { table: LeagueRow[]; next: SeasonMatch | null };
-
-/** Barça's place before the table itself: position, points, the gap, and the next league game. */
-export function StandingSummary({ table, next }: StandingSummaryProps) {
+/** Barça's place before the table itself: position, points, the gap and the record. */
+export function StandingSummary({ table }: { table: LeagueRow[] }) {
   const t = useT();
   const language = useLanguage();
   const barca = table.find((row) => row.isBarca);
@@ -45,63 +41,41 @@ export function StandingSummary({ table, next }: StandingSummaryProps) {
   ];
 
   return (
-    <div className="gl-standing-row mt-4">
-      <div className="gl gl-standing">
-        <div className="gl-standing-head">
-          <Image src={BARCA_CREST_URL} alt={t("common.barca")} width={64} height={64} unoptimized />
-          <div className="gl-figures">
-            <div>
-              <span className="gl-figure">{barca.rank}</span>
-              <span className="gl-figure-label">{t("table.position")}</span>
-            </div>
-            <div>
-              <span className="gl-figure">{barca.points}</span>
-              <span className="gl-figure-label">{t("table.points")}</span>
-            </div>
+    <div className="ov-card st">
+      <div className="st-top">
+        <Image src={BARCA_CREST_URL} alt={t("common.barca")} width={64} height={64} unoptimized />
+        <dl className="st-lead">
+          <div>
+            <dd>{barca.rank}</dd>
+            <dt>{t("table.position")}</dt>
           </div>
-        </div>
-        {rival && (
-          <p className="gl-gap">
-            {rival.logoUrl && (
-              <Image src={rival.logoUrl} alt="" width={24} height={24} unoptimized />
-            )}
-            <bdi>{displayTeam(rival.name, language)}</bdi>
-            <span>·</span>
-            <span>{gapText}</span>
-          </p>
-        )}
-        <dl className="gl-mini">
-          {record.map(({ label, value }) => (
-            <div key={label}>
-              <dt>{t(label)}</dt>
-              <dd>
-                <strong dir="ltr">{value}</strong>
-              </dd>
-            </div>
-          ))}
+          <div>
+            <dd>{barca.points}</dd>
+            <dt>{t("table.points")}</dt>
+          </div>
         </dl>
-        {barca.form && (
-          <div className="gl-form">
-            <span>{t("table.form")}</span>
-            <FormPips form={barca.form} />
-          </div>
-        )}
       </div>
-      {next?.opponent && (
-        <Link
-          href={`/matches/${next.id}`}
-          className="gl gl-next-row"
-          aria-label={describeMatch(next, language)}
-        >
-          {next.opponent.logoUrl && (
-            <Image src={next.opponent.logoUrl} alt="" width={36} height={36} unoptimized />
-          )}
-          <span>
-            <span className="gl-kicker">{t(next.status === "live" ? "room.kicker" : "home.nextMatch")}</span>
-            <strong dir="auto">{displayTeam(next.opponent.name, language)}</strong>
-            {formatKickoff(next.kickoffAt, language)} · {t(next.isHome ? "match.home" : "match.away")}
-          </span>
-        </Link>
+      {rival && (
+        <p className="st-gap">
+          {rival.logoUrl && <Image src={rival.logoUrl} alt="" width={24} height={24} unoptimized />}
+          <bdi>{displayTeam(rival.name, language)}</bdi>
+          <span>·</span>
+          <span>{gapText}</span>
+        </p>
+      )}
+      <dl className="st-record">
+        {record.map(({ label, value }) => (
+          <div key={label}>
+            <dt>{t(label)}</dt>
+            <dd dir="ltr">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {barca.form && (
+        <div className="st-form">
+          <span>{t("table.form")}</span>
+          <FormPips form={barca.form} />
+        </div>
       )}
     </div>
   );

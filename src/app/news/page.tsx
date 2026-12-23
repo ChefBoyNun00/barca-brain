@@ -32,7 +32,7 @@ export default function News({ searchParams }: PageProps<"/news">) {
             </Suspense>
           </p>
         </header>
-        <Suspense fallback={<PageLoader label="loading.news" tone="night" />}>
+        <Suspense fallback={<PageLoader label="loading.news" />}>
           <NewsPage searchParams={searchParams} />
         </Suspense>
       </main>

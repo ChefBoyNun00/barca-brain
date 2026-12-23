@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { z } from "zod";
 import { NEWS_RELATED_LIMIT, STORY_PAGE_SOURCES_LIMIT } from "@/config/news";
 import { getAppDatabase } from "@/server/db/app-database";
@@ -8,9 +9,19 @@ import { groupStories, topicOf, type NewsStory } from "./stories";
 /** Topics are short hyphenated labels. Anything else in the address is not a story. */
 const TopicSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/);
 
-export async function getStoryData(rawTopic: string) {
-  const topic = TopicSchema.safeParse(decodeURIComponent(rawTopic));
-  if (!topic.success) return null;
+/** An address with broken percent-encoding (like "%") is not a story, so it reads as not found rather than throwing. */
+function decodeTopic(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
+export const getStoryData = cache(async (rawTopic: string) => {
+  const decoded = decodeTopic(rawTopic);
+  const topic = decoded === null ? null : TopicSchema.safeParse(decoded);
+  if (!topic?.success) return null;
 
   const db = getAppDatabase();
   const [{ writeup, articles }, news] = await Promise.all([
@@ -26,4 +37,4 @@ export async function getStoryData(rawTopic: string) {
     .filter((other) => other.id !== story.id && topicOf(other) === topicOf(story))
     .slice(0, NEWS_RELATED_LIMIT);
   return { now: news.now, story, squad: news.squad, table: news.table, related };
-}
+});

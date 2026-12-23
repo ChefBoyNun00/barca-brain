@@ -39,7 +39,7 @@ export default function NewsStory({ params }: Props) {
     <>
       <SiteNav />
       <main className={`page-gutter nf-page flex-1 ${newsSerif.variable}`} data-ground="night">
-        <Suspense fallback={<PageLoader label="loading.story" tone="night" />}>
+        <Suspense fallback={<PageLoader label="loading.story" />}>
           <Story params={params} />
         </Suspense>
       </main>

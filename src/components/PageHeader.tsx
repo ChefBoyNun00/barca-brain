@@ -19,7 +19,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="ov-hero ov-hero-page">
+    <header className="ov-hero">
       <Image
         className="ov-hero-photo"
         src={moment.src}

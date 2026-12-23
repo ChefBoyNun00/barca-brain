@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Big_Shoulders, Inter, Noto_Sans_Hebrew } from "next/font/google";
 import localFont from "next/font/local";
@@ -8,6 +8,7 @@ import { PointerTilt } from "@/components/motion/PointerTilt";
 import { LanguageReady } from "@/components/LanguageReady";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
+import { TabTitle } from "@/components/TabTitle";
 import { TabBar } from "@/components/TabBar";
 import { INTRO_STORAGE_KEY, LANGUAGE_STORAGE_KEY } from "@/config/display";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/site";
@@ -121,6 +122,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <IntroSplash />
         <PointerTilt />
         <LanguageReady />
+        {/* It reads the address, which only exists per request: without its own Suspense the build fails. */}
+        <Suspense fallback={null}>
+          <TabTitle />
+        </Suspense>
         {children}
         <div aria-hidden="true" className="mosaic-band" />
         <SiteFooter />

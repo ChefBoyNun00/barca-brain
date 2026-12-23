@@ -356,7 +356,7 @@ describe("the news job", () => {
   }, 30_000);
   afterAll(() => created.pg.close());
   beforeEach(async () => {
-    await created.pg.exec("delete from news_articles; delete from news_briefings; delete from news_stories;");
+    await created.pg.exec("delete from news_articles; delete from news_briefings; delete from news_stories; delete from news_story_writes;");
   });
 
   const run = (provider: NewsProvider, ai: NewsAi | null, feeds = [directFeed]) =>
@@ -599,13 +599,17 @@ describe("the news job", () => {
 
     it("stops writing for the day at the limit, and still reads the headlines", async () => {
       const ai = fakeAi({ translate: async (batch) => batch.map((article) => translation(article.id, { topic: "raphinha-renews" })) });
-      await created.pg.query(
-        `insert into news_stories (topic, headline, standfirst, body, certainty, article_count, latest_article_at, written_at)
-         select 'old-' || n, 'h', 's', '{b}', 'news', 1, now(), now() from generate_series(1, $1::int) n`,
-        [NEWS_STORIES_PER_DAY],
-      );
-      const result = await runNewsPick({ db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now });
-      expect(result).toMatchObject({ status: "success", storiesWritten: 0 });
+      const deps = { db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now };
+      await created.pg.query("delete from news_story_writes");
+      // One big story that keeps growing is rewritten every hour, and every rewrite costs credit.
+      for (let run = 0; run < NEWS_STORIES_PER_DAY; run += 1) {
+        expect(await runNewsPick(deps)).toMatchObject({ storiesWritten: 1, topics: ["raphinha-renews"] });
+        await created.pg.query("update news_stories set article_count = article_count - 1");
+      }
+      expect(await runNewsPick(deps)).toMatchObject({ status: "success", storiesWritten: 0 });
+      // A day later there is room again.
+      await created.pg.query("update news_story_writes set started_at = started_at - interval '25 hours'");
+      expect(await runNewsPick(deps)).toMatchObject({ storiesWritten: 1 });
       const { rows } = await created.pg.query("select 1 from news_articles where translated_at is not null");
       expect(rows.length).toBeGreaterThan(0);
     });

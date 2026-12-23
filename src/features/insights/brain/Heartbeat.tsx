@@ -68,7 +68,6 @@ export function Heartbeat({ season }: { season: Season }) {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <path className="br-pulse-glow" d={d} pathLength={1} />
           <path className="br-pulse-trace" d={d} pathLength={1} />
         </svg>
 

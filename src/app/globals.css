@@ -22,7 +22,7 @@
   /* Photo pass: night surfaces, the blaugrana gradient and the wash that keeps text readable on photos. */
   --night: #060b1f;
   --grad-blaugrana: linear-gradient(150deg, var(--barca-garnet) 0%, #5a1f6e 45%, var(--barca-blue) 100%);
-  --photo-tint: linear-gradient(160deg, #c3005a 0%, #3b2a8f 50%, #0060c0 100%);
+  --photo-tint: linear-gradient(160deg, #a50044 0%, #2f2f74 50%, #004d98 100%);
   --scrim-up: linear-gradient(0deg, rgba(6, 11, 31, 0.96) 0%, rgba(6, 11, 31, 0.72) 32%, rgba(6, 11, 31, 0) 62%);
   --shadow-photo: 0 18px 40px -18px rgba(10, 18, 48, 0.55), 0 2px 6px rgba(10, 18, 48, 0.18);
 
@@ -329,7 +329,6 @@ body {
   .chat-retry:focus-visible,
   .poster-ask:focus-visible,
   .pick:focus-visible,
-  .hanger:focus-visible,
   .meeting:focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
@@ -742,12 +741,6 @@ body {
     border-color: var(--primary);
   }
 
-  .chip-action {
-    color: var(--primary);
-    background: var(--primary-wash);
-    border-color: var(--primary-soft);
-  }
-
   /* Tale of the tape */
   .tape {
     grid-column: 1 / -1;
@@ -857,18 +850,16 @@ body {
     place-items: center;
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--text-heading);
-    background: var(--primary-soft);
+    color: #ffffff;
+    background: var(--ov-draw);
     border-radius: var(--radius-xs);
   }
 
   .form-pip[data-outcome="W"] {
-    color: #ffffff;
     background: var(--barca-blue);
   }
 
   .form-pip[data-outcome="L"] {
-    color: #ffffff;
     background: var(--barca-garnet);
   }
 
@@ -1290,116 +1281,11 @@ body {
   }
 
   /* Player card */
-  .card-dialog {
-    width: min(100vw - 2rem, 44rem);
-    color: var(--text-secondary);
-    max-height: calc(100dvh - 2rem);
-    margin: auto;
-    padding: 0;
-    overflow-y: auto;
-    border-radius: var(--radius-xl);
-    box-shadow: 0 20px 40px -12px rgba(0, 77, 152, 0.35);
-  }
-
-  .card-dialog::backdrop {
-    background: rgba(30, 27, 75, 0.55);
-    backdrop-filter: blur(6px);
-  }
-
-  .player-card {
-    animation: fadeInScale 0.25s var(--ease-out) both;
-  }
-
-  .player-card-cloth {
-    display: grid;
-    place-items: center;
-    padding: 1.5rem;
-    background: var(--primary-wash);
-  }
-
-  .player-card-body {
-    padding: 1.25rem 1.5rem 1.5rem;
-  }
-
-  .player-card-name {
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 8vw, 3.25rem);
-    font-weight: 900;
-    line-height: 1;
-    text-transform: uppercase;
-    color: var(--text-heading);
-  }
-
-  .player-card-details {
-    margin-top: 0.375rem;
-    font-size: 0.9rem;
-  }
-
-  .player-card-empty {
-    margin-top: 1rem;
-  }
-
-  .player-figures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-
-  .player-figures dt {
-    font-size: 0.8rem;
-  }
-
-  .player-figures dd {
-    font-family: var(--font-display);
-    font-size: 2.25rem;
-    font-weight: 900;
-    line-height: 1.1;
-    color: var(--barca-blue);
-  }
-
-  .player-splits {
-    width: 100%;
-    margin-top: 1rem;
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    border-collapse: collapse;
-  }
-
-  .player-splits th,
-  .player-splits td {
-    padding: 0.375rem 0.25rem;
-    text-align: end;
-    border-top: 1px solid var(--border);
-  }
-
-  .player-splits thead th {
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-top: 0;
-  }
-
-  .player-splits th:first-child {
-    text-align: start;
-  }
-
-  .player-splits tbody th {
-    font-weight: 600;
-    color: var(--text-heading);
-  }
 
   .credits a,
   main p a {
     color: var(--primary);
     text-decoration: underline;
-  }
-
-  .player-card-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 1rem;
   }
 
   /* Credits */
@@ -1472,10 +1358,6 @@ body {
       display: table-cell;
     }
 
-    .player-figures {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
     .credits {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1493,15 +1375,6 @@ body {
     .verdict {
       position: sticky;
       top: 5rem;
-    }
-
-    .player-card {
-      display: grid;
-      grid-template-columns: 15rem minmax(0, 1fr);
-    }
-
-    .card-dialog {
-      width: min(100vw - 2rem, 54rem);
     }
   }
 }
@@ -1843,47 +1716,8 @@ body {
 }
 
 @layer components {
-  /* The wardrobe: shirts hanging on a rail */
-  .wardrobe {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
-    gap: 1.5rem 0.5rem;
-    margin-top: 1.5rem;
-  }
-
-  .hanger {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    padding-top: 1.5rem;
-    cursor: pointer;
-  }
 
   /* The rail runs across the top of every cell, so each row reads as one rail. */
-  .hanger::before {
-    content: "";
-    position: absolute;
-    inset: 0.5rem -0.25rem auto;
-    height: 4px;
-    background: var(--text-heading);
-    border-radius: 2px;
-    opacity: 0.18;
-  }
-
-  .hanger-hook {
-    position: absolute;
-    top: 0.1rem;
-    left: 50%;
-    width: 1.1rem;
-    height: 1.1rem;
-    margin-left: -0.55rem;
-    border: 3px solid var(--text-heading);
-    border-bottom-color: transparent;
-    border-radius: 50%;
-    opacity: 0.5;
-  }
 
   .jersey {
     display: block;
@@ -1895,11 +1729,6 @@ body {
     transition: transform 200ms var(--ease-smooth);
   }
 
-  .hanger:hover .jersey,
-  .hanger:focus-visible .jersey {
-    transform: translateY(2px) scale(1.04);
-  }
-
   .jersey-turn {
     position: relative;
     display: block;
@@ -1909,8 +1738,6 @@ body {
     transition: transform 600ms var(--ease-smooth);
   }
 
-  .hanger:hover .jersey[data-mode="flip"] .jersey-turn,
-  .hanger:focus-visible .jersey[data-mode="flip"] .jersey-turn,
   .jersey[data-mode="back"] .jersey-turn {
     transform: rotateY(180deg);
   }
@@ -1949,25 +1776,7 @@ body {
     }
   }
 
-  .hanger:hover .jersey[data-mode="flip"],
-  .hanger:focus-visible .jersey[data-mode="flip"] {
-    animation: sway 900ms var(--ease-smooth);
-  }
-
-  .hanger-caption {
-    display: none;
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-heading);
-  }
-
   /* Touch screens cannot hover, so they get the name underneath instead. */
-  @media (hover: none) {
-    .hanger-caption {
-      display: block;
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .jersey-turn,
@@ -1975,10 +1784,6 @@ body {
       transition: none;
       animation: none !important;
     }
-  }
-
-  .player-card-cloth .jersey {
-    width: 9rem;
   }
 }
 
@@ -2185,47 +1990,6 @@ body {
   }
 
   /* The filter: one highlight that glides to whichever option you pick */
-  .segmented {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(var(--count), 1fr);
-    width: min(100%, 26rem);
-    padding: 4px;
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-  }
-
-  .segmented-thumb {
-    position: absolute;
-    inset-block: 4px;
-    inset-inline-start: 4px;
-    width: calc((100% - 8px) / var(--count));
-    background: linear-gradient(135deg, var(--barca-blue), var(--barca-garnet));
-    border-radius: var(--radius-pill);
-    transform: translateX(calc(var(--index) * 100%));
-    transition: transform 350ms var(--ease-premium);
-  }
-
-  .segmented button {
-    position: relative;
-    padding: 0.5rem 0.25rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-heading);
-    cursor: pointer;
-    border-radius: var(--radius-pill);
-    transition: color 250ms var(--ease-smooth);
-  }
-
-  .segmented button[aria-pressed="true"] {
-    color: #ffffff;
-  }
-
-  .segmented button:focus-visible {
-    outline: 2px solid var(--barca-gold);
-    outline-offset: 1px;
-  }
 
   .board-bar {
     display: flex;
@@ -2459,8 +2223,7 @@ body {
 
   @media (prefers-reduced-motion: reduce) {
     .match-card,
-    .match-card:target,
-    .segmented-thumb {
+    .match-card:target {
       animation: none;
       transition: none;
     }
@@ -2853,8 +2616,8 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.375rem;
-    padding-block: 1rem 1.25rem;
+    gap: 0.25rem;
+    padding-block: 0.875rem 1.125rem;
     text-align: center;
   }
 
@@ -2879,12 +2642,15 @@ body {
   .matchday-teams {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    justify-content: center;
+    gap: 0.875rem;
+    max-width: 100%;
   }
 
   .matchday-teams img {
-    width: 3.25rem;
-    height: 3.25rem;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
     object-fit: contain;
   }
 
@@ -2899,12 +2665,12 @@ body {
   }
 
   .matchday-score {
-    font-size: clamp(2.75rem, 9vw, 4.5rem);
+    font-size: clamp(2.25rem, 8vw, 3.5rem);
     animation: scoreSlam 0.7s var(--ease-premium) both;
   }
 
   .matchday-names {
-    font-size: clamp(1.4rem, 5vw, 2.25rem);
+    font-size: clamp(1.0625rem, 4.4vw, 1.75rem);
   }
 
   .matchday-note {
@@ -2918,7 +2684,7 @@ body {
   }
 
   .matchday-link {
-    margin-top: 0.375rem;
+    margin-top: 0.25rem;
   }
 
   /* The new stripe weaves itself in along the bottom edge: whole for a win, torn for a defeat */
@@ -3023,41 +2789,6 @@ body {
 }
 
 @layer components {
-  /* La Masia graduates wear a small gold badge on the hanger */
-  .hanger-masia {
-    position: absolute;
-    inset-block-start: 1.75rem;
-    inset-inline-end: 0.5rem;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 1.375rem;
-    height: 1.375rem;
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 900;
-    color: var(--barca-garnet);
-    background: var(--barca-gold);
-    border: 2px solid var(--barca-navy);
-    border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(10, 18, 48, 0.35);
-  }
-
-  .player-masia {
-    display: inline-block;
-    padding: 0.125rem 0.625rem;
-    margin-top: 0.375rem;
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--barca-navy);
-    background: var(--barca-gold);
-    border-radius: var(--radius-pill);
-  }
-}
-
-@layer components {
   .player-share {
     align-self: center;
     font-size: 0.75rem;
@@ -3089,11 +2820,6 @@ body {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
-  }
-
-  .share-match {
-    max-width: 22rem;
-    margin-top: 1.5rem;
   }
 }
 
@@ -3451,54 +3177,6 @@ body {
 
 @layer components {
   /* Season in numbers */
-  .num-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  .num-grid-eight {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (min-width: 768px) {
-    .num-grid-eight {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .num-grid-three {
-    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
-  }
-
-  /* Stat tiles: structure and the staggered arrival. The look (figures on hairlines) is in premium.css. */
-  .num-tile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    overflow: hidden;
-    animation: fadeInUp 0.5s var(--ease-out) backwards;
-    animation-delay: calc(var(--i, 0) * 60ms);
-  }
-
-  .num-tile-value {
-    font-family: var(--font-display);
-    font-size: clamp(2.75rem, 6vw, 3.75rem);
-    font-weight: 900;
-    line-height: 1;
-    color: var(--barca-gold);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .num-tile-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-  }
 
   /* The points pace: one big number on the club colours, with a stitched edge. */
   .pace {
@@ -3514,40 +3192,6 @@ body {
     outline: 2px dashed rgba(255, 255, 255, 0.35);
     outline-offset: -8px;
     box-shadow: 0 14px 30px -16px rgba(90, 31, 110, 0.8);
-  }
-
-  .pace-label {
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .pace-value {
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 8vw, 4.5rem);
-    font-weight: 900;
-    line-height: 1;
-    color: var(--barca-gold);
-  }
-
-  .pace-note {
-    flex-basis: 100%;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .stats-heading {
-    margin-top: 2.25rem;
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    color: var(--text-heading);
-  }
-
-  .stats-columns {
-    display: grid;
-    gap: 0 2.5rem;
   }
 
   .split {
@@ -3648,24 +3292,6 @@ body {
     margin-top: 1rem;
   }
 
-  .standout-label {
-    margin-bottom: 0.375rem;
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--barca-garnet);
-  }
-
-  .leaders-title {
-    margin-top: 2.25rem;
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    color: var(--text-heading);
-  }
-
   .leaders ol {
     display: grid;
     gap: 0.375rem;
@@ -3698,10 +3324,6 @@ body {
     .leaders a {
       grid-template-columns: auto minmax(0, 1fr) auto;
     }
-
-    .leaders-bar {
-      display: none;
-    }
   }
 
   /* The leader of each list gets the navy shirt and a gold number. */
@@ -3711,72 +3333,8 @@ body {
     background: linear-gradient(120deg, var(--barca-navy), #1d2f66);
   }
 
-  .leaders li[data-first="true"] .leaders-number,
-  .leaders li[data-first="true"] .leaders-value {
-    color: var(--barca-gold);
-  }
-
-  .leaders li[data-first="true"] .leaders-name {
-    color: #ffffff;
-  }
-
-  .leaders li[data-first="true"] .leaders-bar {
-    background: rgba(255, 255, 255, 0.15);
-  }
-
-  .leaders li[data-first="true"] .leaders-bar span {
-    background: linear-gradient(90deg, var(--barca-gold), #ffd84d);
-  }
-
   .leaders li:not([data-first="true"]) a:hover {
     background: var(--primary-wash);
-  }
-
-  .leaders-number {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: var(--barca-garnet);
-    text-align: center;
-  }
-
-  .leaders-name {
-    overflow: hidden;
-    font-weight: 700;
-    color: var(--text-heading);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .leaders-bar {
-    height: 0.75rem;
-    overflow: hidden;
-    background: var(--border);
-    border-radius: var(--radius-pill);
-  }
-
-  .leaders-bar span {
-    display: block;
-    height: 100%;
-    background: linear-gradient(90deg, var(--barca-blue), var(--barca-garnet));
-    border-radius: var(--radius-pill);
-    transform-origin: left;
-    animation: barFill 0.8s var(--ease-out) backwards;
-    animation-delay: calc(var(--i, 0) * 70ms + 300ms);
-  }
-
-  .leaders-value {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: var(--text-heading);
-    text-align: end;
-  }
-
-  @media (min-width: 768px) {
-    .stats-columns {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 }
 
@@ -4630,21 +4188,12 @@ html[lang="he"] .hero-title {
    top scorer's bar start on the right and grow leftwards. */
 [dir="rtl"] .split-bar,
 [dir="rtl"] .halves,
-[dir="rtl"] .leaders-bar span,
 [dir="rtl"] .countdown-thread::before {
   transform-origin: right;
 }
 
 [dir="rtl"] .split-bar > span + span {
   box-shadow: inset -2px 0 0 rgba(255, 255, 255, 0.6);
-}
-
-[dir="rtl"] .leaders-bar span {
-  background: linear-gradient(270deg, var(--barca-blue), var(--barca-garnet));
-}
-
-[dir="rtl"] .leaders li[data-first="true"] .leaders-bar span {
-  background: linear-gradient(270deg, var(--barca-gold), #ffd84d);
 }
 
 [dir="rtl"] .countdown-thread::before {
@@ -4660,10 +4209,6 @@ html[lang="he"] .hero-title {
 /* The step buttons sit with the wall, older on the left, but the match itself reads in Hebrew. */
 [dir="rtl"] .wall-readout .match-detail {
   direction: rtl;
-}
-
-[dir="rtl"] .segmented-thumb {
-  transform: translateX(calc(var(--index) * -100%));
 }
 
 [dir="rtl"] .leaders a:hover {
@@ -4913,8 +4458,7 @@ html[lang="he"] .hero-title {
   }
 
   @media (pointer: coarse) {
-    .lang-toggle button,
-    .segmented button {
+    .lang-toggle button {
       min-height: var(--tap);
     }
   }

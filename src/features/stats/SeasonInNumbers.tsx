@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { LEAGUE_MATCHES } from "@/config/football";
 import type { LeagueRow, SeasonMatch } from "@/domain/home";
 import { T } from "@/i18n/language";
@@ -7,21 +6,27 @@ import { formatSigned } from "@/i18n/numbers";
 import { getLastPlayedIndex, getNextMatchIndex } from "../home/season-story";
 import { SeasonSelectionProvider } from "../home/season-selection";
 import { WovenSeason } from "../home/WovenSeason";
-import { MatchCard } from "../matches/MatchCard";
 import { buildSeasonNumbers, projectPoints, type Record3 } from "./season-stats";
+import { Standout } from "./Standout";
+import "./season-numbers.css";
 
 /** The anchor the old /stats address now lands on (/table#numbers). */
 export const SEASON_NUMBERS_ID = "numbers";
 
-/** `index` staggers the entrance, so the tiles arrive one after another. */
-function Tile({ label, value, index }: { label: TextKey; value: string | number; index: number }) {
+type Figure = { label: TextKey; value: string | number };
+
+function Figures({ items }: { items: Figure[] }) {
   return (
-    <div className="num-tile" style={{ "--i": index } as CSSProperties}>
-      <span className="num-tile-value">{value}</span>
-      <span className="num-tile-label">
-        <T k={label} />
-      </span>
-    </div>
+    <dl className="sn-figures">
+      {items.map(({ label, value }) => (
+        <div key={label}>
+          <dd>{value}</dd>
+          <dt>
+            <T k={label} />
+          </dt>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -81,113 +86,114 @@ export function SeasonInNumbers({ matches, barca }: { matches: SeasonMatch[]; ba
   const lastPlayedIndex = getLastPlayedIndex(matches);
 
   return (
-    <>
-      <section id={SEASON_NUMBERS_ID} aria-labelledby="numbers-title" className="page-gutter section">
-        <h2 id="numbers-title" className="section-title">
-          <T k="stats.title" />
-        </h2>
-        <p className="section-note">
-          <T k="stats.note" />
-        </p>
+    <div className="ov-wrap sn">
+      <section id={SEASON_NUMBERS_ID} aria-labelledby="numbers-title" className="ov-col">
+        <header>
+          <h2 id="numbers-title" className="sn-title">
+            <T k="stats.title" />
+          </h2>
+          <p className="sn-note">
+            <T k="stats.note" />
+          </p>
+        </header>
 
-        <div className="num-grid num-grid-eight">
-          <Tile label="stats.played" value={numbers.played} index={0} />
-          <Tile label="stats.wins" value={numbers.wins} index={1} />
-          <Tile label="stats.draws" value={numbers.draws} index={2} />
-          <Tile label="stats.defeats" value={numbers.losses} index={3} />
-          <Tile label="stats.goalsFor" value={numbers.goalsFor} index={4} />
-          <Tile label="stats.goalsAgainst" value={numbers.goalsAgainst} index={5} />
-          <Tile label="stats.difference" value={formatSigned(difference)} index={6} />
-          <Tile label="stats.cleanSheets" value={numbers.cleanSheets} index={7} />
+        <div className="ov-card">
+          <Figures
+            items={[
+              { label: "stats.played", value: numbers.played },
+              { label: "stats.wins", value: numbers.wins },
+              { label: "stats.draws", value: numbers.draws },
+              { label: "stats.defeats", value: numbers.losses },
+              { label: "stats.goalsFor", value: numbers.goalsFor },
+              { label: "stats.goalsAgainst", value: numbers.goalsAgainst },
+              { label: "stats.difference", value: formatSigned(difference) },
+              { label: "stats.cleanSheets", value: numbers.cleanSheets },
+            ]}
+          />
         </div>
 
         {pace !== null && (
-          <p className="pace">
-            <span className="pace-label">
+          <p className="ov-card sn-pace">
+            <span>
               <T k="stats.pace" />
             </span>
-            <span className="pace-value">{pace}</span>
-            <span className="pace-note">
+            <b>{pace}</b>
+            <span>
               <T k="stats.paceNote" vars={{ matches: LEAGUE_MATCHES }} />
             </span>
           </p>
         )}
 
-        <div className="stats-columns">
-          <div>
-            <h3 className="stats-heading">
+        <div className="ov-grid sn-grid">
+          <div className="ov-card">
+            <h3 className="ov-title">
               <T k="stats.venue" />
             </h3>
             <RecordBar label="stats.home" record={numbers.home} />
             <RecordBar label="stats.away" record={numbers.away} />
           </div>
           {numbers.halfTimeKnown > 0 && halves > 0 && (
-            <div>
-              <h3 className="stats-heading">
+            <div className="ov-card">
+              <h3 className="ov-title">
                 <T k="stats.halves" />
               </h3>
-              <div className="halves">
-                <div style={{ flexGrow: numbers.firstHalfGoals }} data-half="first">
+              <div className="sn-halves">
+                <div style={{ flexGrow: numbers.firstHalfGoals }}>
                   <strong>{numbers.firstHalfGoals}</strong>
                   <T k="stats.firstHalf" />
                 </div>
-                <div style={{ flexGrow: numbers.secondHalfGoals }} data-half="second">
+                <div style={{ flexGrow: numbers.secondHalfGoals }}>
                   <strong>{numbers.secondHalfGoals}</strong>
                   <T k="stats.secondHalf" />
                 </div>
               </div>
-              <p className="section-note">
+              <p className="sn-note">
                 <T k="stats.halvesNote" vars={{ count: numbers.halfTimeKnown }} />
               </p>
             </div>
           )}
         </div>
 
-        <h3 className="stats-heading">
-          <T k="stats.runs" />
-        </h3>
-        <div className="num-grid num-grid-three">
-          <Tile label="stats.longestWinning" value={numbers.longestWinning} index={0} />
-          <Tile label="stats.longestUnbeaten" value={numbers.longestUnbeaten} index={1} />
-          <Tile label="stats.currentUnbeaten" value={numbers.currentUnbeaten} index={2} />
+        <div className="ov-card">
+          <h3 className="ov-title">
+            <T k="stats.runs" />
+          </h3>
+          <Figures
+            items={[
+              { label: "stats.longestWinning", value: numbers.longestWinning },
+              { label: "stats.longestUnbeaten", value: numbers.longestUnbeaten },
+              { label: "stats.currentUnbeaten", value: numbers.currentUnbeaten },
+            ]}
+          />
         </div>
-
-        {standout.length > 0 && (
-          <>
-            <h3 className="stats-heading">
-              <T k="stats.standout" />
-            </h3>
-            <div className="standout">
-              {standout.map(({ label, match }) =>
-                match ? (
-                  <div key={label}>
-                    <p className="standout-label">
-                      <T k={label} />
-                    </p>
-                    <MatchCard match={match} index={0} />
-                  </div>
-                ) : null,
-              )}
-            </div>
-          </>
-        )}
       </section>
+
+      {standout.length > 0 && (
+        <section aria-labelledby="standout-title">
+          <h2 id="standout-title" className="sn-title">
+            <T k="stats.standout" />
+          </h2>
+          <div className="sn-standouts">
+            {standout.map(({ label, match }) => match && <Standout key={label} label={label} match={match} />)}
+          </div>
+        </section>
+      )}
 
       {/* The whole season as one woven shirt. */}
-      <section aria-labelledby="woven" className="surface-stone weave-section">
-        <div className="page-gutter">
-          <h2 id="woven" className="section-title">
-            <T k="stats.woven" />
-          </h2>
+      <section aria-labelledby="woven">
+        <h2 id="woven" className="sn-title">
+          <T k="stats.woven" />
+        </h2>
+        <div className="ov-card">
+          <SeasonSelectionProvider initialIndex={Math.max(lastPlayedIndex, 0)}>
+            <WovenSeason
+              matches={matches}
+              lastPlayedIndex={lastPlayedIndex}
+              nextIndex={getNextMatchIndex(matches, new Date())}
+            />
+          </SeasonSelectionProvider>
         </div>
-        <SeasonSelectionProvider initialIndex={Math.max(lastPlayedIndex, 0)}>
-          <WovenSeason
-            matches={matches}
-            lastPlayedIndex={lastPlayedIndex}
-            nextIndex={getNextMatchIndex(matches, new Date())}
-          />
-        </SeasonSelectionProvider>
       </section>
-    </>
+    </div>
   );
 }

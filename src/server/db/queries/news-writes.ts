@@ -271,10 +271,15 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number, styl
   return TopicToWriteSchema.parse(rows);
 }
 
-/** How many write-ups were made in the last day, rewrites included: each one costs the same. */
+/** Noted before Claude is asked, so a write-up that fails half way is counted too: it was paid for. */
+export async function noteStoryWrite(db: Db, topic: string): Promise<void> {
+  await db.query(`insert into news_story_writes (topic) values ($1)`, [topic]);
+}
+
+/** How many write-ups were asked for in the last day, rewrites included: each one costs the same. */
 export async function countStoriesWrittenToday(db: Db): Promise<number> {
   const { rows } = await db.query(
-    `select count(*)::int as n from news_stories where written_at > now() - interval '24 hours'`,
+    `select count(*)::int as n from news_story_writes where started_at > now() - interval '24 hours'`,
   );
   return z.array(z.object({ n: z.number() })).parse(rows)[0]?.n ?? 0;
 }

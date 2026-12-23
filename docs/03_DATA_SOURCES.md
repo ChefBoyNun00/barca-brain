@@ -11,7 +11,7 @@ Everything a fan sees comes from our own database. These jobs fill it, and nothi
 | Lineups, events, ratings, match numbers | Highlightly | same as above, and the live job | Nightly, and on match day | same 100 |
 | **Live score, minute, scorers** | Highlightly | `live-match.yml` → `npm run live` | Every 2 min during a match, about 60 requests | same 100 |
 | Match alerts: kick-off, lineups, goals, full time | our database | the live job; `npm run notify` as a backup | As they happen | Free |
-| News headlines and stories | Newspapers' own feeds, translated by Claude | `news.yml` → `npm run news` | Hourly, at most 8 stories a day | Claude credit |
+| News headlines and stories | Newspapers' own feeds, translated by Claude | `news.yml` → `npm run news` | Hourly, at most 8 write-ups a day, rewrites counted | Claude credit |
 | News alerts | our database | `news.yml` → `npm run news-alerts` | Right after the news, at most 3 a day, 08:00 to 23:00 | Free |
 | Player photos | Wikimedia | the nightly ingest | Nightly | Free |
 

@@ -49,6 +49,7 @@ import {
   saveBriefing,
   saveBriefingHebrew,
   saveHebrewHeadline,
+  noteStoryWrite,
   saveStory,
   saveStoryHebrew,
   saveTranslation,
@@ -188,6 +189,7 @@ async function writeStories(db: Db, ai: NewsAi, chosen?: Awaited<ReturnType<type
     try {
       const sources = await getStorySources(db, topic, NEWS_STORY_SOURCES_LIMIT);
       if (sources.length === 0) continue;
+      await noteStoryWrite(db, topic);
       const draft = await ai.writeStory(topic, sources);
       const story = isWomensStory(sources) ? { ...draft, headline: nameWomen(draft.headline) } : draft;
       // All the coverage counts, not only what was sent, so it is rewritten only when more arrives.

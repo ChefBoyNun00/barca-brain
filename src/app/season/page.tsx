@@ -13,7 +13,7 @@ export default function SeasonRoute() {
   return (
     <>
       <SiteNav />
-      <main className="flex-1 pb-16">
+      <main className="ov-plain flex-1 pb-16" data-ground="night">
         <Suspense fallback={<PageLoader />}>
           <SeasonPage />
         </Suspense>

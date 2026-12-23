@@ -8,7 +8,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:is(.ov-btn, .gl-button, .btn-primary, .chip, .fm-chip, .pill, .hdr-menu, .lang-toggle button) {
+:is(.ov-btn, .btn-primary, .chip, .fm-chip, .pill, .hdr-menu, .lang-toggle button) {
   transition:
     transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 160ms ease,
@@ -17,7 +17,7 @@
 }
 
 /* Down fast, back a little slower: the press lands the moment the finger does. */
-:is(.ov-btn, .gl-button, .btn-primary, .chip, .nf-page .fm-chip, .pill, .hdr-menu, .lang-toggle button):active:not(:disabled) {
+:is(.ov-btn, .btn-primary, .chip, .nf-page .fm-chip, .pill, .hdr-menu, .lang-toggle button):active:not(:disabled) {
   transform: scale(0.96);
   transition-duration: 60ms;
 }
@@ -32,7 +32,7 @@
 
 /* ---------- 2. One button: a capsule, 48px, one line ---------- */
 
-:is(.ov-btn, .gl-button, .btn-primary) {
+:is(.ov-btn, .btn-primary) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -46,8 +46,13 @@
   border-radius: var(--radius-pill);
 }
 
+.ov-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* Secondary: tinted, with a light top edge so it reads as a surface and not a grey box. */
-:is(.ov-btn, .gl-button):not([data-primary]) {
+:is(.ov-btn):not([data-primary]) {
   color: var(--ivory);
   background: rgb(255 255 255 / 0.1);
   border: 1px solid rgb(255 255 255 / 0.14);
@@ -55,32 +60,24 @@
 }
 
 /* Primary: the one filled button on a card. */
-:is(.ov-btn, .gl-button)[data-primary] {
+:is(.ov-btn)[data-primary] {
   color: var(--night);
-  background: var(--ivory);
+  background: var(--barca-gold);
   border: 1px solid transparent;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
 }
 
-:is(.chip-action, .pill) {
+:is(.pill) {
   border-radius: var(--radius-pill);
 }
 
-/* Two buttons side by side squeeze the longer label onto two lines on a phone: stack them. */
-@media (max-width: 30rem) {
-  .ov-actions {
-    grid-template-columns: 1fr;
-  }
-
-  .gl-actions {
-    flex-direction: column;
-  }
-
-  .gl-actions .gl-button {
-    flex: none;
-    width: 100%;
-  }
+/* A round button that is only an icon; its name is in aria-label. */
+.ov-btn-icon {
+  width: 3rem;
+  padding: 0;
 }
+
+/* Two buttons side by side squeeze the longer label onto two lines on a phone: stack them. */
 
 /* ---------- 3. The phone's tab bar (src/components/TabBar.tsx) ---------- */
 
@@ -122,7 +119,7 @@
     z-index: 64; /* under the full menu (65), over the page */
     display: block;
     padding-bottom: env(safe-area-inset-bottom);
-    background: rgb(14 12 26 / 0.78);
+    background: rgb(7 12 32 / 0.84);
     border-top: 1px solid rgb(255 255 255 / 0.1);
     backdrop-filter: blur(22px) saturate(180%);
   }
@@ -171,7 +168,7 @@
   }
 
   .tabbar a[aria-current="page"] .tabbar-icon {
-    color: var(--gold-soft);
+    color: var(--barca-gold);
     background: rgb(255 255 255 / 0.1);
   }
 
@@ -186,6 +183,49 @@
   }
 }
 
+/* ---- A choice in a pill (Picker.tsx): Matches and Squad ---- */
+
+.picker {
+  position: relative;
+  flex: none;
+}
+
+.picker select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.875rem;
+  padding-inline-end: 2rem;
+  color: var(--ov-text);
+  font: 600 0.875rem/1.2 var(--font-sans);
+  cursor: pointer;
+  appearance: none;
+  background: var(--ov-card-2);
+  border: 1px solid var(--ov-line);
+  border-radius: var(--radius-pill);
+}
+
+.picker option {
+  color: var(--night);
+  background: #fff;
+}
+
+.picker::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.9375rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: solid var(--ov-text);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.picker select:focus-visible {
+  outline: 2px solid var(--barca-gold);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .tabbar {
     background: var(--night);
@@ -194,7 +234,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.ov-btn, .gl-button, .btn-primary, .chip, .fm-chip, .pill, .hdr-menu, .lang-toggle button, .tabbar-icon):active {
+  :is(.ov-btn, .btn-primary, .chip, .fm-chip, .pill, .hdr-menu, .lang-toggle button, .tabbar-icon):active {
     transform: none !important;
   }
 }

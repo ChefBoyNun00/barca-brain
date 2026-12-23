@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
+import { BACKDROPS } from "@/config/moments";
 import { NEWS_BRIEFING_FRESH_HOURS } from "@/config/news";
 import type { SeasonMatch } from "@/domain/home";
 import type { NewsBriefing } from "@/domain/news";
@@ -19,12 +21,14 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
   const text = briefingInLanguage(briefing, language, now, NEWS_BRIEFING_FRESH_HOURS);
 
   return (
-    <>
-      <p className="eyebrow">{israelDay(now, language)}</p>
-      <h1 className="display-title">{t("today.title")}</h1>
+    <div className="ov-page">
+      <PageHeader moment={BACKDROPS.page.today} title={t("today.title")}>
+        <p className="today-date">{israelDay(now, language)}</p>
+      </PageHeader>
+      <div className="ov-wrap ov-page-body ov-col today-page">
 
       {text && briefing ? (
-        <section aria-labelledby="today-brief" className="rd-brief today-brief">
+        <section aria-labelledby="today-brief" className="ov-card today-brief">
           <h2 id="today-brief" className="rd-brief-headline" lang={language} dir="auto">
             {text.headline}
           </h2>
@@ -51,7 +55,7 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
           </p>
         </section>
       ) : (
-        <section className="rd-brief today-brief">
+        <section className="ov-card today-brief">
           <p>{t("today.empty")}</p>
           <p className="mt-3">
             <Link href="/news" className="today-story-link">
@@ -62,8 +66,8 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
       )}
 
       {nextMatch && (
-        <section aria-labelledby="today-next" className="today-next">
-          <h2 id="today-next" className="eyebrow">
+        <section aria-labelledby="today-next" className="ov-card">
+          <h2 id="today-next" className="ov-title">
             {t("today.next")}
           </h2>
           <Link href={`/matches/${nextMatch.id}`} className="today-next-link">
@@ -78,8 +82,8 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
       )}
 
       {text && (
-        <section aria-labelledby="today-share" className="today-share">
-          <h2 id="today-share" className="eyebrow">
+        <section aria-labelledby="today-share" className="ov-card">
+          <h2 id="today-share" className="ov-title">
             {t("today.shareTitle")}
           </h2>
           <ShareBar
@@ -89,6 +93,7 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
           />
         </section>
       )}
-    </>
+      </div>
+    </div>
   );
 }

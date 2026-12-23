@@ -1,0 +1,55 @@
+/* The back of a shirt (ShirtBack.tsx). Every size inside is a share of the box it sits in. */
+
+.sb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  color: var(--barca-gold);
+  font-family: var(--font-display);
+  line-height: 1;
+  text-align: center;
+  direction: ltr;
+  background: #10235c url("/images/kit/cloth.webp") center / cover;
+}
+
+/* The picture was lit for a dark room; on the cards it needs daylight. */
+.sb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.05) 55%, rgb(5 10 30 / 0.4));
+  mix-blend-mode: soft-light;
+}
+
+.sb[data-keeper] {
+  color: var(--night);
+  background-color: #8a6a00;
+  background-image: url("/images/kit/cloth-keeper.webp");
+}
+
+.sb-name,
+.sb-number {
+  position: absolute;
+  inset-inline: 0;
+  white-space: nowrap;
+  text-shadow: 0 0.02em 0.08em rgb(5 10 30 / 0.55);
+}
+
+.sb[data-keeper] :is(.sb-name, .sb-number) {
+  text-shadow: none;
+}
+
+/* A long name is set smaller, so it always stays between the shoulders. */
+.sb-name {
+  top: 13cqh;
+  font-size: min(13cqh, calc(150cqw / max(var(--letters), 7)));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sb-number {
+  top: 29cqh;
+  font-size: min(60cqh, 74cqw);
+  font-weight: 900;
+}

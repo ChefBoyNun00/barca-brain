@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <>
       <SiteNav />
-      <main className="page-gutter flex-1 pt-10 pb-16">
+      <main className="page-gutter ov-plain flex-1 pt-10 pb-16" data-ground="night">
         <LegalPage text={PRIVACY} />
       </main>
     </>

@@ -213,7 +213,7 @@ html[dir="ltr"] .nf-page {
 }
 
 .nf-page .fm-chip[aria-pressed="true"] .fm-chip-count {
-  color: rgb(11 10 22 / 0.6);
+  color: rgb(7 12 32 / 0.6);
 }
 
 /* ---------- The front: one column on phones, a newspaper grid on a wide screen ---------- */
@@ -606,6 +606,30 @@ html[dir="ltr"] .nf-page {
   }
   .nf-page .fm-lead {
     grid-column: span 2;
+  }
+  /* The two cities run across the page, so no column is left half empty beside the topic cards. */
+  .nf-page .fm-extra {
+    grid-column: 1 / -1;
+  }
+  .nf-page .fm-extra .nd-city blockquote {
+    font-size: 1.5rem;
+  }
+  /* "Latest" takes what the topic cards leave of its row, and its stories fill that width. */
+  .nf-page .fm-card[data-columns="2"] {
+    grid-column: span 2;
+  }
+  .nf-page .fm-card[data-columns="3"] {
+    grid-column: 1 / -1;
+  }
+  .nf-page .fm-card[data-columns="2"] .fm-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+  .nf-page .fm-card[data-columns="3"] .fm-rows {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2.5rem;
   }
   .nf-page .fm-hero-picture {
     aspect-ratio: 3 / 2;

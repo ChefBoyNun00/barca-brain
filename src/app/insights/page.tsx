@@ -18,7 +18,7 @@ export default function InsightsRoute() {
     <>
       <SiteNav />
       <main className="flex-1 overflow-x-clip pb-16" data-ground="night">
-        <Suspense fallback={<PageLoader tone="night" />}>
+        <Suspense fallback={<PageLoader />}>
           <BrainPage />
         </Suspense>
       </main>

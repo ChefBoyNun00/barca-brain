@@ -91,6 +91,7 @@
 }
 .br-title {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(2.75rem, 9vw, 6rem);
   line-height: 0.94;
   letter-spacing: -0.025em;
@@ -193,6 +194,7 @@
 
 /* ---------- Matchup head ---------- */
 
+/* The same two halves as every match card in the app (matches/Fixture.tsx). */
 .br-matchup {
   position: relative;
   overflow: hidden;
@@ -201,20 +203,13 @@
   align-items: start;
   gap: 1rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(60% 120% at 0% 50%, rgb(237 187 0 / 0.14), transparent 70%),
-    radial-gradient(60% 120% at 100% 50%, rgb(232 236 245 / 0.08), transparent 70%),
-    rgb(6 11 31 / 0.6);
-  border: 1px solid var(--br-line);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+  color: var(--ov-text);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
 }
-[dir="rtl"] .br-matchup {
-  background:
-    radial-gradient(60% 120% at 100% 50%, rgb(237 187 0 / 0.14), transparent 70%),
-    radial-gradient(60% 120% at 0% 50%, rgb(232 236 245 / 0.08), transparent 70%),
-    rgb(6 11 31 / 0.6);
+.br-matchup > :not(.fx-ground) {
+  position: relative;
+  z-index: 1;
 }
 .br-side-crest {
   display: grid;
@@ -250,7 +245,6 @@
   from {
     opacity: 0;
     transform: translateX(var(--from)) scale(0.8) rotate(var(--tilt));
-    filter: blur(8px) drop-shadow(0 14px 22px rgb(0 0 0 / 0.55));
   }
 }
 .br-side {
@@ -287,11 +281,12 @@
 }
 .br-side-name {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.1rem, 3vw, 1.6rem);
   line-height: 1.1;
 }
 .br-side-rank {
-  color: var(--br-muted);
+  color: var(--ov-text);
   font-size: 0.85rem;
 }
 .br-matchup-mid {
@@ -301,7 +296,7 @@
   padding-block-start: 0.5rem;
   text-align: center;
   font-size: 0.85rem;
-  color: var(--br-muted);
+  color: var(--ov-text);
 }
 .br-matchup-when {
   color: var(--br-ink);
@@ -329,6 +324,7 @@
 }
 .br-read-headline {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.4rem, 3.5vw, 2rem);
   line-height: 1.08;
   text-wrap: balance;
@@ -448,6 +444,7 @@
   grid-area: figure;
   min-inline-size: 4rem;
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(2rem, 5vw, 2.6rem);
   line-height: 1;
   color: var(--tone);
@@ -460,6 +457,7 @@
 }
 .br-block-title {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.2rem;
   line-height: 1.15;
 }
@@ -508,12 +506,12 @@
   min-inline-size: 3.1rem;
   padding: 0.45rem 0.35rem 0.35rem;
   border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid var(--br-line);
+  background: rgb(6 11 31 / 0.86);
   overflow: hidden;
 }
 .br-count-digits {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.6rem, 4vw, 2.1rem);
   line-height: 1;
   color: var(--br-ink);
@@ -523,11 +521,12 @@
 }
 .br-count-label {
   margin-block-start: 0.2rem;
-  font-size: 0.65rem;
-  color: var(--br-faint);
+  font-size: 0.6875rem;
+  color: var(--ov-muted);
 }
 .br-count-started {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.4rem;
   color: var(--barca-gold);
 }
@@ -548,7 +547,11 @@
 /* ---------- The season's heartbeat ---------- */
 
 .br-pulse {
-  margin-block: 0 clamp(1.75rem, 4vw, 2.75rem);
+  margin-block: 0.75rem clamp(1.75rem, 4vw, 2.75rem);
+  padding: 1.125rem 1.25rem 0.75rem;
+  background: var(--ov-card);
+  border: 1px solid var(--ov-line);
+  border-radius: 1rem;
 }
 .br-pulse-head {
   display: flex;
@@ -559,6 +562,7 @@
 }
 .br-pulse-title {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.4rem, 3.5vw, 2rem);
   line-height: 1.05;
 }
@@ -578,6 +582,7 @@
 }
 .br-pulse-totals dd {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(1.6rem, 4vw, 2.25rem);
   line-height: 1;
 }
@@ -603,19 +608,13 @@
 [dir="rtl"] .br-pulse-line {
   transform: scaleX(-1);
 }
-.br-pulse-trace,
-.br-pulse-glow {
+.br-pulse-trace {
   fill: none;
   stroke: var(--barca-gold);
   stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-}
-.br-pulse-glow {
-  stroke-width: 9;
-  opacity: 0.28;
-  filter: blur(6px);
 }
 .br-pulse-beat {
   position: absolute;
@@ -671,6 +670,7 @@
 }
 .br-pulse-card-score {
   font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.35rem;
   line-height: 1;
 }
@@ -693,16 +693,8 @@
   border-radius: 50%;
   background: var(--barca-gold);
 }
-.br-pulse-now::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--barca-gold);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .br-pulse-trace,
-  .br-pulse-glow {
+  .br-pulse-trace {
       stroke-dasharray: 1;
       animation: br-trace 3.2s linear 400ms both;
     }
@@ -713,9 +705,6 @@
     }
   .br-pulse-now {
       animation: br-lub-dub 1.5s ease-in-out 3.4s infinite;
-    }
-  .br-pulse-now::after {
-      animation: br-ripple 1.5s ease-out 3.4s infinite;
     }
 }
 @keyframes br-trace {
@@ -746,39 +735,5 @@
   }
   30% {
     transform: scale(1.35);
-  }
-}
-@keyframes br-ripple {
-  0% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  70%,
-  100% {
-    transform: scale(4.2);
-    opacity: 0;
-  }
-}
-
-/* ---------- Floodlight: a beam crosses the matchup as a match opens ---------- */
-
-.br-matchup::after {
-  content: "";
-  position: absolute;
-  inset-block: -20%;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.13) 50%, transparent);
-  transform: translateX(-120%) skewX(-14deg);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .br-panel:not([hidden]) .br-matchup::after {
-      animation: br-beam 1500ms cubic-bezier(0.4, 0, 0.2, 1) 500ms both;
-    }
-}
-@keyframes br-beam {
-  to {
-    transform: translateX(340%) skewX(-14deg);
   }
 }
