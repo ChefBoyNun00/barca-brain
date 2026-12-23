@@ -1,6 +1,7 @@
 import {
   NEWS_EDITIONS,
-  NEWS_PAGE_LIMIT,
+  NEWS_LISTED_ARTICLES_LIMIT,
+  NEWS_LISTED_DAYS,
   type NewsEdition,
 } from "@/config/news";
 import type { NewsArticle } from "@/domain/news";
@@ -31,29 +32,29 @@ async function toStories(db: Db, articles: NewsArticle[]): Promise<NewsStory[]> 
 }
 
 /**
- * Everything one edition of the news page shows. The Israeli edition also reads the world's
- * press, to say how big each story is abroad and what Israel has not picked up yet.
- * Each press is its own query, so Israel's fewer stories are never crowded out by the world's.
- * So are the world's stories in Hebrew: when translation falls behind, the newest articles are all
- * still in English, and would otherwise push every Hebrew one off the page.
+ * Everything the news page shows for the editions asked for. Only written stories are read: most
+ * articles never become one, and the newest of them would crowd the real stories out. Each press is
+ * its own query too, so Israel's fewer stories are never crowded out by the world's.
  */
-export async function getNewsData(edition: NewsEdition = "world") {
+export async function getNewsData(editions: readonly NewsEdition[] = ["world"]) {
   const db = getAppDatabase();
-  const israel = edition === "israel";
   const scope = getCurrentTeamScope();
-  const [worldArticles, worldHebrewArticles, israelArticles, squad, briefing, table, tableUpdatedAt] = await Promise.all([
-    getRecentArticles(db, NEWS_PAGE_LIMIT, NEWS_EDITIONS.world),
-    israel ? [] : getRecentArticles(db, NEWS_PAGE_LIMIT, NEWS_EDITIONS.world, { inHebrew: true }),
-    israel ? getRecentArticles(db, NEWS_PAGE_LIMIT, NEWS_EDITIONS.israel) : [],
+  const storiesOf = async (edition: NewsEdition) =>
+    editions.includes(edition)
+      ? toStories(
+          db,
+          await getRecentArticles(db, NEWS_LISTED_ARTICLES_LIMIT, NEWS_EDITIONS[edition], {
+            writtenWithinDays: NEWS_LISTED_DAYS,
+          }),
+        )
+      : [];
+  const [world, israel, squad, briefing, table, tableUpdatedAt] = await Promise.all([
+    storiesOf("world"),
+    storiesOf("israel"),
     getSquad(db, scope),
-    israel ? null : getLatestBriefing(db),
+    editions.includes("world") ? getLatestBriefing(db) : null,
     getLeagueTable(db, scope),
     getLeagueTableUpdatedAt(db, scope),
   ]);
-  const [world, worldInHebrew, local] = await Promise.all([
-    toStories(db, worldArticles),
-    toStories(db, worldHebrewArticles),
-    toStories(db, israelArticles),
-  ]);
-  return { now: new Date(), world, worldInHebrew, israel: local, squad, briefing, table, tableUpdatedAt };
+  return { now: new Date(), world, israel, squad, briefing, table, tableUpdatedAt };
 }

@@ -1,6 +1,12 @@
 import { z } from "zod";
 import type { FeedKind, NewsLanguage, PressSide, ScoopJournalist } from "@/config/news";
-import { NEWS_CATCH_ALL_TOPICS, PRESS_SIDES, SCOOP_JOURNALISTS } from "@/config/news";
+import {
+  NEWS_CATCH_ALL_TOPICS,
+  NEWS_STORY_MIN_OUTLETS,
+  NEWS_STORY_MIN_SOURCE_CHARS,
+  PRESS_SIDES,
+  SCOOP_JOURNALISTS,
+} from "@/config/news";
 import type { BriefingBullet, BriefingText, WriteupText } from "@/domain/news";
 import type {
   HebrewHeadline,
@@ -249,9 +255,10 @@ const TopicToWriteSchema = z.array(
 /**
  * Stories with no write-up yet, or whose coverage changed since they were written: more arrived,
  * or some was removed (an untrusted outlet), so the write-up may quote a source that is gone.
- * The biggest go first, so a capped run spends its budget where most outlets are.
- * A story where no report has any text beyond its headline is not written: the model would have to
- * fill the gaps itself. Its page lists the reports instead, until one arrives with more.
+ * Those with the most reports not yet in a write-up go first, so a capped run spends its budget on
+ * new stories and big developments, not on rewriting a big story for one more report.
+ * A story only one outlet ran, or with barely any text beyond its headlines, is not written: there
+ * is nothing to tell yet. It is not shown either, until more coverage arrives.
  */
 export async function getTopicsToWrite(db: Db, days: number, limit: number, styleSince: Date) {
   const { rows } = await db.query(
@@ -263,10 +270,12 @@ export async function getTopicsToWrite(db: Db, days: number, limit: number, styl
        and a.published_at > now() - make_interval(days => $1)
      group by a.topic, s.article_count, s.written_at
      having (s.article_count is null or s.article_count <> count(*) or s.written_at < $4)
-        and bool_or(coalesce(a.snippet_original, '') <> '')
-     order by count(*) desc, max(a.published_at) desc
+        and count(distinct a.outlet) >= $5
+        and sum(length(coalesce(a.snippet_original, ''))) >= $6
+     order by count(*) filter (where s.written_at is null or a.translated_at > s.written_at) desc,
+              count(*) desc, max(a.published_at) desc
      limit $2`,
-    [days, limit, NEWS_CATCH_ALL_TOPICS, styleSince],
+    [days, limit, NEWS_CATCH_ALL_TOPICS, styleSince, NEWS_STORY_MIN_OUTLETS, NEWS_STORY_MIN_SOURCE_CHARS],
   );
   return TopicToWriteSchema.parse(rows);
 }

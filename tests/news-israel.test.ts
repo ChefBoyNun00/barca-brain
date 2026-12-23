@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NEWS_EDITIONS, NEWS_FEEDS, PRESS_SIDES, type NewsFeed } from "@/config/news";
-import { chooseNewsEdition, parseNewsEdition } from "@/features/news/news-edition";
+import { chooseNewsEdition, editionsInOrder } from "@/features/news/news-edition";
 import {
   coverageIn,
   hebrewHeadlineOf,
@@ -14,7 +14,7 @@ import {
   spinsOf,
 } from "@/features/news/stories";
 import type { NewsArticle } from "@/domain/news";
-import type { NewsStory } from "@/features/news/stories";
+import type { NewsStory, Story } from "@/features/news/stories";
 import { oneSpelling } from "@/config/names-he";
 import { assertCleanHebrew, splitGluedEt } from "@/server/ai/news-ai";
 import { makeDedupeKey, prepareArticles } from "@/server/news/prepare";
@@ -212,14 +212,21 @@ describe("podcasts", () => {
 });
 
 describe("choosing an edition", () => {
-  it("prefers the address, then the saved choice, then the world, and ignores anything else", () => {
-    expect(chooseNewsEdition("israel", "world")).toBe("israel");
-    expect(chooseNewsEdition(undefined, "israel")).toBe("israel");
-    expect(chooseNewsEdition("mars", "'; drop table")).toBe("world");
-    expect(chooseNewsEdition(["israel"], undefined)).toBe("world");
-    // Choices saved by the old country picker fall back to the world.
-    expect(chooseNewsEdition(undefined, "spain")).toBe("world");
-    expect(parseNewsEdition("israel")).toBe("israel");
+  it("opens on Israel's news in Hebrew and the world's in English", () => {
+    expect(chooseNewsEdition(undefined, "he")).toBe("israel");
+    expect(chooseNewsEdition(undefined, "en")).toBe("world");
+  });
+
+  it("follows the address when it names an edition, and ignores anything else in it", () => {
+    expect(chooseNewsEdition("world", "he")).toBe("world");
+    expect(chooseNewsEdition("israel", "en")).toBe("israel");
+    expect(chooseNewsEdition("mars", "he")).toBe("israel");
+    expect(chooseNewsEdition(["israel"], "en")).toBe("world");
+  });
+
+  it("puts the reader's own edition first in the tabs", () => {
+    expect(editionsInOrder("he")).toEqual(["israel", "world"]);
+    expect(editionsInOrder("en")).toEqual(["world", "israel"]);
   });
 
   it("gives every press side to exactly one edition", () => {
@@ -318,6 +325,26 @@ const make = (
   ...over,
 });
 
+/** About eighty words: what a short but complete story looks like. */
+const FULL_TEXT = "Barça have agreed a new contract with the midfielder until 2031. ".repeat(8);
+
+/** Gives a story a write-up with this English text and, when asked, a Hebrew one. */
+const written =
+  (body: string | null, hebrew: string | null = null) =>
+  (story: Story): NewsStory => ({
+    ...story,
+    writeup:
+      body === null
+        ? null
+        : {
+            topic: story.id, headline: `written ${story.id}`, standfirst: "s", body: [body], keyFacts: [],
+            quotes: [], whatsNext: null, certainty: story.lead.certainty ?? "news", articleCount: 1, writtenAt: now,
+            hebrew: hebrew
+              ? { headline: hebrew, standfirst: "ת", body: [hebrew], keyFacts: [], quotes: [], whatsNext: null }
+              : null,
+          },
+  });
+
 describe("heat", () => {
   it("halves a story's heat every half-life", () => {
     const [fresh] = groupStories([make("a"), make("b")]);
@@ -402,7 +429,7 @@ describe("the reader's order", () => {
     Array.from({ length: count }, (_, index) => make(`${id}${index}`, { topic: id, ...over }));
   const order = (articles: NewsArticle[]) =>
     orderForReader(
-      groupStories(articles).map((one) => ({ ...one, writeup: null })),
+      groupStories(articles).map((one) => written(one.id === "raw" ? null : FULL_TEXT)(one)),
       now,
       10,
     ).map((one) => one.id);
@@ -416,20 +443,25 @@ describe("the reader's order", () => {
     expect(order(articles)).toEqual(["injury", "opinion", "plain"]);
   });
 
-  it("leaves out stories still waiting for their translation", () => {
-    const articles = [...story("done", 2), make("raw", { titleEn: null, topic: null })];
+  it("leaves out a headline nobody has written a story for", () => {
+    const articles = [...story("done", 2), make("raw", { topic: null })];
     expect(order(articles)).toEqual(["done"]);
   });
 
-  it("shows a Hebrew reader only stories with a Hebrew headline", () => {
-    const stories = groupStories([
-      ...story("translated", 2, { titleHe: "כותרת בעברית" }),
-      make("raw-english", { language: "en", titleEn: null, titleHe: null, topic: null }),
-      make("english-only", { titleHe: null, topic: null }),
-      make("israeli", { language: "he", titleEn: null, titleHe: "ברצלונה ניצחה", topic: null }),
-    ]).map((one) => ({ ...one, writeup: null }));
+  it("leaves out a write-up that only says the headline again", () => {
+    const [one] = groupStories(story("mbappe-decision", 1));
+    const thin = written("Mbappé has made a major decision about his future.")(one!);
+    expect(orderForReader([thin], now, 10)).toEqual([]);
+  });
+
+  it("shows a Hebrew reader only stories that open in Hebrew", () => {
+    const [inBoth, englishOnly] = groupStories([
+      ...story("both", 2, { titleHe: "כותרת בעברית" }),
+      ...story("english", 1, { titleHe: "כותרת בעברית" }),
+    ]);
+    const stories = [written(FULL_TEXT, "הסיפור המלא")(inBoth!), written(FULL_TEXT)(englishOnly!)];
     const ids = (language: "en" | "he") => orderForReader(stories, now, 10, language).map((one) => one.id).sort();
-    expect(ids("he")).toEqual(["israeli", "translated"]);
-    expect(ids("en")).toEqual(["english-only", "raw-english", "translated"]);
+    expect(ids("he")).toEqual(["both"]);
+    expect(ids("en")).toEqual(["both", "english"]);
   });
 });

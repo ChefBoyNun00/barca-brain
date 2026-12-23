@@ -9,6 +9,9 @@ import {
   NEWS_PHOTO_PLACEHOLDERS,
   NEWS_PHOTO_STALE_DAYS,
   NEWS_PHOTO_UPSIZE,
+  NEWS_STORY_MIN_CHARS,
+  NEWS_STORY_MIN_OUTLETS,
+  NEWS_STORY_MIN_SOURCE_CHARS,
   type PressSide,
   type ScoopJournalist,
 } from "@/config/news";
@@ -75,15 +78,15 @@ const inBylineOrder = (outlets: string[]) =>
   [...outlets].sort((a, b) => bylineRank(a) - bylineRank(b));
 
 /**
- * Whether the writer will ever pick this story up: the same rule as getTopicsToWrite. A story made
- * only of headlines is never written, so its page must not promise that it is on the way.
+ * Whether the writer will ever pick this story up: the same rule as getTopicsToWrite. A story from
+ * one outlet, or with hardly any text, is never written, so its page must not promise that it is on the way.
  */
 export function willBeWritten(story: Story, now: Date): boolean {
   if (now.getTime() - story.latestAt.getTime() > NEWS_MAX_AGE_DAYS * DAY_MS) return false;
-  return story.coverage.some(
-    (article) =>
-      article.topic !== null && !CATCH_ALL_TOPICS.has(article.topic) && Boolean(article.snippetOriginal),
-  );
+  const { topic } = story.lead;
+  if (topic === null || CATCH_ALL_TOPICS.has(topic) || story.outlets.length < NEWS_STORY_MIN_OUTLETS) return false;
+  const text = story.coverage.reduce((total, article) => total + (article.snippetOriginal?.length ?? 0), 0);
+  return text >= NEWS_STORY_MIN_SOURCE_CHARS;
 }
 
 /** Articles arrive newest first. Untranslated ones have no topic, so each stands alone. */
@@ -536,13 +539,19 @@ const isFirmNews = (story: NewsStory) => {
   return certainty !== "opinion" && certainty !== "rumour";
 };
 
-/** Whether a story has a headline this reader can read: Hebrew for Hebrew, else English. */
-const isReadableIn = (story: NewsStory, language: Language) =>
-  language === "he" ? hebrewHeadlineOf(story) !== null : !isUntranslated(story);
+/**
+ * Whether opening the story gives this reader the whole of it: a write-up with something to say, in
+ * their own language. A bare headline, or one with a single line under it, is not a story yet.
+ */
+export function isFullStory(story: NewsStory, language: Language): boolean {
+  const { writeup } = story;
+  if (!writeup || writeup.body.join(" ").length < NEWS_STORY_MIN_CHARS) return false;
+  return language !== "he" || writeup.hebrew !== null;
+}
 
 /**
- * Most important first, and only stories we can show properly: one still waiting for its
- * translation into the reader's language waits for the next run instead. The lead is
+ * Most important first, and only full stories (isFullStory): a headline without its story, or one
+ * whose Hebrew is not ready for a Hebrew reader, waits for a later run instead. The lead is
  * the most important firm news story with a photo among the top few; failing that, firm news
  * without a photo; failing that, simply the most important story.
  */
@@ -553,7 +562,7 @@ export function orderForReader(
   language: Language = "en",
 ): NewsStory[] {
   const ranked = rankByHeat(
-    stories.filter((story) => isReadableIn(story, language)),
+    stories.filter((story) => isFullStory(story, language)),
     now,
     NEWS_HEAT_HALF_LIFE_HOURS,
   ).slice(0, limit);

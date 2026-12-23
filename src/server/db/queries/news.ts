@@ -79,22 +79,24 @@ const toArticles = (rows: unknown): NewsArticle[] =>
 /**
  * Newest first, from some press sides or all. Articles judged off-topic are left out,
  * untranslated ones are kept. Filtering here, not after, so one country is never crowded out.
- * `inHebrew` keeps only articles with a Hebrew headline, however many newer ones still wait for one.
+ * `writtenWithinDays` keeps only articles this recent whose story has a write-up.
  */
 export async function getRecentArticles(
   db: Db,
   limit: number,
   sides: readonly PressSide[] | null = null,
-  { inHebrew = false }: { inHebrew?: boolean } = {},
+  { writtenWithinDays = null }: { writtenWithinDays?: number | null } = {},
 ): Promise<NewsArticle[]> {
   const { rows } = await db.query(
     `select ${ARTICLE_COLUMNS} from news_articles
      where kind = 'article' and is_relevant is not false
        and ($2::text[] is null or press_side = any($2))
-       and (not $3::boolean or title_he is not null)
+       and ($3::int is null or (
+         published_at > now() - make_interval(days => $3)
+         and exists (select 1 from news_stories s where s.topic = news_articles.topic)))
      order by published_at desc
      limit $1`,
-    [limit, sides, inHebrew],
+    [limit, sides, writtenWithinDays],
   );
   return toArticles(rows);
 }
