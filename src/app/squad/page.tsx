@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { SquadPage } from "@/features/squad/SquadPage";
 
@@ -14,9 +13,9 @@ export default function SquadRoute() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader />}>
+        <PageLoad>
           <SquadPage />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

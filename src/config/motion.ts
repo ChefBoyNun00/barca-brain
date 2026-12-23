@@ -5,6 +5,18 @@ export const MOTION = {
   cardTiltDegrees: 5,
 } as const;
 
+/**
+ * Once the loading screen shows, how long it stays at least: the crest locks together after 1.1 s
+ * (.crest-build in premium.css), and then has a moment to be seen.
+ */
+export const LOADER_HOLD_MS = 1950;
+
+/** Back on a page seen before, the crest is whole at once: just long enough not to be a flash. */
+export const LOADER_AGAIN_MS = 700;
+
+/** Then the crest opens and lets the page through (.loader-curtain in premium.css). */
+export const LOADER_EXIT_MS = 600;
+
 /** Swiping sideways between the main pages on a phone (src/components/PageTransition.tsx). */
 export const SWIPE = {
   /** Finger travel before we decide it is a sideways swipe and not a scroll or a tap. */

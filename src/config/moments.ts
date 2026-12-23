@@ -269,13 +269,6 @@ export const BACKDROPS = {
     // The photo wall that closes home. The first is drawn largest.
     wall: [MOMENTS.clubWorldCup, MOMENTS.cruyff, MOMENTS.copaFinal, MOMENTS.senyeraMosaic, MOMENTS.team1903],
   },
-  /**
-   * The dark loading screen. A small, muted portrait cut of the campNouNight photo, so it arrives before the page
-   * does. Change the photo and cut it again; the credit comes from the Moment.
-   */
-  loader: {
-    camp: { ...MOMENTS.campNouNight, src: "/images/loader-camp-nou.webp" },
-  },
   /** One old memory behind each screen of the Insights page. The great seasons bring their own (legends.ts). */
   insights: {
     next: MOMENTS.campNouNight,

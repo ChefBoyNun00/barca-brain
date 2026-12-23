@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/PageHeader";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { BACKDROPS } from "@/config/moments";
 import { describeMatch } from "@/features/home/season-story";
@@ -69,9 +68,9 @@ export default function MatchPage({ params }: Props) {
         <div className="ov-page">
           <PageHeader moment={BACKDROPS.page.match} title={<T k="room.kicker" />} />
           <div className="ov-wrap ov-page-body ov-col ov-room">
-            <Suspense fallback={<PageLoader />}>
+            <PageLoad>
               <Detail params={params} />
-            </Suspense>
+            </PageLoad>
           </div>
         </div>
       </main>

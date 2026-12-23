@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { MatchesPage } from "@/features/matches/MatchesPage";
 
@@ -14,9 +13,9 @@ export default function MatchesRoute() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader label="loading.matches" />}>
+        <PageLoad label="loading.matches">
           <MatchesPage />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

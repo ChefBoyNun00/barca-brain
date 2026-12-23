@@ -5,6 +5,8 @@ export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : "http://localhost:3000";
 
 export const SITE_NAME = "Casa Barça";
+/** The line under the name on the opening screen and while a page loads. The same in every language. */
+export const SITE_SLOGAN = "Més que un club";
 
 /**
  * Where people ask for a photo or article to be taken down, shown on /credits. Use an address

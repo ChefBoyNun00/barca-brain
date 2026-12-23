@@ -6,6 +6,7 @@ import { SiteAnalytics } from "@/features/analytics/SiteAnalytics";
 import { IntroSplash } from "@/components/IntroSplash";
 import { PointerTilt } from "@/components/motion/PointerTilt";
 import { LanguageReady } from "@/components/LanguageReady";
+import { LoaderWarmup } from "@/components/LoaderWarmup";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SkipLink } from "@/components/SkipLink";
 import { TabTitle } from "@/components/TabTitle";
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <IntroSplash />
         <PointerTilt />
         <LanguageReady />
+        <LoaderWarmup />
         {/* It reads the address, which only exists per request: without its own Suspense the build fails. */}
         <Suspense fallback={null}>
           <TabTitle />

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { InsightsPage } from "@/features/insights/view/InsightsPage";
 import "@/features/insights/view/insights-view.css";
@@ -17,9 +16,9 @@ export default function InsightsRoute() {
     <>
       <SiteNav />
       <main className="flex-1 overflow-x-clip" data-ground="night">
-        <Suspense fallback={<PageLoader />}>
+        <PageLoad>
           <InsightsPage />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

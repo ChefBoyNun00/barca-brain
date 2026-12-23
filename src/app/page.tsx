@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { HomeDashboard } from "@/features/home/HomeDashboard";
 
@@ -8,9 +7,9 @@ export default function Home() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader label="loading.season" />}>
+        <PageLoad label="loading.season">
           <HomeDashboard />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

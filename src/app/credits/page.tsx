@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { CONTACT_EMAIL } from "@/config/site";
 import { T } from "@/i18n/language";
@@ -62,9 +61,9 @@ export default function CreditsPage() {
         <p className="max-w-2xl">
           <T k="credits.photosNote" />
         </p>
-        <Suspense fallback={<PageLoader label="loading.credits" />}>
+        <PageLoad label="loading.credits">
           <CreditsList />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

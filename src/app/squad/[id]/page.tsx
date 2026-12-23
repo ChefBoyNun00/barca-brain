@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { connection } from "next/server";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { DataTabTitle } from "@/components/TabTitle";
 import { PERSON_NAMES_HE } from "@/config/names-he";
@@ -61,9 +60,9 @@ export default function PlayerPage({ params }: Props) {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader />}>
+        <PageLoad>
           <Detail params={params} />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

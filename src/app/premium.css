@@ -451,12 +451,12 @@ body {
 
   /* The data arrived and replaced the crest: a new name, so the fade plays once more. The news
      pages keep their title on screen, so there only the stories fade in. */
-  .page-enter > main:not(.nf-page, :has(.page-loader)) {
+  .page-enter > main:not(.nf-page, :has(.page-loader, [data-opened])) {
     animation-name: contentFade;
   }
 }
 
-/* While data arrives: the crest alone. A whole window tall, counted with a phone's browser bars
+/* While data arrives: the crest builds itself. A whole window tall, counted with a phone's browser bars
    hidden (lvh), so the footer waits below the edge even when those bars slide away. */
 .page-loader {
   display: grid;
@@ -469,72 +469,273 @@ body {
   clip-path: inset(0 -100vmax -4rem);
 }
 
-/* The photo behind the crest, 680 by 1209. Its bottom edge stands on the bottom of what can be seen
-   (above the phone's tab bar), however tall the loader is. It melts into the night at the edges.
-   Until it arrives, it is plain night. */
 .page-loader {
-  --photo-end: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom));
-  --photo-w: max(100vw, var(--photo-end) * 680 / 1209);
-  background-image:
-    linear-gradient(var(--night), transparent 25%, transparent calc(var(--photo-end) - 1rem), var(--night) var(--photo-end)),
-    linear-gradient(90deg,
-      var(--night) max(0px, 50% - var(--photo-w) / 2), transparent max(1.5rem, 50% - var(--photo-w) / 2 + 3rem),
-      transparent min(100% - 1.5rem, 50% + var(--photo-w) / 2 - 3rem), var(--night) min(100%, 50% + var(--photo-w) / 2)),
-    linear-gradient(color-mix(in srgb, var(--night) 20%, transparent), color-mix(in srgb, var(--night) 20%, transparent)),
-    var(--loader-photo);
-  background-size: cover, cover, cover, var(--photo-w) auto;
-  background-position: center, center, center, center calc(var(--photo-end) - var(--photo-w) * 1209 / 680);
-  background-repeat: no-repeat;
+  position: relative;
 }
 
-/* A wide screen would blow the photo up: there it stands whole, in the middle. */
-@media (min-width: 900px) {
-  .page-loader {
-    --photo-w: calc(var(--photo-end) * 680 / 1209);
+/* It never rises into place like a page's cards: the curtain is laid exactly over it. */
+.ov-page .page-loader {
+  animation: none;
+}
+
+/* The part of the window that can be seen, between the header and a phone's tab bar, edge to edge.
+   What flies in from the corners is cut off here, so nothing scrolls sideways. */
+.loader-stage {
+  --stage-h: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom) - var(--above, 0rem));
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 100vw;
+  height: var(--stage-h);
+  overflow: clip;
+  translate: -50% 0;
+}
+
+/* A match's page has its photo header above the loader, about this tall: the stage is what is left.
+   A phone on its side has too little left, so there it runs on below the edge. */
+@media (min-height: 500px) {
+  .ov-room .loader-stage {
+    --above: 11.5rem;
   }
 }
 
-/* A title above the loader pushes it down; the photo moves up by about as much. */
-:not(template, script) ~ .page-loader {
-  --photo-end: calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom) - 4rem);
+/* Two lights behind the crest, garnet and blue: each brightens as the crest turns its way. */
+.loader-lights {
+  position: absolute;
+  inset: 0;
 }
 
-/* A shadow that travels with the crest, wherever a page puts it, so the photo never competes. */
-.page-loader .crest-loader {
-  isolation: isolate;
-}
-
-.page-loader .crest-loader::before {
+.loader-lights::before,
+.loader-lights::after {
   content: "";
   position: absolute;
-  inset: -6rem;
-  z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--night) 90%, transparent) 30%, transparent);
+  top: calc(50% - 20rem);
+  left: 50%;
+  width: min(100%, 40rem);
+  height: 36rem;
+  translate: -50% 0;
+  opacity: 0.8;
 }
 
-.crest-loader {
+.loader-lights::before {
+  background: radial-gradient(ellipse var(--light-w, 50%) 50% at calc(50% - var(--light-x, 28%)) 50%, rgb(214 0 88 / 0.8), rgb(165 0 68 / 0.35) 45%, transparent);
+}
+
+.loader-lights::after {
+  background: radial-gradient(ellipse var(--light-w, 50%) 50% at calc(50% + var(--light-x, 28%)) 50%, rgb(0 108 230 / 0.8), rgb(0 77 152 / 0.4) 45%, transparent);
+}
+
+/* On a wide screen the lights fade out before their box ends; on a phone they run off the edges. */
+@media (min-width: 640px) {
+  .loader-stage {
+    --light-w: 32%;
+    --light-x: 17%;
+  }
+
+  .loader-lights::before,
+  .loader-lights::after {
+    width: min(100%, 64rem);
+  }
+}
+
+/* The 3D crest: four solid parts, each a stack of stills (components/crest) with real depth between
+   them. Only transform and opacity ever move, so the graphics chip does it all and it stays smooth
+   while the page is being built. Sizes are in em: --crest sets them all. Never fade anything
+   from .crest-sway down to .crest-solid: opacity would press it flat. And one moving property per
+   element: two animations of the same one send the work back to the busy page. */
+.crest-build {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
+  z-index: 1;
+  font-size: var(--crest, 1rem);
+  width: 12em;
+  aspect-ratio: 520 / 560;
+  margin-bottom: 1rem;
 }
 
-.crest-loader img {
-  width: 3.5rem;
-  height: 3.5rem;
-  object-fit: contain;
-}
-
-/* Under the rings, out of the layout, so the crest keeps the exact middle. */
-.loader-name {
+.crest-scene,
+.crest-sway,
+.crest-group,
+.crest-solid,
+.crest-layer {
   position: absolute;
-  top: calc(100% + 0.75rem);
+  inset: 0;
+}
+
+.crest-scene {
+  z-index: 1;
+  perspective: 44em;
+}
+
+.crest-sway,
+.crest-group,
+.crest-part,
+.crest-solid {
+  transform-style: preserve-3d;
+}
+
+/* Where each part starts, counted from its own place: near a corner of the stage. --off is how far
+   that place is above or below the crest's middle. */
+.crest-part {
+  --x: calc(var(--from-x) * (43vw - 3.5rem));
+  --y: calc(var(--from-y) * (var(--stage-h) / 2 - 7rem) + 1.5rem - var(--off) + var(--under-title, 0rem));
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  height: var(--height);
+}
+
+/* --front is the depth of the face, --gap the space between the layers behind it. */
+.crest-layer {
+  background: center / 100% 100% no-repeat;
+  transform: translateZ(calc(var(--front) - var(--layer) * var(--gap)));
+  will-change: transform;
+}
+
+.crest-part[data-part="shield"] {
+  --left: 10.13%;
+  --top: 31.19%;
+  --width: 79.74%;
+  --height: 66.55%;
+  --off: 1.9em;
+  --front: 0em;
+  --gap: 0.24em;
+  --apart: -3em;
+  --from-x: 1;
+  --from-y: 1;
+  --spin: rotateX(-14deg) rotateY(26deg) rotateZ(-130deg);
+}
+
+.crest-part[data-part="sun"] {
+  --left: 14.23%;
+  --top: 11.43%;
+  --width: 71.54%;
+  --height: 21.31%;
+  --off: -3.6em;
+  --front: 0.2em;
+  --gap: 0.15em;
+  --apart: 0em;
+  --from-x: 1;
+  --from-y: -1;
+  --spin: rotateX(24deg) rotateY(18deg) rotateZ(150deg);
+}
+
+.crest-part[data-part="roof"] {
+  --left: 2.44%;
+  --top: 2.14%;
+  --width: 95.13%;
+  --height: 34.88%;
+  /* Counted 2.5em short: it is so wide that, turning, it would reach over the stage's edge. */
+  --off: -6.4em;
+  --front: 0.95em;
+  --gap: 0.24em;
+  --apart: 4em;
+  --from-x: -1;
+  --from-y: -1;
+  --spin: rotateX(18deg) rotateY(-24deg) rotateZ(-120deg);
+}
+
+.crest-part[data-part="lines"] {
+  --left: 13.33%;
+  --top: 31.67%;
+  --width: 73.21%;
+  --height: 62.5%;
+  --off: 1.7em;
+  --front: 0.5em;
+  --gap: 0.12em;
+  --apart: 5em;
+  --from-x: -1;
+  --from-y: 1;
+  --spin: rotateX(-14deg) rotateY(-18deg) rotateZ(120deg);
+}
+
+/* Under a page title the top two start lower, so the title never cuts them. */
+:is(:not(template, script) ~ .page-loader, .loader-curtain[data-titled]) .crest-part:is([data-part="sun"], [data-part="roof"]) {
+  --under-title: 3.25rem;
+}
+
+/* The moment it locks: a glow behind the crest and a gold ring going out. Not there at rest. */
+.crest-build::before,
+.crest-build::after {
+  content: "";
+  position: absolute;
+  inset: -4em;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.crest-build::before {
+  background: radial-gradient(closest-side, rgb(255 226 150 / 0.75), rgb(247 184 15 / 0.28) 45%, transparent);
+}
+
+.crest-build::after {
+  inset: -1em;
+  border: 2px solid var(--barca-gold);
+}
+
+/* A phone on its side: smaller, so the name stays above the tab bar. */
+@media (max-height: 499px) {
+  .crest-build {
+    --crest: 0.6rem;
+  }
+}
+
+/* The curtain (components/LoaderCurtain.tsx): the same stage, over the page but under the header and
+   the tab bar. */
+.loader-curtain {
+  position: fixed;
+  z-index: 60;
+  top: var(--stage-top);
+  left: 0;
+  right: 0;
+  height: 100lvh;
+  overflow: clip;
+  /* A finger goes through it, so swiping to the next page works all along. */
+  pointer-events: none;
+}
+
+.loader-curtain[hidden] {
+  display: none;
+}
+
+.loader-curtain::before {
+  content: "";
+  position: absolute;
+  inset: var(--ground-top) 0 0;
+  /* A hair short of solid, on purpose: behind a solid ground the browser does not draw the page at
+     all, and then has to draw all of it, photos too, in the middle of the way out. */
+  background: color-mix(in srgb, var(--night) 99.6%, transparent);
+}
+
+.loader-curtain .loader-stage {
+  --stage-h: var(--stage-height);
+}
+
+.loader-name,
+.loader-slogan {
+  position: relative;
+  z-index: 1;
   white-space: nowrap;
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 800;
+  line-height: 1;
   text-transform: uppercase;
+}
+
+.loader-name {
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+/* Catalan, so it keeps its wide letters in Hebrew mode too, where spacing is off for Hebrew's sake. */
+.loader-stage[lang] .loader-slogan {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
   color: var(--barca-gold);
 }
 
@@ -582,28 +783,142 @@ body {
   animation: introRing 1.1s ease-in-out 0.2s both;
 }
 
-/* The crest stands in the exact middle of the window on every page, with or without a title above
-   it, so it never shifts from one page to the next. It is measured from the top of <main>, which is
-   always the header's bottom edge. Very short windows (a phone on its side) keep it under the title. */
+/* The stage starts at the top of <main>, which is always the header's bottom edge, so the crest and
+   its words never shift from one page to the next, with or without a title above them. Very short
+   windows (a phone on its side) keep them under the title. */
 @media (min-height: 500px) {
   .page-enter > main:has(> .page-loader) {
     position: relative;
   }
 
-  .page-enter > main > .page-loader .crest-loader {
-    position: absolute;
-    top: calc(50svh - var(--hdr-h) - 3.5rem);
-    left: calc(50% - 3.5rem);
+  .page-enter > main > .page-loader {
+    position: static;
   }
 }
 
+/* 0 to 1.1 s: the parts fly in and lock together. LOADER_HOLD_MS (config/motion.ts) keeps the page
+   back a moment longer, then LoaderCurtain opens it into the page. */
 @media (prefers-reduced-motion: no-preference) {
-  .page-loader .crest-loader {
-    animation: contentFade 0.4s ease-out 0.25s backwards;
+  .loader-stage {
+    --lock: 1.1s;
   }
 
-  .page-loader img {
-    animation: crestBeat 1.5s ease-in-out infinite;
+  .crest-build {
+    animation: crestLand 0.55s var(--lock) backwards;
+  }
+
+  .crest-build::before {
+    animation: crestBloom 0.9s ease-out calc(var(--lock) - 0.05s) backwards;
+  }
+
+  .crest-build::after {
+    animation: crestWave 0.7s cubic-bezier(0.1, 0.6, 0.3, 1) var(--lock);
+  }
+
+  .crest-scene,
+  .loader-lights {
+    animation: crestAppears 0.25s ease-out backwards;
+  }
+
+  .crest-group {
+    animation: crestSwing 1.5s both;
+  }
+
+  .crest-sway {
+    animation: crestSway 1.4s ease-in-out 1.5s infinite alternate;
+  }
+
+  /* Across and down on two easings: that bends the path. */
+  .crest-part {
+    --fly: calc(var(--lock) - 0.12s - var(--late, 0s));
+    --soon: cubic-bezier(0.25, 0.1, 0.1, 1);
+    --later: cubic-bezier(0.7, 0, 0.3, 1);
+    animation:
+      partAcross var(--fly) var(--ease-x, var(--soon)) var(--late, 0s) both,
+      partDown var(--fly) var(--ease-y, var(--later)) var(--late, 0s) both;
+  }
+
+  .crest-solid {
+    animation: partLocks calc(var(--lock) - var(--late, 0s)) var(--late, 0s) both;
+  }
+
+  /* These two go down or up first, the other two across: the four wheel round as they close in. */
+  .crest-part:is([data-part="sun"], [data-part="lines"]) {
+    --ease-x: var(--later);
+    --ease-y: var(--soon);
+  }
+
+  .crest-part[data-part="sun"] {
+    --late: 0.04s;
+  }
+
+  .crest-part[data-part="lines"] {
+    --late: 0.08s;
+  }
+
+  .crest-part[data-part="roof"] {
+    --late: 0.12s;
+  }
+
+  .loader-lights::before {
+    animation: loaderGlow 1.1s ease-in-out infinite alternate;
+  }
+
+  .loader-lights::after {
+    animation: loaderGlow 1.1s ease-in-out infinite alternate-reverse;
+  }
+
+  .loader-name {
+    animation: loaderWord 0.4s var(--ease-premium) var(--lock) backwards;
+  }
+
+  .loader-slogan {
+    animation: loaderWord 0.4s var(--ease-premium) calc(var(--lock) + 0.1s) backwards;
+  }
+
+  /* Back on a page seen before: no flight, the crest is whole and only lands. */
+  .loader-curtain[data-again] .loader-stage {
+    --lock: 0s;
+  }
+
+  .loader-curtain[data-again]:not([data-open]) :is(.crest-part, .crest-solid),
+  .loader-curtain[data-again] .crest-group {
+    animation: none;
+  }
+
+  .loader-curtain[data-again] .crest-group {
+    transform: rotateY(20deg);
+  }
+
+  .loader-curtain[data-again] .crest-sway {
+    animation-delay: 0s;
+  }
+
+  /* The way out: the crest opens, its parts sweep past you to their corners, and the page is there.
+     The sway and the lights just carry on. */
+  .loader-curtain[data-open] .crest-build {
+    animation: leaveCloser var(--leave) var(--rush) forwards;
+  }
+
+  .loader-curtain[data-open] .crest-part {
+    animation: leaveApart var(--leave) var(--rush) forwards;
+  }
+
+  .loader-curtain[data-open] .crest-solid {
+    animation: leaveTurning var(--leave) var(--rush) forwards;
+  }
+
+  .loader-curtain[data-open] {
+    --rush: cubic-bezier(0.55, 0, 0.85, 0.6);
+  }
+
+  .loader-curtain[data-open]::before,
+  .loader-curtain[data-open] .loader-lights {
+    animation: leaveGround calc(var(--leave) * 0.6) ease-in-out calc(var(--leave) * 0.2) both;
+  }
+
+  .loader-curtain[data-open] :is(.loader-name, .loader-slogan) {
+    animation: leaveWord calc(var(--leave) * 0.3) ease-out forwards;
   }
 
   .crest-ring-turn[data-arc="garnet"] {
@@ -619,9 +934,160 @@ body {
   }
 }
 
-@keyframes crestBeat {
+/* The parts come from nearer to you, so they are larger at the start. */
+@keyframes partAcross {
+  from {
+    translate: var(--x) 0 5em;
+  }
+  to {
+    translate: 0 0 0;
+  }
+}
+
+@keyframes partDown {
+  from {
+    transform: translateY(var(--y));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* It turns upright while still apart from the others, then snaps into the crest. */
+@keyframes partLocks {
+  from {
+    transform: translateZ(var(--apart)) var(--spin);
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+  78% {
+    transform: translateZ(var(--apart)) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  to {
+    transform: translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+}
+
+@keyframes crestAppears {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The whole crest swings round as it comes together, showing its depth, then sways. */
+@keyframes crestSwing {
+  from {
+    transform: rotateX(0deg) rotateY(0deg);
+    animation-timing-function: ease-in-out;
+  }
   50% {
-    transform: scale(1.1);
+    transform: rotateX(12deg) rotateY(-38deg);
+    animation-timing-function: ease-in-out;
+  }
+  to {
+    transform: rotateX(0deg) rotateY(20deg);
+  }
+}
+
+/* On top of where the swing ended: from there across to the other side. */
+@keyframes crestSway {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-40deg);
+  }
+}
+
+@keyframes crestLand {
+  from {
+    scale: 1;
+    animation-timing-function: ease-out;
+  }
+  25% {
+    scale: 1.1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes crestBloom {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes crestWave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes leaveCloser {
+  to {
+    transform: scale(1.7);
+  }
+}
+
+@keyframes leaveApart {
+  to {
+    translate: calc(var(--x) * 2) calc(var(--y) * 1.7) 10em;
+  }
+}
+
+@keyframes leaveTurning {
+  from {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  to {
+    transform: var(--spin);
+  }
+}
+
+@keyframes leaveGround {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes leaveWord {
+  to {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes loaderGlow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loaderWord {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
   }
 }
 
@@ -672,7 +1138,7 @@ body {
     animation: arriveFromRight 0.32s var(--ease-premium) backwards;
   }
 
-  .page-enter[data-arriving="right"] > main:not(.nf-page, :has(.page-loader)) {
+  .page-enter[data-arriving="right"] > main:not(.nf-page, :has(.page-loader, [data-opened])) {
     animation:
       arriveFromRight 0.32s var(--ease-premium) backwards,
       contentFade 0.3s ease-out backwards;
@@ -682,7 +1148,7 @@ body {
     animation: arriveFromLeft 0.32s var(--ease-premium) backwards;
   }
 
-  .page-enter[data-arriving="left"] > main:not(.nf-page, :has(.page-loader)) {
+  .page-enter[data-arriving="left"] > main:not(.nf-page, :has(.page-loader, [data-opened])) {
     animation:
       arriveFromLeft 0.32s var(--ease-premium) backwards,
       contentFade 0.3s ease-out backwards;

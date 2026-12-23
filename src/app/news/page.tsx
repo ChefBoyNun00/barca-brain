@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { T } from "@/i18n/language";
 import { NewsPage } from "@/features/news/NewsPage";
@@ -32,9 +32,9 @@ export default function News({ searchParams }: PageProps<"/news">) {
             </Suspense>
           </p>
         </header>
-        <Suspense fallback={<PageLoader label="loading.news" />}>
+        <PageLoad label="loading.news">
           <NewsPage searchParams={searchParams} />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { SeasonPage } from "@/features/season/SeasonPage";
 
@@ -14,9 +13,9 @@ export default function SeasonRoute() {
     <>
       <SiteNav />
       <main className="ov-plain flex-1 pb-16" data-ground="night">
-        <Suspense fallback={<PageLoader />}>
+        <PageLoad>
           <SeasonPage />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

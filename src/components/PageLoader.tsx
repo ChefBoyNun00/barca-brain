@@ -1,30 +1,34 @@
 "use client";
 
-import Image from "next/image";
-import type { CSSProperties } from "react";
-import { SITE_LOGO_LARGE_URL } from "@/config/display";
-import { BACKDROPS } from "@/config/moments";
-import { SITE_NAME } from "@/config/site";
+import { useLayoutEffect, useRef } from "react";
 import type { TextKey } from "@/i18n/dictionary";
 import { useT } from "@/i18n/language";
-import { CrestRing } from "./CrestRing";
+import { LoaderStage } from "./LoaderStage";
 
-const PHOTO = { "--loader-photo": `url(${BACKDROPS.loader.camp.src})` } as CSSProperties;
+type Props = {
+  label?: TextKey;
+  onShow?: (loader: HTMLElement) => void;
+  /** The curtain shows the crest instead: this only keeps the room. */
+  isCovered?: boolean;
+};
 
 /**
- * What a page shows while its data arrives: the crest, with blaugrana arcs running round it. It fills the screen, so
- * the footer stays out of sight until there is a page above it. The Camp Nou at night stands behind
- * the crest. Quick loads finish before the crest even appears.
+ * What a page shows while its data arrives: four parts of the crest fly in from the four corners
+ * and lock together into the 3D logo, over the name and the slogan. The finished crest keeps
+ * swaying for as long as the page needs. Use it through PageLoad, which gives it time to finish.
  */
-export function PageLoader({ label = "loading" }: { label?: TextKey }) {
+export function PageLoader({ label = "loading", onShow, isCovered = false }: Props) {
   const t = useT();
+  const root = useRef<HTMLDivElement>(null);
+  // Only when it first shows: it starts the clock.
+  useLayoutEffect(() => {
+    if (root.current) onShow?.(root.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <div role="status" aria-label={t(label)} className="page-loader" style={PHOTO}>
-      <span className="crest-loader">
-        <CrestRing />
-        <Image src={SITE_LOGO_LARGE_URL} alt="" width={72} height={78} unoptimized />
-        <span className="loader-name" dir="ltr" aria-hidden="true">{SITE_NAME}</span>
-      </span>
+    <div ref={root} role="status" aria-label={t(label)} className="page-loader">
+      {/* The empty stage still says where the next curtain goes. */}
+      {isCovered ? <span className="loader-stage" /> : <LoaderStage />}
     </div>
   );
 }

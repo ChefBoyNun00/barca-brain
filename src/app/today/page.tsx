@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { NEWS_BRIEFING_FRESH_HOURS } from "@/config/news";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
@@ -45,9 +44,9 @@ export default function TodayPage() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader />}>
+        <PageLoad>
           <Today />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
 import { TablePage } from "@/features/table/TablePage";
 
@@ -14,9 +13,9 @@ export default function TableRoute() {
     <>
       <SiteNav />
       <main className="flex-1" data-ground="night">
-        <Suspense fallback={<PageLoader />}>
+        <PageLoad>
           <TablePage />
-        </Suspense>
+        </PageLoad>
       </main>
     </>
   );
