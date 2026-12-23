@@ -24,6 +24,8 @@ export type Moment = {
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
+const CC_BY_2 = "https://creativecommons.org/licenses/by/2.0/";
+const CC_BY_25 = "https://creativecommons.org/licenses/by/2.5/";
 const CC_BY_SA_2 = "https://creativecommons.org/licenses/by-sa/2.0/";
 const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0/";
 const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
@@ -162,6 +164,87 @@ export const MOMENTS = {
     pageUrl: `${COMMONS}Barcelona_FC_(51100844503).jpg`,
     focus: "50% 45%",
   },
+  // The eight below stand behind the Insights page's screens (BACKDROPS.insights).
+  lesCorts: {
+    src: "/images/moments/les-corts-1939.jpg",
+    label: "Les Corts, home before the Camp Nou, 1939",
+    labelHe: "לס קורטס, הבית שלפני הקאמפ נואו, 1939",
+    credit: "Unknown photographer",
+    license: "Public domain",
+    licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+    pageUrl: `${COMMONS}LesCortes1939.jpg`,
+    focus: "40% 50%",
+  },
+  cruyffSmile: {
+    src: "/images/moments/cruyff-1974-smile.jpg",
+    label: "Johan Cruyff at training in Rotterdam, 1974",
+    labelHe: "יוהאן קרויף באימון ברוטרדם, 1974",
+    credit: "Bert Verhoeff / Anefo (Nationaal Archief)",
+    license: "CC0",
+    licenseUrl: CC0,
+    pageUrl: `${COMMONS}Barcelona_traint_voor_wedstrijd_tegen_Feyenoord_Cruijff_en_bondscoach_Knobel_di,_Bestanddeelnr_927-5274.jpg`,
+    focus: "36% 50%",
+  },
+  parade2005: {
+    src: "/images/moments/parade-2005.jpg",
+    label: "The league champions ride through Barcelona, 2005",
+    labelHe: "אלופי הליגה חוגגים ברחובות ברצלונה, 2005",
+    credit: "Mutari",
+    license: "Public domain",
+    licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+    pageUrl: `${COMMONS}FC_Barcelona_-_Celebraci%C3%B3n_Champions_2005_(Rua_por_Barcelona)_-_005.jpg`,
+    focus: "42% 50%",
+  },
+  rome2009: {
+    src: "/images/moments/rome-2009.jpg",
+    label: "Gerard Piqué lifts the European Cup in Rome, 2009",
+    labelHe: "ז׳ראר פיקה מניף את גביע אירופה ברומא, 2009",
+    credit: "galkiux",
+    license: "CC BY 2.5",
+    licenseUrl: CC_BY_25,
+    pageUrl: `${COMMONS}Celebrando_la_Copa_de_Campeones_2008-09_Cropped.jpg`,
+    focus: "50% 40%",
+  },
+  huddle2010: {
+    src: "/images/moments/huddle-2010.jpg",
+    label: "The last league match of the title season, 2010",
+    labelHe: "משחק הליגה האחרון בעונת האליפות, 2010",
+    credit: "m.caimary",
+    license: "CC BY 2.0",
+    licenseUrl: CC_BY_2,
+    pageUrl: `${COMMONS}Celebraci%C3%B3n_FC_Barcelona_-_Real_Valladolid_CF.jpg`,
+    focus: "50% 40%",
+  },
+  championsNight: {
+    src: "/images/moments/champions-night-2010.jpg",
+    label: "Champions under the confetti at the Camp Nou, 2010",
+    labelHe: "האלופה מתחת לקונפטי בקאמפ נואו, 2010",
+    credit: "Miquel C.",
+    license: "CC BY 2.0",
+    licenseUrl: CC_BY_2,
+    pageUrl: `${COMMONS}BAR%C3%87A_CAMPI%C3%93_DE_LLIGA_09-10_FCB_-_VAL_-_4614987156.jpg`,
+    focus: "50% 50%",
+  },
+  wembley2011: {
+    src: "/images/moments/wembley-2011.jpg",
+    label: "A giant flag over the fans at Wembley, 2011",
+    labelHe: "דגל ענק מעל האוהדים בוומבלי, 2011",
+    credit: "Börkur Sigurbjörnsson",
+    license: "CC BY 2.0",
+    licenseUrl: CC_BY_2,
+    pageUrl: `${COMMONS}FC_Barcelona_flag_UEFA_Champions_League_Final_2011.jpg`,
+    focus: "44% 50%",
+  },
+  campNou2013: {
+    src: "/images/moments/camp-nou-2013.jpg",
+    label: "A full Camp Nou on a league night, 2013",
+    labelHe: "קאמפ נואו מלא בערב של ליגה, 2013",
+    credit: "cp1983",
+    license: "CC0",
+    licenseUrl: CC0,
+    pageUrl: `${COMMONS}Camp_Nou_-_Home_Ground_of_FC_Barcelona.jpg`,
+    focus: "60% 50%",
+  },
 } as const satisfies Record<string, Moment>;
 
 /** Which photo sits behind which part of the app. */
@@ -192,6 +275,16 @@ export const BACKDROPS = {
    */
   loader: {
     camp: { ...MOMENTS.campNouNight, src: "/images/loader-camp-nou.webp" },
+  },
+  /** One old memory behind each screen of the Insights page. The great seasons bring their own (legends.ts). */
+  insights: {
+    next: MOMENTS.campNouNight,
+    close: MOMENTS.cruyffSmile,
+    // The eleven in form stand in front of one of the first elevens.
+    xi: MOMENTS.team1903,
+    title: MOMENTS.championsNight,
+    rank: MOMENTS.lesCorts,
+    players: MOMENTS.clubWorldCup,
   },
   page: {
     news: MOMENTS.canaletes,

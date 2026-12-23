@@ -7,7 +7,7 @@ import { useLanguage, useT } from "@/i18n/language";
 import "./club-moments.css";
 
 /** "Johan Cruyff in the air, 1974" → the words and the year, so the year can be drawn big. */
-function splitYear(label: string) {
+export function splitYear(label: string) {
   const match = /^(.*),\s*(\d{4})$/.exec(label);
   return match ? { text: match[1], year: match[2] } : { text: label, year: null };
 }

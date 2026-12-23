@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CompetitionResult } from "@/domain/brain";
 import { forecastMatch, percentOf, poisson, seasonOutlook, strengthsFrom, percentShares } from "@/features/insights/brain/forecast";
-import { currentStreak, longestStreak, seasonNumbers } from "@/features/insights/brain/numbers";
-import { teamMatches } from "@/features/insights/brain/profile";
 
 const team = (id: string) => ({ id, name: id, logoUrl: null });
 const IDS = ["a", "b", "c", "d"];
@@ -74,24 +72,6 @@ describe("title race", () => {
 
   it("is silent when nothing is left to play", () => {
     expect(seasonOutlook(results, [], "league", "a", 10)).toBeNull();
-  });
-});
-
-describe("season numbers", () => {
-  it("counts runs from the latest match back", () => {
-    const matches = teamMatches(results, "a", "league");
-    expect(currentStreak(matches, (m) => m.outcome === "W")).toBe(matches.length);
-    expect(currentStreak(matches, (m) => m.outcome === "L")).toBe(0);
-    expect(longestStreak(matches, (m) => m.outcome === "W")).toBe(matches.length);
-  });
-
-  it("adds up the season", () => {
-    const numbers = seasonNumbers(results, "a")!;
-    expect(numbers.total.won).toBe(numbers.total.played);
-    expect(numbers.cleanSheets).toBe(numbers.total.played);
-    expect(numbers.lateShare).toBe(1);
-    expect(numbers.biggestWin?.goalsFor).toBe(3);
-    expect(seasonNumbers(results, "nobody")).toBeNull();
   });
 });
 

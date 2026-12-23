@@ -113,3 +113,35 @@ export async function getRoomSaveTimes(db: Db, provider: string): Promise<Map<st
       .map((row) => [row.fixture_id, row.updated_at]),
   );
 }
+
+/**
+ * The latest rooms from this provider that hold a played match's numbers, by fixture id. Each was
+ * saved after its match was over (the job only stores numbers then), so nothing here is half-time
+ * data. A room that cannot be read is left out, like in getMatchRoom.
+ */
+export async function getPlayedRooms(
+  db: Db,
+  provider: string,
+  fixtureIds: string[],
+  limit: number,
+): Promise<Map<string, MatchRoom>> {
+  if (fixtureIds.length === 0) return new Map();
+  const { rows } = await db.query(
+    `select r.fixture_id, r.provider, r.details, r.updated_at
+     from match_rooms r
+     join fixtures f on f.id = r.fixture_id
+     where r.provider = $1
+       and r.fixture_id = any($2::uuid[])
+       and jsonb_typeof(r.details->'stats') = 'object'
+     order by f.kickoff_at desc
+     limit $3`,
+    [provider, fixtureIds, limit],
+  );
+  const out = new Map<string, MatchRoom>();
+  for (const row of z.array(RowSchema.extend({ fixture_id: z.string() })).parse(rows)) {
+    const details = DetailsSchema.safeParse(row.details);
+    if (details.success) out.set(row.fixture_id, { ...details.data, source: row.provider, updatedAt: row.updated_at });
+    else console.error(`Match room for fixture ${row.fixture_id} has an unexpected shape`);
+  }
+  return out;
+}

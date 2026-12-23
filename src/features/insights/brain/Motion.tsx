@@ -26,11 +26,11 @@ const two = (n: number) => String(n).padStart(2, "0");
 /** One unit: the digits roll in each time they change. */
 function Unit({ value, label }: { value: string; label: string }) {
   return (
-    <span className="br-count-unit">
-      <span className="br-count-digits" key={value}>
+    <span className="iv-count-unit">
+      <span className="iv-count-digits" key={value}>
         {value}
       </span>
-      <span className="br-count-label">{label}</span>
+      <span className="iv-count-label">{label}</span>
     </span>
   );
 }
@@ -53,19 +53,19 @@ export function Countdown({ kickoff }: { kickoff: string }) {
   const left = now === null ? undefined : timeLeft(target, now);
   if (left === null) {
     return (
-      <p className="br-count br-count-started">{t("brain.count.started")}</p>
+      <p className="iv-count iv-count-started">{t("brain.count.started")}</p>
     );
   }
   const show = (n: number | undefined) => (n === undefined ? "--" : two(n));
   return (
     <div
-      className="br-count"
+      className="iv-count"
       role="timer"
       aria-label={
         left ? t("brain.count.aria", { days: left.days, hours: left.hours, minutes: left.minutes }) : undefined
       }
     >
-      <span className="br-count-row" aria-hidden="true">
+      <span className="iv-count-row" aria-hidden="true">
         <Unit value={show(left?.days)} label={t("brain.count.days")} />
         <Unit value={show(left?.hours)} label={t("brain.count.hours")} />
         <Unit value={show(left?.minutes)} label={t("brain.count.minutes")} />

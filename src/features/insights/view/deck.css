@@ -1,0 +1,553 @@
+/*
+ * The frame of the Insights page (Deck.tsx): one screen, from under the header to the phone's tab bar. From
+ * back to front: dark club colours, a photo so faint it is only a mood, the row of scenes you swipe, and
+ * the dock with the strip. The strip is the way round: every scene and its number.
+ * The photo comes forward only when it is asked for (the album).
+ */
+
+.iv-deck {
+  /* Which way "forward" is, for anything that moves sideways. */
+  --dir: 1;
+  /* A soft landing with a hint of overshoot. */
+  --ease-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121 24%,
+    1.141 26.5%,
+    1.135 29%,
+    1.05 38%,
+    1.007 45%,
+    0.989 52%,
+    1
+  );
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: max(26rem, calc(100svh - var(--hdr-h) - var(--tabbar-h, 0px) - env(safe-area-inset-bottom)));
+  overflow: hidden;
+  color: var(--ov-text);
+  /* The two club colours as a low light from above. */
+  background:
+    radial-gradient(90% 60% at 10% 0%, color-mix(in srgb, var(--iv-us) 26%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 95% 0%, color-mix(in srgb, var(--iv-them) 14%, transparent), transparent 70%), var(--night);
+}
+
+[dir="rtl"] .iv-deck {
+  --dir: -1;
+}
+
+/* ---------- The photos ---------- */
+
+.iv-photos,
+.iv-photo,
+.iv-photo-in,
+.iv-shade {
+  position: absolute;
+  inset: 0;
+}
+
+/* Far back: a hint at the top that is gone before the numbers start. */
+.iv-photos {
+  z-index: -2;
+  opacity: 0.2;
+  mask-image: linear-gradient(180deg, #000, transparent 72%);
+  transition: opacity 500ms ease;
+}
+
+.iv-deck[data-album] .iv-photos {
+  opacity: 1;
+  mask-image: none;
+}
+
+/* --d: how far this photo's scene is from the middle, -1 to 1, set while the finger moves. The photo
+   travels a part of the way the scene in front of it does, which is what gives the depth. It is wider
+   than the screen by as much as it travels, so its edge never shows. */
+.iv-photo {
+  --spare: 8%;
+  --travel: 6.8%;
+
+  inset-inline: calc(var(--spare) * -1);
+  opacity: calc(1 - max(var(--d), var(--d) * -1));
+  transform: translate3d(calc(var(--d) * var(--dir) * var(--travel)), 0, 0);
+}
+
+/* A tall screen crops the sides of a photo anyway, so there it can travel further. */
+@media (orientation: portrait) {
+  .iv-photo {
+    --spare: 25%;
+    --travel: 16.6%;
+  }
+}
+
+.iv-deck[data-jump] .iv-photo {
+  transition:
+    opacity 700ms ease,
+    transform 700ms var(--ease-premium);
+}
+
+.iv-photo img {
+  object-fit: cover;
+}
+
+/* Only for the album: keeps the year and the buttons readable on the photo. */
+.iv-shade {
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 45%, rgb(7 12 32 / 0.5) 76%, var(--night));
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+/* ---------- The row of scenes ---------- */
+
+.iv-scroller {
+  display: flex;
+  min-height: 0;
+  overflow: auto hidden;
+  outline: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.iv-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.iv-scene {
+  flex: none;
+  width: 100%;
+  overflow: hidden auto;
+  container: scene / size;
+  scroll-margin-top: var(--hdr-h);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scrollbar-width: none;
+}
+
+.iv-scene::-webkit-scrollbar {
+  display: none;
+}
+
+.iv-scene-in {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: 0.75rem 1rem 0.25rem;
+}
+
+/* ---------- The dock ---------- */
+
+.iv-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding-block: 0.25rem 0.625rem;
+}
+
+.iv-steps {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, auto) 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 0.5rem;
+}
+
+.iv-step,
+.iv-caption,
+.iv-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  color: var(--ov-text);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  transition:
+    transform 220ms var(--ease-premium),
+    opacity 200ms ease;
+}
+
+.iv-step,
+.iv-info {
+  width: 2.75rem;
+}
+
+:is(.iv-step, .iv-caption, .iv-info):active {
+  transform: scale(0.9);
+}
+
+.iv-step .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.iv-step[data-dir="back"] .icon,
+[dir="rtl"] .iv-step[data-dir="next"] .icon {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .iv-step[data-dir="back"] .icon {
+  transform: none;
+}
+
+.iv-step:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+
+.iv-caption {
+  gap: 0.4375rem;
+  min-width: 0;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  text-shadow: 0 1px 6px rgb(6 11 31 / 0.9);
+}
+
+.iv-caption .icon,
+.iv-info .icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.iv-caption span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iv-film {
+  display: flex;
+  gap: 0.375rem;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 0.25rem 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.iv-film::-webkit-scrollbar {
+  display: none;
+}
+
+.iv-film li {
+  flex: 1 0 5.625rem;
+}
+
+.iv-film button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 100%;
+  height: 3.5rem;
+  padding: 0.25rem 0.625rem;
+  color: var(--ov-muted);
+  text-align: start;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0.875rem;
+  transition:
+    color 260ms ease,
+    background-color 260ms ease,
+    border-color 260ms ease,
+    transform 320ms var(--ease-premium);
+}
+
+.iv-film span {
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iv-film b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .iv-film b {
+  text-align: right;
+}
+
+.iv-film button:hover {
+  color: var(--ov-text);
+}
+
+.iv-film button[aria-current] {
+  color: var(--ov-text);
+  background: var(--iv-glass);
+  border-color: rgb(255 255 255 / 0.14);
+}
+
+.iv-film button[aria-current] b {
+  color: var(--barca-gold);
+}
+
+.iv-film button:active {
+  transform: scale(0.95);
+}
+
+.iv .iv-film button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- The album: the photo and nothing else ---------- */
+
+.iv-scene-in {
+  transition: opacity 300ms ease;
+}
+
+.iv-deck[data-album] .iv-scene-in {
+  opacity: 0;
+}
+
+.iv-deck[data-album] .iv-shade {
+  opacity: 1;
+}
+
+.iv-album-label {
+  position: absolute;
+  inset-inline: 1rem;
+  bottom: 8.75rem;
+  display: grid;
+  max-width: 1088px;
+  margin-inline: auto;
+  color: var(--ov-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-shadow: 0 2px 14px rgb(5 10 30 / 0.95);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.iv-album-label b {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 26vw, 13rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+.iv-deck[data-album] .iv-album-label {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ---------- A panel with more about one thing (Sheet.tsx) ---------- */
+
+.iv-sheet {
+  width: min(100%, 36rem);
+  max-width: none;
+  max-height: 86svh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: hidden auto;
+  color: var(--ov-text);
+  background: var(--ov-card);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-block-end: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  overscroll-behavior: contain;
+}
+
+.iv-sheet::backdrop {
+  background: rgb(4 8 22 / 0.66);
+}
+
+.iv-sheet-in {
+  padding: 0.75rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.iv-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 0.5rem;
+  margin-inline-end: -0.75rem;
+}
+
+.iv-info-text {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+html:has(.iv-sheet[open]) {
+  overflow: hidden;
+}
+
+/* ---------- Room to breathe ---------- */
+
+@media (min-width: 900px) {
+  .iv-film {
+    padding-inline: 2rem;
+  }
+
+  .iv-scene-in {
+    gap: 1rem;
+    padding: 1.5rem 2rem 0.5rem;
+  }
+
+  .iv-sheet {
+    margin: auto;
+    border-block-end: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 1.5rem;
+  }
+
+  .iv-film button {
+    height: 4.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .iv-film span {
+    font-size: 0.875rem;
+  }
+
+  .iv-film b {
+    font-size: 1.625rem;
+  }
+
+  .iv-album-label {
+    bottom: 10rem;
+  }
+}
+
+/* A phone with the browser's bars showing: a lower dock, so the scene keeps its room. */
+@media (max-height: 740px) and (max-width: 899px) {
+  .iv-film button {
+    height: 3rem;
+  }
+
+  .iv-film b {
+    font-size: 1.125rem;
+  }
+
+  .iv-dock {
+    gap: 0;
+    padding-block: 0 0.25rem;
+  }
+
+  .iv-step,
+  .iv-caption {
+    min-height: 2.25rem;
+  }
+
+  .iv-scene-in {
+    gap: 0.5rem;
+    padding-block: 0.5rem 0;
+  }
+}
+
+/* The smallest phones: the finger and the film strip are enough to get around.
+   The album keeps the row, because its way out is there. */
+@media (max-height: 600px) and (max-width: 899px) {
+  .iv-deck:not([data-album]) .iv-steps {
+    display: none;
+  }
+}
+
+/* ---------- Movement ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The photo of the scene you are on never stands quite still. */
+  .iv-photo-in {
+    animation: iv-drift 18s ease-in-out infinite alternate;
+  }
+
+  /* A season's photo coming up over the one before. */
+  .iv-photo-in + .iv-photo-in {
+    animation:
+      iv-fade 800ms ease backwards,
+      iv-drift 18s ease-in-out infinite alternate;
+  }
+
+  /* Cut to from the film strip: its photo comes up out of the dark. */
+  .iv-deck[data-jump] .iv-photo[data-on] {
+    animation: iv-fade 700ms ease backwards;
+  }
+
+  .iv-deck[data-live] .iv-scene:not([data-seen]) .iv-scene-in {
+    opacity: 0;
+    transition: none;
+  }
+
+  .iv-scene[data-seen] :is(.iv-scene-in, .iv-panel) > * {
+    animation: iv-rise 750ms 160ms var(--ease-premium) backwards;
+  }
+
+  .iv-scene[data-seen] :is(.iv-scene-in, .iv-panel) > :nth-child(2) {
+    animation-delay: 260ms;
+  }
+
+  .iv-scene[data-seen] :is(.iv-scene-in, .iv-panel) > :nth-child(n + 3) {
+    animation-delay: 360ms;
+  }
+
+  .iv-deck[data-album] .iv-album-label > * {
+    animation: iv-rise 700ms 200ms var(--ease-premium) backwards;
+  }
+
+  .iv-sheet[open] {
+    animation: iv-sheet 420ms var(--ease-premium) backwards;
+  }
+
+  .iv-sheet[open]::backdrop {
+    animation: iv-fade 300ms ease backwards;
+  }
+
+  @keyframes iv-drift {
+    from {
+      transform: scale(1.02);
+    }
+
+    to {
+      transform: scale(1.14);
+    }
+  }
+
+  @keyframes iv-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes iv-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.75rem);
+    }
+  }
+
+  @keyframes iv-sheet {
+    from {
+      opacity: 0;
+      transform: translateY(40%);
+    }
+  }
+}

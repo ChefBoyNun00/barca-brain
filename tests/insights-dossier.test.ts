@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CompetitionResult, CompetitionScorer, CompetitionStanding } from "@/domain/brain";
 import type { BrainData } from "@/features/insights/brain/build";
 import { buildDossier, standingOf } from "@/features/insights/brain/dossier";
+import { leagueField } from "@/features/insights/brain/league-field";
 
 const team = (id: string) => ({ id, name: id.toUpperCase(), logoUrl: null });
 const TEAMS = ["barca", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
@@ -102,5 +103,31 @@ describe("the dossier", () => {
   it("puts first at 1 and last at 0", () => {
     expect(standingOf({ rank: 1, of: 20 })).toBe(1);
     expect(standingOf({ rank: 20, of: 20 })).toBe(0);
+  });
+});
+
+describe("Barça against the whole league", () => {
+  const lines = leagueField(data(), "league");
+  const line = (metric: string) => lines.find((l) => l.metric === metric)!;
+
+  it("places every team between the worst value (0) and the best (1)", () => {
+    const goals = line("goalsFor");
+    // Eleven of the twelve have played; a team without a match has no value to place.
+    expect(goals.teams).toHaveLength(11);
+    expect(Math.min(...goals.teams.map((t) => t.at))).toBe(0);
+    expect(Math.max(...goals.teams.map((t) => t.at))).toBe(1);
+  });
+
+  it("names nobody above Barça when Barça lead, and the leader when they do not", () => {
+    expect(line("goalsFor")).toMatchObject({ barca: { rank: 1 }, leader: null });
+    const conceded = line("goalsAgainst");
+    expect(conceded.barca.rank).toBeGreaterThan(1);
+    expect(conceded.leader?.value).toBe(0);
+    // Fewest let in is best, so the leader stands at 1.
+    expect(conceded.teams.find((t) => t.id === conceded.leader?.team.id)?.at).toBe(1);
+  });
+
+  it("leaves out a measure Barça have too few matches for", () => {
+    expect(lines.map((l) => l.metric)).not.toContain("awayForm");
   });
 });
