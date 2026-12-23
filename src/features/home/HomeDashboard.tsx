@@ -1,11 +1,9 @@
 import { connection } from "next/server";
 import { CURRENT_SEASON } from "@/config/football";
-import { HOME_NEWS_STORIES } from "@/config/news";
 import { ByLanguage, T } from "@/i18n/language";
 import { BACKDROPS } from "@/config/moments";
 import { getNewsData } from "../news/get-news-data";
 import { ReaderCard } from "../news/ReaderCard";
-import { orderForReader, type NewsStory } from "../news/stories";
 import { LiveRefresh } from "../live/LiveRefresh";
 import { hasMatchToWatch } from "../live/watch-window";
 import { ClubMoments } from "./ClubMoments";
@@ -14,21 +12,23 @@ import { HomeFooter } from "./HomeFooter";
 import { HomeHero } from "./HomeHero";
 import { getMatchdayState } from "./matchday";
 import { NextMatchCard } from "./NextMatchCard";
-import { QuickLinks } from "./QuickLinks";
-import { RecentForm } from "./RecentForm";
 import { SeasonCard } from "./SeasonCard";
+import { SeasonGoals } from "./SeasonGoals";
 import { TableSnapshot } from "./TableSnapshot";
 import { TopScorers } from "./TopScorers";
+import { TopStory } from "./TopStory";
 import { getHomeData, getHomeSquad } from "./get-home-data";
 import { getNextMatchIndex, summariseSeason } from "./season-story";
+import { pickHomeNews, type HomeNews } from "./top-story";
+import "./home.css";
 
 /** The news is a nice-to-have on home: if it fails to load, home still shows without it. */
 async function loadHeadlines(now: Date) {
   try {
     const news = await getNewsData();
     return {
-      en: orderForReader(news.world, now, HOME_NEWS_STORIES),
-      he: orderForReader(news.world, now, HOME_NEWS_STORIES, "he"),
+      en: pickHomeNews(news.world, now, "en"),
+      he: pickHomeNews(news.world, now, "he"),
       squad: news.squad,
     };
   } catch (error) {
@@ -48,8 +48,8 @@ async function loadSquad() {
 }
 
 /**
- * Home answers four questions and stops: where do Barça stand, when is the next match, what's
- * the news today, and what is this club. Everything else is one tap away in the header.
+ * Home answers five questions and stops: where do Barça stand, when is the next match, what is
+ * today's big story, how is the season going, and what is this club. The rest is one tap away.
  * Runs per request, so the page always reads the latest ingested data.
  */
 export async function HomeDashboard() {
@@ -74,16 +74,19 @@ export async function HomeDashboard() {
     );
   }
 
-  const newsSection = (stories: NewsStory[]) =>
-    headlines && stories.length > 0 ? (
+  const topStory = ({ top }: HomeNews) =>
+    headlines && top ? <TopStory story={top} squad={headlines.squad} now={now} /> : null;
+
+  const newsSection = ({ rest }: HomeNews) =>
+    headlines && rest.length > 0 ? (
       <HomeCard
         id="home-news"
         title={<T k="home.newsTitle" />}
         more={{ href: "/news", label: "home.allNews" }}
-        className="ov-news"
+        className="hn"
       >
-        <ol className="rd-row" data-size={stories.length}>
-          {stories.map((story) => (
+        <ol className="hn-list">
+          {rest.map((story) => (
             <ReaderCard key={story.id} story={story} squad={headlines.squad} now={now} />
           ))}
         </ol>
@@ -93,7 +96,7 @@ export async function HomeDashboard() {
   const nextMatch = matches[getNextMatchIndex(matches, now)];
   const summary = summariseSeason(matches);
   return (
-    <div className="ov-page">
+    <div className="ov-page home">
       {hasMatchToWatch(matches, now) && <LiveRefresh shown={matches.find((match) => match.live)?.live?.updatedAt} />}
       <HomeHero
         season={CURRENT_SEASON}
@@ -102,26 +105,30 @@ export async function HomeDashboard() {
         standing={standing}
         matchday={getMatchdayState(matches, now)}
         now={now}
-      />
+      >
+        {nextMatch && <NextMatchCard match={nextMatch} now={now} plain />}
+      </HomeHero>
 
-      {/* What everyone opens the app for: the next match and the season so far, over the photo's foot. */}
-      <div className="ov-wrap ov-grid home-top">
-        {nextMatch && <NextMatchCard match={nextMatch} now={now} />}
-        <SeasonCard matches={matches} summary={summary} standing={standing} now={now} />
+      <div className="ov-wrap home-body">
+        {headlines && <ByLanguage en={topStory(headlines.en)} he={topStory(headlines.he)} />}
+        <SeasonCard matches={matches} summary={summary} standing={standing} />
       </div>
 
-      {/* One column of cards on a phone, two side by side on a wide screen. */}
-      <div className="ov-wrap ov-grid">
-        <div className="ov-col">
-          <QuickLinks />
-          {headlines && (
-            <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
-          )}
-        </div>
-        <div className="ov-col">
-          <RecentForm matches={matches} />
-          <TableSnapshot table={table} competition={standing?.competition ?? null} />
-          <TopScorers squad={squad} />
+      <SeasonGoals matches={matches} />
+
+      <div className="ov-wrap home-body">
+        {/* One column of cards on a phone. On a wide screen the news leads and the table and the
+            scorers stand beside it; if either side has nothing to show, the other takes the row. */}
+        <div className="home-main">
+          <div className="home-news-side">
+            {headlines && (
+              <ByLanguage en={newsSection(headlines.en)} he={newsSection(headlines.he)} />
+            )}
+          </div>
+          <div className="home-table-side">
+            <TableSnapshot table={table} competition={standing?.competition ?? null} />
+            <TopScorers squad={squad} />
+          </div>
         </div>
       </div>
 

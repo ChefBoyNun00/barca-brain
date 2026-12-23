@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { TextKey } from "@/i18n/dictionary";
+import { Icon } from "@/components/Icon";
 import { T } from "@/i18n/language";
 
 type HomeCardProps = {
@@ -28,7 +29,8 @@ export function HomeCard({ id, title, aside, more, className, children }: HomeCa
         {aside && <span className="ov-aside">{aside}</span>}
         {more && (
           <Link href={more.href} className="ov-more">
-            <T k={more.label} /> <T k="arrow.forward" />
+            <T k={more.label} />
+            <Icon name="arrow" />
           </Link>
         )}
       </div>

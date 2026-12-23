@@ -1,23 +1,23 @@
-/* The photo wall that closes home (ClubMoments.tsx). The photos carry it: no shade, no words on top. */
+/* The club's photos that close home (ClubMoments.tsx): nothing drawn over them, the words under. */
 
 .cm {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
 }
 
 .cm-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.125rem;
+  margin-bottom: 1rem;
 }
 
 .cm-title {
   color: var(--ivory);
   font-family: var(--font-display);
-  font-size: clamp(2.125rem, 9.4vw, 4rem);
+  font-size: 1.875rem;
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 1;
 }
 
 .cm-wall {
@@ -37,14 +37,9 @@
 }
 
 .cm-item {
-  flex: 0 0 min(70vw, 18rem);
+  flex: 0 0 min(78vw, 20rem);
   min-width: 0;
   scroll-snap-align: start;
-}
-
-/* The first is wide enough to keep Iniesta, Messi and Puyol all in frame. */
-.cm-item:first-child {
-  flex-basis: min(88vw, 24rem);
 }
 
 .cm-link {
@@ -57,62 +52,59 @@
   position: relative;
   display: block;
   overflow: hidden;
-  height: 22rem;
+  aspect-ratio: 3 / 2;
   background: var(--ov-card);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
 }
 
 .cm-photo img {
   object-fit: cover;
-  transition: scale 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .cm-caption {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.75rem;
-  padding: 0.75rem 0.25rem 0;
-}
-
-.cm-year {
-  color: var(--barca-gold);
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 900;
-  line-height: 0.95;
-}
-
-.cm-text {
-  color: rgb(244 239 230 / 0.82);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-top: 0.625rem;
   font-size: 0.875rem;
   line-height: 1.4;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .cm-link:hover .cm-photo img {
-    scale: 1.04;
+.cm-year {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-text {
+  color: rgb(244 239 230 / 0.76);
+}
+
+@media (hover: hover) {
+  .cm-link:hover .cm-text {
+    color: var(--ivory);
   }
 }
 
 @media (min-width: 900px) {
   .cm {
-    margin-top: 5rem;
+    margin-top: 4rem;
   }
 
   .cm-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    margin-bottom: 1.5rem;
   }
 
-  /* One big photo and four around it. */
+  .cm-title {
+    font-size: 2.5rem;
+  }
+
+  /* One large photo and four beside it, all five the same height together. */
   .cm-wall {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
     gap: 1.5rem 1rem;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1200px;
     margin-inline: auto;
     overflow: visible;
   }
@@ -129,11 +121,22 @@
 
   .cm-item:first-child .cm-photo {
     flex: 1;
-    height: auto;
+    aspect-ratio: auto;
   }
+}
 
-  .cm-item:not(:first-child) .cm-photo {
-    height: auto;
-    aspect-ratio: 1;
+/* The photos drift inside their frames as you pass, so the wall has depth. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cm-photo img {
+      scale: 1.12;
+      animation: cm-drift linear both;
+      animation-timeline: view(block);
+    }
   }
+}
+
+@keyframes cm-drift {
+  from { translate: 0 -5%; }
+  to { translate: 0 5%; }
 }

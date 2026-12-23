@@ -11,13 +11,14 @@ import { isolate } from "./StoryPicture";
 import { StoryHeadline, StoryStandfirst } from "./StoryText";
 import { certaintyOf, isUntranslated, photoOf, standfirstOf, topicOf, type NewsStory } from "./stories";
 
-// The story card on the home page. The news page itself is NewsFront.tsx.
+// The story card on the home page, and its parts, which home's top story (TopStory.tsx) shares.
+// The news page itself is NewsFront.tsx.
 
 /** The labels worth a word on a card. "Reported" and "news" are most stories, so they say nothing. */
 const LABELLED: readonly NewsCertainty[] = ["official", "rumour", "opinion"];
 
 /** "Transfers · Rumour": what the story is about and, when it matters, how solid it is. */
-function StoryLabel({ story }: { story: NewsStory }) {
+export function StoryLabel({ story }: { story: NewsStory }) {
   const firmness = certaintyOf(story);
   const certainty = firmness && LABELLED.includes(firmness) ? firmness : null;
   const topic = topicOf(story);
@@ -48,7 +49,7 @@ function StoryLabel({ story }: { story: NewsStory }) {
 }
 
 /** "24 outlets · 2h ago", or the outlet's name when there is only one. */
-function StoryMeta({ story, now }: { story: NewsStory; now: Date }) {
+export function StoryMeta({ story, now }: { story: NewsStory; now: Date }) {
   return (
     <p className="rd-meta">
       {story.outletCount > 1 ? (
@@ -62,7 +63,7 @@ function StoryMeta({ story, now }: { story: NewsStory; now: Date }) {
   );
 }
 
-function Picture({
+export function Picture({
   story,
   squad,
   size,

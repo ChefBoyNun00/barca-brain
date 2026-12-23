@@ -646,6 +646,11 @@ export const NEWS_STAGE_MOMENTS = {
 export const NEWS_STYLE_SINCE = new Date("2026-12-06T17:28:00Z");
 /** Today's top stories shown on the home page, before "All the news". */
 export const HOME_NEWS_STORIES = 3;
+/** Home's top story is the one most outlets ran in these hours, out of this many leading stories. */
+export const HOME_TOP_STORY_HOURS = 24;
+export const HOME_TOP_STORY_CANDIDATES = 10;
+/** Key facts shown under it. */
+export const HOME_TOP_STORY_FACTS = 3;
 /**
  * A story is listed only once it has a write-up that tells the reader something: at least this many
  * characters of English text (about 60 words). Anything less is the headline said twice.

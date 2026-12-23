@@ -7,15 +7,15 @@ import { formatSigned } from "@/i18n/numbers";
 import { displayCompetition, displayTeam } from "./format";
 import { HomeCard } from "./HomeCard";
 
-const ROWS = 5;
+const ROWS = 7;
 
-/** The five rows around Barça (the top five while they lead), with a link to the full table. */
+/** The seven rows around Barça (the top seven while they lead), with a link to the full table. */
 export function TableSnapshot({ table, competition }: { table: LeagueRow[]; competition: string | null }) {
   const t = useT();
   const language = useLanguage();
   const barcaIndex = table.findIndex((row) => row.isBarca);
   if (table.length === 0 || barcaIndex === -1) return null;
-  const start = Math.max(0, Math.min(barcaIndex - 2, table.length - ROWS));
+  const start = Math.max(0, Math.min(barcaIndex - 3, table.length - ROWS));
   const rows = table.slice(start, start + ROWS);
 
   return (
@@ -25,11 +25,11 @@ export function TableSnapshot({ table, competition }: { table: LeagueRow[]; comp
       aside={competition ? displayCompetition(competition, language) : undefined}
       more={{ href: "/table", label: "nav.table" }}
     >
-      <table className="ov-table">
+      <table className="ht">
         <thead>
           <tr>
             <th scope="col">#</th>
-            <th scope="col" className="ov-table-team">
+            <th scope="col" className="ht-team">
               {t("table.team")}
             </th>
             <th scope="col">{t("table.played")}</th>
@@ -41,8 +41,8 @@ export function TableSnapshot({ table, competition }: { table: LeagueRow[]; comp
           {rows.map((row) => (
             <tr key={row.teamId} data-barca={row.isBarca || undefined}>
               <td>{row.rank}</td>
-              <td className="ov-table-team">
-                <span className="ov-team-cell">
+              <td className="ht-team">
+                <span className="ht-club">
                   {row.logoUrl && <Image src={row.logoUrl} alt="" width={20} height={20} unoptimized />}
                   <bdi>{row.isBarca ? t("common.barca") : displayTeam(row.name, language)}</bdi>
                 </span>
@@ -53,7 +53,7 @@ export function TableSnapshot({ table, competition }: { table: LeagueRow[]; comp
                   ? "–"
                   : formatSigned(row.goalsFor - row.goalsAgainst)}
               </td>
-              <td className="ov-table-pts">{row.points}</td>
+              <td className="ht-points">{row.points}</td>
             </tr>
           ))}
         </tbody>

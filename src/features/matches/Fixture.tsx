@@ -28,6 +28,8 @@ type FixtureProps = {
   /** The time or the score, and what goes under it. */
   mark: string;
   under: ReactNode;
+  /** False when the match stands on something else already, such as home's stadium photo. */
+  ground?: boolean;
 };
 
 /**
@@ -35,11 +37,11 @@ type FixtureProps = {
  * cloth; the other half takes its colour from the opponent's own crest, so no club colours are kept
  * anywhere by hand. Home, Matches, the match page and the table all use this one drawing.
  */
-export function Fixture({ left, right, isHome, mark, under }: FixtureProps) {
+export function Fixture({ left, right, isHome, mark, under, ground = true }: FixtureProps) {
   const opponent = isHome ? right : left;
   return (
     <>
-      <FixtureGround isHome={isHome} crestUrl={opponent.logoUrl} />
+      {ground && <FixtureGround isHome={isHome} crestUrl={opponent.logoUrl} />}
       <div className="fx">
         <Team side={left} />
         <div className="fx-mid">

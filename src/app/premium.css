@@ -1522,23 +1522,7 @@ body {
   clip-path: inset(0 -100vmax);
 }
 
-/* ---------- The rows below: three cards, then one story wide, in turn ---------- */
-
-.rd-row {
-  display: grid;
-  gap: 2rem;
-  margin: 2.5rem 0 0;
-  padding: 2.5rem 0 0;
-  list-style: none;
-  border-top: 1px solid var(--line-warm);
-}
-
-/* Straight after a heading or the briefing, a rule would be one line too many. */
-.rd-brief + .rd-row {
-  margin-top: 1.5rem;
-  padding-top: 0;
-  border-top: 0;
-}
+/* ---------- A story card on home (ReaderCard.tsx, laid out in home.css) ---------- */
 
 .rd-card {
   min-width: 0;
@@ -1573,117 +1557,6 @@ body {
 /* Only the wide story keeps its summary; in a row of three the headlines carry it. */
 .rd-card-summary {
   display: none;
-}
-
-@media (min-width: 640px) {
-  .rd-row:is([data-size="2"], [data-size="3"]) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .rd-row[data-size="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
-  }
-}
-
-/* One story alone is a feature: its photo large, the headline on it over a night fade. */
-.rd-row[data-size="1"] .rd-card-link {
-  position: relative;
-  display: grid;
-  min-height: clamp(22rem, 42vw, 30rem);
-  overflow: hidden;
-  background: var(--night);
-  border-radius: var(--radius-lg);
-}
-
-.rd-row[data-size="1"] .rd-card-picture {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-
-.rd-row[data-size="1"] .rd-card-picture img {
-  object-position: center 20%;
-}
-
-.rd-row[data-size="1"] .rd-credit {
-  inset: 0 0 auto auto;
-}
-
-.rd-row[data-size="1"] .rd-card-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 25%, rgba(7, 12, 32, 0.72) 62%, rgba(7, 12, 32, 0.96) 100%);
-  pointer-events: none;
-}
-
-.rd-row[data-size="1"] .rd-card-words {
-  --text-secondary: rgba(244, 239, 230, 0.82);
-  position: relative;
-  z-index: 1;
-  align-self: end;
-  max-width: 38rem;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-}
-
-.rd-row[data-size="1"] .rd-topic[data-topic] {
-  color: var(--gold-soft);
-}
-
-.rd-row[data-size="1"] .rd-card-title {
-  color: var(--ivory);
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  line-height: 1.02;
-}
-
-/* On a phone the smaller stories become compact rows, a thumbnail beside the headline, so the
-   page scans quickly; only the lead and the feature keep their big photo. */
-@media (max-width: 639px) {
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) {
-    gap: 0;
-  }
-
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card + .rd-card {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line-warm);
-  }
-
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 6.5rem;
-    align-items: start;
-    gap: 1rem;
-  }
-
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-picture {
-    grid-column: 2;
-    grid-row: 1;
-    aspect-ratio: 1;
-  }
-
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-words {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-card-title {
-    margin-top: 0.25rem;
-    font-size: 1.4375rem;
-  }
-
-  /* The credit stays (the photo is the outlet's), wrapping to fit the small square. */
-  :is(.rd-row[data-size="2"], .rd-row[data-size="3"]) .rd-credit {
-    inset-inline-start: 0;
-    padding: 0.125rem 0.25rem;
-    font-size: 0.625rem;
-    letter-spacing: 0.02em;
-    border-radius: 0;
-  }
 }
 
 /* ---------- The body: the stories, with the league table down the side ---------- */
@@ -1983,12 +1856,6 @@ body {
   color: var(--text-heading);
   font-size: clamp(2.75rem, 6vw, 4.5rem);
   text-transform: none;
-}
-
-.home-news .rd-row {
-  margin-top: 2rem;
-  padding-top: 0;
-  border-top: 0;
 }
 
 /* The match poster's comparison, folded away until asked for. */

@@ -1,0 +1,996 @@
+/*
+ * Home. Three loud things with calm between them: the stadium with the next match, the day's biggest
+ * story (top-story.css), and the season's goals on the club's cloth (season-goals.css). The season
+ * row, the news list, the table and the scorers stay quiet cards.
+ *
+ * Everything is scoped to .home, so the shared cards on the other pages stay as they are.
+ */
+
+.home {
+  --home-gap: 0.75rem;
+  --home-pad: 1rem;
+  --home-photo: 0.625rem;
+}
+
+/* The same outer edges as the header, so the logo, the cards and the photos share one line. */
+.home .ov-wrap {
+  max-width: 1200px;
+}
+
+.home .ov-card {
+  padding: var(--home-pad);
+}
+
+.home .ov-head {
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.home .ov-title {
+  font-size: 1.375rem;
+}
+
+.home .ov-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  /* A full-size touch target without a taller title row. */
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+  transition: color 160ms ease;
+}
+
+.home .ov-more .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+[dir="rtl"] .home .ov-more .icon {
+  transform: scaleX(-1);
+}
+
+.home :is(.ov-more, .hn .rd-card-link, .sc-result, .ts-player, .cm-link):focus-visible {
+  outline: 2px solid var(--barca-gold);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+/* ---- Match day (MatchdayBanner.tsx): a slim strip in the club's blue ----
+   A defeat turns it garnet and a Clásico keeps its two halves, as before. */
+
+.home .matchday {
+  color: #fff;
+  background: var(--ov-blau);
+}
+
+.home .matchday[data-kind="fulltime"][data-outcome="L"] {
+  background: var(--ov-grana);
+}
+
+.home .matchday[data-clasico="true"] {
+  background: linear-gradient(100deg, var(--ov-grana) 0 50%, var(--ov-blau) 50% 100%);
+}
+
+.home .matchday-inner {
+  gap: 0.5rem;
+  padding-block: 1rem;
+}
+
+.home .matchday-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.home .matchday-dot {
+  background: #fff;
+}
+
+.home .matchday-score {
+  font-size: 2.25rem;
+}
+
+.home .matchday-names {
+  font-size: 1.375rem;
+}
+
+.home .matchday-score + .matchday-names {
+  font-size: 1.0625rem;
+}
+
+.home .matchday-note {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+/* No moving light and no stripe along the edge: the colour says it. */
+.home .matchday::after,
+.home .matchday-stripe {
+  display: none;
+}
+
+.home .matchday-spark {
+  background: var(--barca-gold);
+}
+
+/* ---- The hero (HomeHero.tsx) ---- */
+
+.home-hero {
+  position: relative;
+  background: var(--night);
+}
+
+.home-hero-photo {
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+/* The top of the photo stays bright; the words stand on its dark foot. */
+.home-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(6 11 31 / 0.1) 0%, rgb(6 11 31 / 0.2) 14%, rgb(6 11 31 / 0.66) 38%, rgb(6 11 31 / 0.8) 62%, var(--night) 100%);
+}
+
+.home-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 6.5rem 0;
+}
+
+.home-hero-title {
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 13vw, 3.5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+[dir="rtl"] .home-hero-title {
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.home-hero-season {
+  margin-top: 0.5rem;
+  color: rgb(244 239 230 / 0.88);
+  font-size: 0.9375rem;
+}
+
+/* The next match: no cloth and no plate behind the time, the photo is picture enough. */
+.home .ov-match {
+  border-color: var(--ov-line);
+}
+
+.home .ov-match .ov-aside {
+  color: var(--ov-muted);
+}
+
+.home .ov-match .ov-left {
+  margin-top: 0.875rem;
+  color: var(--ov-muted);
+}
+
+.home .fx-team img {
+  width: 64px;
+  height: 64px;
+  filter: none;
+}
+
+.home .fx-mid {
+  align-self: center;
+  min-width: 0;
+  padding: 0;
+  background: none;
+}
+
+.home .fx-mark {
+  font-size: 3rem;
+}
+
+.home .fx-under {
+  font-size: 0.875rem;
+}
+
+/* The wide button gives way first, so the calendar never leaves the card on a small phone. */
+.home .ov-actions {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.home .ov-actions .ov-btn {
+  padding-inline: 0.75rem;
+}
+
+.home .ov-actions .ov-btn-icon {
+  padding: 0;
+}
+
+/* ---- The season so far (SeasonCard.tsx, RecentForm.tsx) ---- */
+
+.home-body,
+.home-main,
+.home-table-side {
+  display: grid;
+  gap: var(--home-gap);
+  min-width: 0;
+}
+
+.home-body {
+  margin-top: var(--home-gap);
+}
+
+/* News, table or scorers that could not load leave nothing behind, not even their gap. */
+:is(.home-news-side, .home-table-side):empty {
+  display: none;
+}
+
+.home .sc {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 1rem;
+}
+
+.sc-part {
+  min-width: 0;
+}
+
+.sc-part[data-part="all"]:first-child,
+.sc-part[data-part="form"] {
+  grid-column: 1 / -1;
+}
+
+.sc-part[data-part="form"] {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ov-line);
+}
+
+.sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sc-label {
+  overflow: hidden;
+  color: var(--ov-text);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-figures {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0.625rem 0 0;
+}
+
+.sc-figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.sc-value {
+  margin: 0;
+  color: var(--ov-text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-name {
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.sc-form {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-result {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.sc-result img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* ---- The news: one story with its photo, the rest as rows ---- */
+
+.hn-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hn .rd-card + .rd-card {
+  border-top: 1px solid var(--ov-line);
+}
+
+.hn .rd-card-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  align-items: start;
+  gap: 1rem;
+  height: auto;
+  padding-block: 1rem;
+}
+
+.hn .rd-card:first-child .rd-card-link {
+  padding-top: 0;
+}
+
+.hn .rd-card:last-child .rd-card-link {
+  padding-bottom: 0;
+}
+
+.hn .rd-card-picture {
+  grid-column: 2;
+  grid-row: 1;
+  aspect-ratio: auto;
+  overflow: visible;
+  border-radius: 0;
+}
+
+.hn .rd-photo {
+  height: auto;
+  overflow: visible;
+  background: none;
+}
+
+.hn :is(.rd-photo img, .story-art) {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: var(--ov-card-2);
+  border-radius: var(--home-photo);
+}
+
+/* Under a small photo, not on it: the photo stays clean and the outlet keeps its credit. */
+.hn .rd-credit {
+  position: static;
+  margin-top: 0.25rem;
+  padding: 0;
+  color: var(--ov-muted);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  background: none;
+}
+
+.hn .rd-card-words {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* One quiet colour for every topic: the word says which it is. */
+.hn .rd-topic[data-topic] {
+  --topic: var(--ov-blau-ink);
+}
+
+.hn .rd-label {
+  color: var(--ov-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.hn .rd-card-title {
+  margin-top: 0.25rem;
+  color: var(--ov-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.hn .rd-meta {
+  margin-top: 0.375rem;
+  color: var(--ov-muted);
+}
+
+/* ---- The table (TableSnapshot.tsx) ---- */
+
+.ht {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ht th {
+  padding: 0 0.375rem 0.5rem;
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.ht td {
+  padding: 0.6875rem 0.375rem;
+  color: rgb(244 239 230 / 0.86);
+  text-align: center;
+  border-top: 1px solid var(--ov-line);
+}
+
+.ht :is(th, td):first-child {
+  width: 2rem;
+}
+
+.ht .ht-team {
+  width: 100%;
+  text-align: start;
+}
+
+.ht-club {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.ht-club img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.ht .ht-points {
+  color: var(--ov-text);
+  font-weight: 700;
+}
+
+.ht tr[data-barca] td {
+  color: var(--ov-text);
+  font-weight: 700;
+  background: rgb(0 77 152 / 0.32);
+}
+
+.ht tr[data-barca] td:first-child {
+  border-start-start-radius: 0.5rem;
+  border-end-start-radius: 0.5rem;
+}
+
+.ht tr[data-barca] td:last-child {
+  border-start-end-radius: 0.5rem;
+  border-end-end-radius: 0.5rem;
+}
+
+/* ---- The scorers (TopScorers.tsx) ---- */
+
+.ts {
+  display: grid;
+  /* The rows' own padding, taken back at both ends. */
+  margin: -0.625rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts li {
+  display: grid;
+  align-items: center;
+}
+
+.ts li + li {
+  border-top: 1px solid var(--ov-line);
+}
+
+.ts-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 0.625rem;
+  color: var(--ov-text);
+  text-decoration: none;
+}
+
+.ts-shirt {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+}
+
+/* At this size the name on the shirt is unreadable, and it is written beside it: number only. */
+.ts-shirt .sb-name {
+  display: none;
+}
+
+.ts-shirt .sb-number {
+  top: 18cqh;
+  font-size: 66cqh;
+}
+
+.ts-name {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-goals {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-goals small {
+  color: var(--ov-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* The leader wears the whole shirt; the others get a bar as long as their share of the leader's goals. */
+.ts li:first-child .ts-player {
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  gap: 0.25rem 1.25rem;
+  padding-block: 0.625rem 1rem;
+}
+
+.ts li:first-child .ts-shirt {
+  grid-row: 1 / -1;
+  width: 6.5rem;
+  height: 7.25rem;
+  border-radius: 0.625rem;
+}
+
+.ts li:first-child .sb-name {
+  display: block;
+}
+
+.ts li:first-child .sb-number {
+  top: 29cqh;
+  font-size: min(60cqh, 74cqw);
+}
+
+.ts li:first-child .ts-name {
+  grid-area: 2 / 2;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ts li:first-child .ts-goals {
+  grid-area: 3 / 2;
+  color: var(--barca-gold);
+  font-size: 3.5rem;
+}
+
+.ts-bar {
+  grid-column: 2 / -1;
+  height: 4px;
+  margin-top: -0.625rem;
+  background: linear-gradient(90deg, var(--ov-grana), var(--ov-win-stripe));
+  border-radius: 2px;
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+[dir="rtl"] .ts-bar {
+  background: linear-gradient(270deg, var(--ov-grana), var(--ov-win-stripe));
+  transform-origin: right;
+}
+
+.ts-player:has(.ts-bar) .ts-shirt {
+  grid-row: span 2;
+}
+
+/* ---- How fresh the data is ---- */
+
+.home .home-fresh {
+  padding-block: 1.5rem;
+}
+
+/* ---- A mouse gets an answer from every link ---- */
+
+@media (hover: hover) {
+  .home :is(.sc-result, .ts-player):hover {
+    opacity: 0.8;
+  }
+
+  .hn .rd-card-link:hover .rd-card-picture img {
+    transform: none;
+  }
+}
+
+/* ---- Phones: each figure as wide as its word, with what is left shared out between them ---- */
+
+@media (max-width: 639px) {
+  .home .sc {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .sc-figures {
+    grid-auto-columns: auto;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+}
+
+/* ---- Small phones: six figures still fit in one row ---- */
+
+@media (max-width: 359px) {
+  .home .fx-team img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .home .fx-mark {
+    font-size: 2.5rem;
+  }
+
+  .home .sc {
+    column-gap: 0.875rem;
+  }
+
+  .sc-figures {
+    gap: 0.5rem;
+  }
+
+  .sc-value {
+    font-size: 1.75rem;
+  }
+
+  .sc-name {
+    font-size: 0.6875rem;
+  }
+}
+
+/* ---- Tablets: the table and the scorers side by side ---- */
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .home-table-side {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+}
+
+/* ---- Wide screens ---- */
+
+@media (min-width: 900px) {
+  .home {
+    --home-gap: 1rem;
+    --home-pad: 1.5rem;
+  }
+
+  /* One line across: what it is, who plays, and the way in. */
+  .home .matchday-inner {
+    display: grid;
+    grid-template-areas: "label teams links" "note teams links";
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.125rem 2rem;
+    text-align: start;
+  }
+
+  .home .matchday-label {
+    grid-area: label;
+    align-self: end;
+  }
+
+  .home .matchday-teams {
+    grid-area: teams;
+  }
+
+  .home .matchday-note {
+    grid-area: note;
+    align-self: start;
+  }
+
+  .home .matchday-links {
+    grid-area: links;
+    justify-self: end;
+  }
+
+  .home-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    align-items: end;
+    gap: 2.5rem;
+    padding-block: 4rem 1.5rem;
+  }
+
+  .home-hero-title {
+    font-size: clamp(4rem, 7vw, 5.5rem);
+    line-height: 0.9;
+  }
+
+  .home-hero::after {
+    background: linear-gradient(180deg, rgb(6 11 31 / 0.05) 0%, rgb(6 11 31 / 0.12) 40%, rgb(6 11 31 / 0.7) 78%, var(--night) 100%);
+  }
+
+  .home-hero-season {
+    margin-top: 0.875rem;
+    font-size: 1rem;
+  }
+
+  .home-body {
+    margin-top: 0;
+  }
+
+  .home .fx-team img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .home .fx-name {
+    font-size: 1rem;
+  }
+
+  .home .fx-mark {
+    font-size: 3.25rem;
+  }
+
+  /* Three parts in one row, a hairline between them. */
+  .home .sc {
+    display: flex;
+    gap: 0;
+  }
+
+  .sc-part {
+    padding-inline: 1.5rem;
+  }
+
+  .sc-part:first-child {
+    padding-inline-start: 0;
+  }
+
+  .sc-part:last-child {
+    padding-inline-end: 0;
+  }
+
+  .sc-part + .sc-part,
+  .sc-part[data-part="form"] {
+    padding-top: 0;
+    border-top: 0;
+    border-inline-start: 1px solid var(--ov-line);
+  }
+
+  .sc-part[data-part="league"] {
+    flex: 2 1 0;
+  }
+
+  .sc-part[data-part="all"] {
+    flex: 3 1 0;
+  }
+
+  .sc-part[data-part="form"] {
+    flex: 5 1 0;
+  }
+
+  .sc-value {
+    font-size: 2.5rem;
+  }
+
+  .sc-name {
+    font-size: 0.8125rem;
+  }
+
+  /* The news leads; the table and the scorers stand beside it. */
+  .home-main {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+
+  /* The scorers share out the height that is left, so both sides end on one line. */
+  .home-table-side {
+    grid-template-rows: auto 1fr;
+  }
+
+  .home-table-side > :nth-child(2) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-table-side > :nth-child(2) .ts {
+    flex: 1;
+    grid-template-rows: auto;
+    grid-auto-rows: 1fr;
+  }
+
+  .hn {
+    height: 100%;
+  }
+
+  /* One side alone takes the whole row. */
+  .home-main:not(:has(.hn)),
+  .home-main:not(:has(.home-table-side > *)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-main:not(:has(.hn)) .home-table-side {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  }
+
+  .home-main:not(:has(.home-table-side > *)) .hn .rd-card:first-child :is(.rd-photo img, .story-art) {
+    aspect-ratio: 21 / 9;
+  }
+
+  .hn .rd-card-link {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+    gap: 1.5rem;
+  }
+
+  .hn .rd-card-title {
+    font-size: 1.125rem;
+  }
+
+  /* The first story: its photo across the card, so the news fills the height beside it. */
+  .hn .rd-card:first-child .rd-card-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-top: 0;
+  }
+
+  .hn .rd-card:first-child :is(.rd-card-picture, .rd-card-words) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .hn .rd-card:first-child :is(.rd-photo img, .story-art) {
+    aspect-ratio: 16 / 9;
+  }
+
+  .hn .rd-card:first-child .rd-card-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+/* ---- Motion ----
+   One entrance at the top: the floodlights come on, the headline comes up, the match card follows.
+   It waits for the opening crest to leave, so nobody misses it. Below it, things arrive once. */
+
+@keyframes home-lights {
+  0% { opacity: 1; }
+  35% { opacity: 0.4; }
+  50% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+@keyframes home-settle {
+  from { scale: 1.1; }
+}
+
+@keyframes home-title {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.3em;
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+
+@keyframes home-up {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+
+@keyframes home-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@keyframes home-away {
+  to { translate: 0 12%; }
+}
+
+@keyframes home-tick {
+  from {
+    opacity: 0.2;
+    translate: 0 -0.35em;
+  }
+}
+
+.home-hero {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(3 6 18 / 0.85);
+    pointer-events: none;
+    animation: home-lights 900ms ease-out both;
+  }
+
+  .home-hero-inner {
+    z-index: 2;
+  }
+
+  .home-hero-photo {
+    animation: home-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .home-hero-title {
+    animation: home-title 800ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+  }
+
+  .home-hero-season {
+    animation: home-up 600ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
+  }
+
+  .home-hero .ov-match {
+    animation: home-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
+  }
+
+  html:not([data-intro="seen"]):has(.intro:not([data-phase="out"])) :is(.home-hero *, .home .top) {
+    animation-play-state: paused;
+  }
+
+  html:not([data-intro="seen"]):has(.intro:not([data-phase="out"])) .home-hero::before {
+    animation-play-state: paused;
+  }
+
+  /* As you leave, the stadium stays behind a little: the page has depth. */
+  @supports (animation-timeline: scroll()) {
+    .home-hero-photo {
+      animation:
+        home-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both,
+        home-away linear both;
+      animation-timeline: auto, scroll();
+      animation-range: normal, 0 100vh;
+    }
+  }
+
+  .home .ov-left b {
+    display: inline-block;
+    animation: home-tick 260ms ease-out;
+  }
+
+  .ts-bar {
+    transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 90ms);
+  }
+
+  .ts-race[data-armed]:not([data-seen]) .ts-bar {
+    transform: scaleX(0);
+  }
+
+  .ts li:first-child .ts-shirt {
+    transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ts-race[data-armed]:not([data-seen]) li:first-child .ts-shirt {
+    transform: perspective(600px) rotateY(75deg);
+  }
+}

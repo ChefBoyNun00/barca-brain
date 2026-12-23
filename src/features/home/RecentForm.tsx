@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import type { SeasonMatch } from "@/domain/home";
 import { useLanguage, useT } from "@/i18n/language";
 import { matchSides } from "../matches/sides";
-import { HomeCard } from "./HomeCard";
 import { describeMatch, getMatchOutcome } from "./season-story";
 
 const RECENT_COUNT = 5;
 
-/** The last five results as score chips over the opponent's crest, oldest first, like FotMob. */
+/** The last five results inside the season card: the opponent's crest over the score, oldest first. */
 export function RecentForm({ matches }: { matches: SeasonMatch[] }) {
   const t = useT();
   const language = useLanguage();
@@ -19,30 +19,33 @@ export function RecentForm({ matches }: { matches: SeasonMatch[] }) {
   const names = { barca: t("common.barca"), tbd: t("common.tbd") };
 
   return (
-    <HomeCard id="ov-form" title={t("table.form")} more={{ href: "/matches", label: "nav.matches" }}>
-      <ol className="ov-form">
+    <section className="sc-part" data-part="form">
+      <div className="sc-head">
+        <h2 className="sc-label">{t("table.form")}</h2>
+        <Link href="/matches" className="ov-more">
+          {t("nav.matches")}
+          <Icon name="arrow" />
+        </Link>
+      </div>
+      <ol className="sc-form">
         {played.map((match) => {
           const { opponent, score } = matchSides(match, language, names);
           return (
             <li key={match.id}>
-              <Link
-                href={`/matches/${match.id}`}
-                className="ov-form-item"
-                aria-label={describeMatch(match, language)}
-              >
-                <span className="ov-chip" data-outcome={getMatchOutcome(match)}>
-                  {score}
-                </span>
+              <Link href={`/matches/${match.id}`} className="sc-result" aria-label={describeMatch(match, language)}>
                 {opponent.logoUrl ? (
                   <Image src={opponent.logoUrl} alt="" width={28} height={28} unoptimized />
                 ) : (
                   <span className="ov-crest-blank" />
                 )}
+                <span className="ov-chip" data-outcome={getMatchOutcome(match)}>
+                  {score}
+                </span>
               </Link>
             </li>
           );
         })}
       </ol>
-    </HomeCard>
+    </section>
   );
 }
