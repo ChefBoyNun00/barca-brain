@@ -1,0 +1,16 @@
+{
+  "homeTeam": {
+    "formation": "Unknown",
+    "substitutes": [],
+    "initialLineup": [],
+    "id": 450963,
+    "name": "Barcelona"
+  },
+  "awayTeam": {
+    "formation": "Unknown",
+    "substitutes": [],
+    "initialLineup": [],
+    "id": 3970699,
+    "name": "Racing Santander"
+  }
+}

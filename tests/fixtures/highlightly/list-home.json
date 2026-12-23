@@ -1,0 +1,763 @@
+{
+  "data": [
+    {
+      "id": 1336619679,
+      "round": "Regular Season - 32",
+      "date": "2027-04-18T15:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 460324,
+        "name": "Espanyol"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336601808,
+      "round": "Regular Season - 30",
+      "date": "2027-04-04T15:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 456920,
+        "name": "Sevilla FC"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336585639,
+      "round": "Regular Season - 28",
+      "date": "2027-03-14T16:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 463728,
+        "name": "Deportivo La Coruña"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336577129,
+      "round": "Regular Season - 27",
+      "date": "2027-03-07T16:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 462877,
+        "name": "Real Betis"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336560960,
+      "round": "Regular Season - 25",
+      "date": "2027-02-21T16:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 459473,
+        "name": "Levante"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1360113236,
+      "round": "Semi-finals",
+      "date": "2027-02-02T19:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 451814,
+        "name": "Atlético Madrid"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 473940,
+        "name": "Super Cup",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336533728,
+      "round": "Regular Season - 22",
+      "date": "2027-01-31T16:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 453516,
+        "name": "Valencia"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1391921063,
+      "round": "League Stage - 8",
+      "date": "2027-01-27T20:00:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 762429,
+        "name": "Como"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 2486,
+        "name": "UEFA Champions League",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336516708,
+      "round": "Regular Season - 20",
+      "date": "2027-01-17T16:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": null,
+        "score": {
+          "current": null,
+          "penalties": null
+        },
+        "description": "Not started"
+      },
+      "awayTeam": {
+        "id": 679031,
+        "name": "Elche"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336492029,
+      "round": "Regular Season - 17",
+      "date": "2026-12-19T20:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "3 - 0",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 467132,
+        "name": "Real Sociedad"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1391918510,
+      "round": "League Stage - 6",
+      "date": "2026-12-08T20:00:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "2 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 43334,
+        "name": "Manchester City"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 2486,
+        "name": "UEFA Champions League",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336475860,
+      "round": "Regular Season - 15",
+      "date": "2026-12-05T20:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "4 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 458622,
+        "name": "Celta de Vigo"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336543089,
+      "round": "Regular Season - 23",
+      "date": "2026-12-02T20:30:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "2 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 451814,
+        "name": "Atlético Madrid"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336457989,
+      "round": "Regular Season - 13",
+      "date": "2026-11-22T13:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "3 - 2",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 454367,
+        "name": "Villarreal"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1391919361,
+      "round": "League Stage - 4",
+      "date": "2026-11-03T20:00:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "3 - 0",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 56950,
+        "name": "Aston Villa"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 2486,
+        "name": "UEFA Champions League",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336440118,
+      "round": "Regular Season - 11",
+      "date": "2026-10-31T20:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "6 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 462026,
+        "name": "Alavés"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336433310,
+      "round": "Regular Season - 10",
+      "date": "2026-10-25T20:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "1 - 2",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 461175,
+        "name": "Real Madrid"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336414588,
+      "round": "Regular Season - 8",
+      "date": "2026-10-10T16:30:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "3 - 0",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 465430,
+        "name": "Getafe"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336398419,
+      "round": "Regular Season - 6",
+      "date": "2026-09-16T19:30:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "7 - 2",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 3970699,
+        "name": "Racing Santander"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1391920212,
+      "round": "League Stage - 1",
+      "date": "2026-09-09T16:45:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "5 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 178643,
+        "name": "Feyenoord"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 2486,
+        "name": "UEFA Champions League",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336372038,
+      "round": "Regular Season - 3",
+      "date": "2026-08-31T19:30:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "5 - 2",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 620312,
+        "name": "Rayo Vallecano"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1336355869,
+      "round": "Regular Season - 1",
+      "date": "2026-08-27T19:00:00.000Z",
+      "country": {
+        "code": "ES",
+        "name": "Spain"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "2 - 0",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 452665,
+        "name": "Athletic Club"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 119924,
+        "name": "La Liga",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1365683031,
+      "round": "Club Friendlies",
+      "date": "2026-08-19T18:00:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "2 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 1342811,
+        "name": "Al Ahly"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 568401,
+        "name": "Friendlies Clubs",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1360410235,
+      "round": "Club Friendlies",
+      "date": "2026-08-08T19:00:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "1 - 0",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 56099,
+        "name": "Nottingham Forest"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 568401,
+        "name": "Friendlies Clubs",
+        "season": 2026
+      }
+    },
+    {
+      "id": 1347486949,
+      "round": "Club Friendlies",
+      "date": "2026-07-24T18:00:00.000Z",
+      "country": {
+        "code": "World",
+        "name": "World"
+      },
+      "state": {
+        "clock": 90,
+        "score": {
+          "current": "4 - 1",
+          "penalties": null
+        },
+        "description": "Finished"
+      },
+      "awayTeam": {
+        "id": 505427,
+        "name": "Europa Fc"
+      },
+      "homeTeam": {
+        "id": 450963,
+        "name": "Barcelona"
+      },
+      "league": {
+        "id": 568401,
+        "name": "Friendlies Clubs",
+        "season": 2026
+      }
+    }
+  ],
+  "plan": {
+    "tier": "BASIC",
+    "message": "All data available with current plan."
+  },
+  "pagination": {
+    "totalCount": 25,
+    "offset": 0,
+    "limit": 100
+  }
+}

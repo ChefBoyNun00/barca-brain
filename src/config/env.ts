@@ -7,6 +7,7 @@ const envVars = {
   FOOTBALL_PROVIDER: z.enum(FOOTBALL_PROVIDERS),
   API_FOOTBALL_KEY: requiredText,
   FOOTBALL_DATA_KEY: requiredText,
+  HIGHLIGHTLY_KEY: requiredText,
   DATABASE_URL: requiredText,
   DATABASE_URL_INGEST: requiredText,
   /** A role that can only insert and delete push_subscriptions rows: the subscribe route's one write. */

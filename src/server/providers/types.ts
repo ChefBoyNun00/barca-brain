@@ -6,7 +6,7 @@ import type {
   DomainScorer,
   DomainStanding,
 } from "@/domain/football";
-import type { FetchedMatchRoom } from "@/domain/match-room";
+import type { FetchedMatchRoom, MatchRoomDetails } from "@/domain/match-room";
 import type { FetchedMatchFacts, ListedMatch } from "@/domain/match-stats";
 
 /** The contract between ingest and any football API. Only domain types cross it. */
@@ -63,6 +63,24 @@ export interface MatchRoomProvider {
   name: string;
   /** `warnings` names sections that could not be read; those come back as null. */
   getBarcaMatchRooms(): Promise<{ rooms: FetchedMatchRoom[]; warnings: string[] }>;
+}
+
+/** Lineups, events and numbers for any one of Barça's matches. */
+export interface MatchDetailsProvider {
+  name: string;
+  /** Requests left today after the latest reply. Null before the first, or when not told. */
+  requestsLeft(): number | null;
+  listBarcaMatches(
+    season: number,
+  ): Promise<{ externalId: string; kickoffAt: Date; barcaIsHome: boolean; finished: boolean }[]>;
+  /**
+   * Null when an upcoming match has no announced teams yet. `barcaNames` are the names to show
+   * for our players. Sections that could not be read come back as null and are named in `warnings`.
+   */
+  getMatchRoom(
+    match: { externalId: string; played: boolean; barcaNames: readonly string[] },
+    warnings: string[],
+  ): Promise<MatchRoomDetails | null>;
 }
 
 /** Match reports (team and player numbers, shots, passing) and head-to-heads, for any team. */

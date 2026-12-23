@@ -3,6 +3,7 @@
 /**
  * Show what is built from FotMob's unofficial data: the match page's team news, lineups and events. Off for launch, because FotMob's terms forbid taking its data without
  * written consent. Turning it on brings everything straight back; nothing was deleted.
+ * Lineups and match numbers now come from Highlightly instead (see highlightly.ts); this flag does not touch those.
  * The FotMob jobs on GitHub are switched off too (see .github/workflows).
  */
 export const FOTMOB_SHOWN = false;

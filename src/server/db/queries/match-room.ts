@@ -32,6 +32,14 @@ const LineupPlayerSchema = z.object({
   subbedOffAt: z.number().nullable(),
 });
 
+const SideStatsSchema = z.object({
+  possession: z.number().nullable(),
+  xg: z.number().nullable(),
+  shots: z.number().nullable(),
+  shotsOnTarget: z.number().nullable(),
+  bigChances: z.number().nullable(),
+});
+
 const TeamSheetSchema = z.object({
   formation: z.string().nullable(),
   coach: z.string().nullable(),
@@ -43,7 +51,7 @@ const TeamSheetSchema = z.object({
       reason: z.enum(["injury", "suspension", "other"]),
       expectedReturn: ExpectedReturnSchema,
     }),
-  ),
+  ).nullable(),
 });
 
 const DetailsSchema = z.object({
@@ -70,14 +78,19 @@ const DetailsSchema = z.object({
     .nullable(),
   stadium: z.string().nullable(),
   referee: z.string().nullable(),
+  // Rooms saved before match numbers were recorded have none.
+  stats: z
+    .object({ barca: SideStatsSchema, opponent: SideStatsSchema })
+    .nullish()
+    .transform((stats) => stats ?? null),
 }) satisfies z.ZodType<MatchRoomDetails>;
 
-const RowSchema = z.object({ details: z.unknown(), updated_at: z.coerce.date() });
+const RowSchema = z.object({ provider: z.string(), details: z.unknown(), updated_at: z.coerce.date() });
 
 /** The room for one fixture, or null when there is none yet or it cannot be read. */
 export async function getMatchRoom(db: Db, fixtureId: string): Promise<MatchRoom | null> {
   const { rows } = await db.query(
-    `select details, updated_at from match_rooms where fixture_id = $1`,
+    `select provider, details, updated_at from match_rooms where fixture_id = $1`,
     [fixtureId],
   );
   const row = z.array(RowSchema).parse(rows)[0];
@@ -87,5 +100,16 @@ export async function getMatchRoom(db: Db, fixtureId: string): Promise<MatchRoom
     console.error(`Match room for fixture ${fixtureId} has an unexpected shape`);
     return null;
   }
-  return { ...details.data, updatedAt: row.updated_at };
+  return { ...details.data, source: row.provider, updatedAt: row.updated_at };
+}
+
+/** When each fixture's room was last saved from this provider, by fixture id. */
+export async function getRoomSaveTimes(db: Db, provider: string): Promise<Map<string, Date>> {
+  const { rows } = await db.query(`select fixture_id, updated_at from match_rooms where provider = $1`, [provider]);
+  return new Map(
+    z
+      .array(z.object({ fixture_id: z.string(), updated_at: z.coerce.date() }))
+      .parse(rows)
+      .map((row) => [row.fixture_id, row.updated_at]),
+  );
 }

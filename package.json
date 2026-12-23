@@ -16,6 +16,7 @@
     "matchday": "node --env-file-if-exists=.env.local --import tsx scripts/match-room.ts",
     "after-match": "node --env-file-if-exists=.env.local --import tsx scripts/after-match.ts",
     "notify": "node --env-file-if-exists=.env.local --import tsx scripts/notify.ts",
+    "match-details": "node --env-file-if-exists=.env.local --import tsx scripts/match-details.ts",
     "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts",
     "previews": "node --env-file-if-exists=.env.local --import tsx scripts/previews.ts"
   },

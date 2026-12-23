@@ -5,7 +5,6 @@ import { connection } from "next/server";
 import { PageHeader } from "@/components/PageHeader";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
-import { FOTMOB_SHOWN } from "@/config/match-room";
 import { BACKDROPS } from "@/config/moments";
 import { describeMatch } from "@/features/home/season-story";
 import { getMatchRoomData } from "@/features/match-room/get-match-room-data";
@@ -47,7 +46,7 @@ async function Detail({ params }: Props) {
       </div>
       <MatchRoomView
         match={data.match}
-        room={FOTMOB_SHOWN ? roomToShow(data.room, data.match.kickoffAt, now) : null}
+        room={roomToShow(data.room, data.match, now)}
         now={now}
       />
       <MatchShare match={data.match} />
