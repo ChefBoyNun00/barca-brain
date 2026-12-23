@@ -18,6 +18,7 @@
     "notify": "node --env-file-if-exists=.env.local --import tsx scripts/notify.ts",
     "live": "node --env-file-if-exists=.env.local --import tsx scripts/live-match.ts",
     "news-alerts": "node --env-file-if-exists=.env.local --import tsx scripts/news-alerts.ts",
+    "cup-matches": "node --env-file-if-exists=.env.local --import tsx scripts/cup-matches.ts",
     "match-details": "node --env-file-if-exists=.env.local --import tsx scripts/match-details.ts",
     "match-stats": "node --env-file-if-exists=.env.local --import tsx scripts/match-stats.ts",
     "previews": "node --env-file-if-exists=.env.local --import tsx scripts/previews.ts"

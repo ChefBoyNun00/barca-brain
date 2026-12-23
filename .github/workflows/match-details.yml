@@ -1,0 +1,39 @@
+name: Match details
+
+on:
+  schedule:
+    # Lineups, ratings and match numbers from Highlightly. GitHub schedules run in UTC.
+    # Hourly while matches are played: catches the lineup before kick-off and the numbers after it.
+    - cron: "12 12-23 * * *"
+    # Once in the night: the source's final numbers, six hours after a late kick-off.
+    - cron: "12 3 * * *"
+    # The free plan allows 100 requests a day. A run with nothing to fetch uses none, and a match
+    # day about 20. But a match Highlightly cannot give us is asked for again on every run, so
+    # think before adding runs: 13 a day stays under 100 even then, one every 15 minutes would not.
+  workflow_dispatch: # adds a "Run workflow" button for manual runs
+
+# Never let two runs overlap: they would write the same rows.
+concurrency:
+  group: match-details
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  match-details:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Scripts are skipped so the Supabase CLI binary is not downloaded: this job does not need it.
+      - run: npm ci --ignore-scripts
+      - run: npm run match-details
+        env:
+          FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
+          DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}

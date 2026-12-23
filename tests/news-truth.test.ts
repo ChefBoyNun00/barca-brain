@@ -169,7 +169,7 @@ describe("the news job tells the truth about what it read", () => {
   });
 
   it("names the women's team on the story and on each report", async () => {
-    await run([article(1, { snippet: "Liga F Moeve" }), article(2, { outlet: "Liga F" })]);
+    await run([article(1, { snippet: "Liga F Moeve. ".repeat(40) }), article(2, { outlet: "Liga F" })]);
     const [story] = await getStoryWriteups(created.database, ["valencia-win"]);
     expect(story?.headline).toBe("Barça Women: Barça win late at Valencia");
     const titles = (await getRecentArticles(created.database, 10)).map((a) => a.titleEn);

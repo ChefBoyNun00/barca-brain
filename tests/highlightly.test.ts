@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { MatchRoomDetails, MatchRoomEvent } from "@/domain/match-room";
 import type { Database } from "@/server/db/client";
 import { getSeasonMatches } from "@/server/db/queries/home";
-import { getMatchRoom } from "@/server/db/queries/match-room";
+import { getMatchRoom, getPlayedRooms } from "@/server/db/queries/match-room";
+import { saveMatchRoom } from "@/server/db/queries/match-room-writes";
 import { roomNeeded, runMatchDetails } from "@/server/match-room/run-match-details";
 import type { FetchHighlightly } from "@/server/providers/highlightly/client";
 import { createHighlightlyProvider } from "@/server/providers/highlightly/provider";
@@ -141,6 +142,19 @@ describe("a Highlightly match", () => {
     expect(room.barca?.starters).toHaveLength(11);
   });
 
+  it("never counts a cup shoot-out's kicks as goals", async () => {
+    const { room, warnings } = await details("1336492029", (path, body) => {
+      if (path.startsWith("/matches/")) {
+        const events = (body as { events: { type: string; time: string }[] }[])[0]!.events;
+        const scored = events.find((event) => event.type === "Goal")!;
+        events.push(...["120", "120"].map((time) => ({ ...scored, type: "Penalty", time })));
+      }
+      return body;
+    });
+    expect(room.events).toBeNull();
+    expect(warnings).toHaveLength(1);
+  });
+
   it("reads youth players Highlightly has no id for, without mixing them up", async () => {
     const { room } = await details("1336492029", (path, body) => {
       if (path.startsWith("/lineups/")) {
@@ -221,6 +235,22 @@ describe("runMatchDetails", () => {
     expect(room?.stats?.barca.xg).toBeGreaterThan(0);
     // Named as our squad names him, though Highlightly only sends "Fermín".
     expect(room?.barca?.starters.map((player) => player.name)).toContain("Fermín López");
+  });
+
+  it("hands Insights only this provider's rooms that hold a played match's numbers", async () => {
+    await run(replay().fetchReply);
+    const matches = await getSeasonMatches(database, scope);
+    const ids = matches.map((match) => match.id);
+    const played = await getPlayedRooms(database, "highlightly", ids, 5);
+    expect(played.size).toBe(1);
+    const [fixtureId, room] = [...played][0]!;
+    expect(room.stats?.opponent.xg).toBeGreaterThan(0);
+    // A room with only a lineup, and one from another provider: neither is a played match's numbers.
+    const others = ids.filter((id) => id !== fixtureId);
+    await saveMatchRoom(database, { fixtureId: others[0]!, provider: "highlightly", externalId: "x", details: { ...room, stats: null } });
+    await saveMatchRoom(database, { fixtureId: others[1]!, provider: "fotmob", externalId: "y", details: room });
+    expect([...(await getPlayedRooms(database, "highlightly", ids, 5)).keys()]).toEqual([fixtureId]);
+    expect((await getPlayedRooms(database, "highlightly", [], 5)).size).toBe(0);
   });
 
   it("keeps the last calls of the day for lineups instead of old matches", async () => {

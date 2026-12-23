@@ -1,8 +1,6 @@
-import { cookies } from "next/headers";
 import { connection } from "next/server";
 import {
   NEWS_BRIEFING_FRESH_HOURS,
-  NEWS_EDITION_COOKIE,
   NEWS_FIRST_STORIES,
   NEWS_READER_LIMIT,
   NEWS_SHOW_BRIEF,
@@ -35,20 +33,14 @@ const isFresh = (
 /** Runs per request, so it always shows the latest stored stories, in the chosen edition. */
 export async function NewsPage({ searchParams }: NewsPageProps) {
   await connection();
-  const [{ edition: fromUrl }, jar] = await Promise.all([
-    searchParams,
-    cookies(),
-  ]);
-  const edition = chooseNewsEdition(
-    fromUrl,
-    jar.get(NEWS_EDITION_COOKIE)?.value,
-  );
-  const data = await getNewsData(edition);
-  const israel = edition === "israel";
+  const { edition: fromUrl } = await searchParams;
+  // Only the browser knows the language, so without an edition in the address both are prepared.
+  const editions = { en: chooseNewsEdition(fromUrl, "en"), he: chooseNewsEdition(fromUrl, "he") };
+  const data = await getNewsData(Object.values(editions));
 
   // The briefing is written from the world's press, so it belongs to that edition.
-  const brief =
-    NEWS_SHOW_BRIEF && !israel && isFresh(data.briefing, data.now) ? (
+  const worldBrief =
+    NEWS_SHOW_BRIEF && isFresh(data.briefing, data.now) ? (
       <InBrief briefing={data.briefing} />
     ) : null;
 
@@ -58,8 +50,8 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
 
   // Each language has its own list: a story not yet in Hebrew is never shown to a Hebrew reader.
   const storiesIn = (language: Language) => {
-    const world = language === "he" ? data.worldInHebrew : data.world;
-    const stories = orderForReader(israel ? data.israel : world, data.now, NEWS_READER_LIMIT, language);
+    const israel = editions[language] === "israel";
+    const stories = orderForReader(israel ? data.israel : data.world, data.now, NEWS_READER_LIMIT, language);
     return stories.length > 0 ? (
       <NewsFront
         stories={stories}
@@ -68,21 +60,23 @@ export async function NewsPage({ searchParams }: NewsPageProps) {
         squad={data.squad}
         now={data.now}
         first={NEWS_FIRST_STORIES}
-        brief={brief}
+        brief={israel ? null : worldBrief}
       />
     ) : (
       <NewsEmpty israel={israel} table={table} />
     );
   };
 
-  return (
+  const editionIn = (language: Language) => (
     <>
-      <EditionSwitch value={edition} />
+      <EditionSwitch value={editions[language]} />
       <TitleRaceStrip table={data.table} />
       {/* Keyed, so changing edition turns the floodlights on again. */}
-      <div key={edition} className="nf-edition" data-edition={edition}>
-        <ByLanguage en={storiesIn("en")} he={storiesIn("he")} />
+      <div key={editions[language]} className="nf-edition" data-edition={editions[language]}>
+        {storiesIn(language)}
       </div>
     </>
   );
+
+  return <ByLanguage en={editionIn("en")} he={editionIn("he")} />;
 }

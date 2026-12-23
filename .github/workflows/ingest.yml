@@ -36,11 +36,11 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           DATABASE_URL_INGEST: ${{ secrets.DATABASE_URL_INGEST }}
           DAILY_REQUEST_BUDGET: ${{ secrets.DAILY_REQUEST_BUDGET }}
-      # Cup matches, lineups, ratings and match numbers from Highlightly. Once a night: its free
-      # plan has 100 requests a day, and match day needs most of them.
-      - name: Cup matches and match details
+      # Copa del Rey and Super Cup matches from Highlightly: two requests. Once a night, because its
+      # free plan has 100 requests a day and match day needs most of them.
+      - name: Cup matches
         if: always() && github.event.schedule != '37 14,16,18,20,22 * * *'
-        run: npm run match-details
+        run: npm run cup-matches
         env:
           FOOTBALL_PROVIDER: ${{ secrets.FOOTBALL_PROVIDER }}
           HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}

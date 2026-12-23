@@ -8,7 +8,7 @@ import { DISPLAY_LOCALES, DISPLAY_TIME_ZONE } from "@/config/display";
 import { BRAIN_FORM_MATCHES } from "@/config/insights";
 import { DICTIONARY, type TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
-import { displayCompetition, displayTeam } from "../../home/format";
+import { displayTeam } from "../../home/format";
 import { personName } from "../Person";
 import type { MatchKey } from "./keys";
 import type { MetricKey, MetricFormat, Rank } from "./ranks";
@@ -37,15 +37,19 @@ export function MetricName({ metric }: { metric: MetricKey }) {
 }
 
 /** The number behind a rank, as fans read it: goals a match, a share, points a match. */
-export function formatMetric(value: number, format: MetricFormat): string {
+function formatMetric(value: number, format: MetricFormat): string {
   if (format === "share") return String(Math.round(value * 100));
   return value.toFixed(1);
 }
 
+const metricValueKey = (format: MetricFormat): TextKey =>
+  format === "share" ? "brain.value.share" : format === "ppg" ? "brain.value.ppg" : "brain.value.perMatch";
+
 export function MetricValue({ value, format }: { value: number; format: MetricFormat }) {
   const t = useT();
-  const key: TextKey = format === "share" ? "brain.value.share" : format === "ppg" ? "brain.value.ppg" : "brain.value.perMatch";
-  return <>{t(key, { value: formatMetric(value, format) })}</>;
+  const text = t(metricValueKey(format), { value: formatMetric(value, format) });
+  // A bare percentage in a Hebrew line needs its own direction, or it reads %33.
+  return format === "share" ? <bdi dir="ltr">{text}</bdi> : <>{text}</>;
 }
 
 /** A sentence from the dictionary whose {opponent} is a club, in the visitor's language. */
@@ -55,7 +59,7 @@ export function WithTeam({ k, opponent, vars = {} }: { k: TextKey; opponent: str
 }
 
 /** A date as "13 December", in the given language. */
-export function longDate(date: Date, language: "en" | "he"): string {
+function longDate(date: Date, language: "en" | "he"): string {
   return new Intl.DateTimeFormat(DISPLAY_LOCALES[language], {
     day: "numeric",
     month: "long",
@@ -63,14 +67,17 @@ export function longDate(date: Date, language: "en" | "he"): string {
   }).format(date);
 }
 
-/** A sentence from the dictionary whose {date} is a long date in the visitor's language. */
-export function WithDate({ k, date }: { k: TextKey; date: Date }) {
+/** A sentence from the dictionary with two dates, {from} and {to}, in the visitor's language. */
+export function WithDates({ k, from, to }: { k: TextKey; from: Date; to: Date }) {
   const t = useT();
-  return <>{t(k, { date: longDate(date, useLanguage()) })}</>;
+  const language = useLanguage();
+  return <>{t(k, { from: longDate(from, language), to: longDate(to, language) })}</>;
 }
 
-/** A sentence from the dictionary whose {competition} is a competition in the visitor's language. */
-export function WithCompetition({ k, competition, vars = {} }: { k: TextKey; competition: string; vars?: Record<string, string | number> }) {
+/** Who leads the league on a measure, and with what: "Leading: Real Madrid, 0.8 per match". */
+export function LeaderText({ team, others, value, format }: { team: string; others: number; value: number; format: MetricFormat }) {
   const t = useT();
-  return <>{t(k, { ...vars, competition: displayCompetition(competition, useLanguage()) })}</>;
+  const language = useLanguage();
+  const name = displayTeam(team, language) + (others > 0 ? ` +${others}` : "");
+  return <>{t("insights.rank.lead", { team: name, value: t(metricValueKey(format), { value: formatMetric(value, format) }) })}</>;
 }

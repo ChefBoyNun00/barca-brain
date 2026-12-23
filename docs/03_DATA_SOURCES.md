@@ -7,8 +7,8 @@ Everything a fan sees comes from our own database. These jobs fill it, and nothi
 |---|---|---|---|---|
 | League and European fixtures, results, tables, scorers, squad | football-data.org | `ingest.yml` → `npm run ingest` | Nightly, and five times on afternoons and evenings | Free |
 | Result and league table soon after a match | football-data.org | `matchday.yml` → `npm run after-match` | Every 15 min, only calls out when the table is behind | Free |
-| Copa del Rey and Super Cup matches | Highlightly | `ingest.yml` → `npm run match-details` | Nightly | Free, 100 requests a day |
-| Lineups, events, ratings, match numbers | Highlightly | same as above, and the live job | Nightly, and on match day | same 100 |
+| Copa del Rey and Super Cup matches | Highlightly | `ingest.yml` → `npm run cup-matches` | Nightly, 2 requests | Free, 100 requests a day |
+| Lineups, events, ratings, match numbers | Highlightly | `match-details.yml` → `npm run match-details`, and the live job | Hourly in the afternoon and evening; no request when nothing is missing | same 100 |
 | **Live score, minute, scorers** | Highlightly | `live-match.yml` → `npm run live` | Every 2 min during a match, about 60 requests | same 100 |
 | Match alerts: kick-off, lineups, goals, full time | our database | the live job; `npm run notify` as a backup | As they happen | Free |
 | News headlines and stories | Newspapers' own feeds, translated by Claude | `news.yml` → `npm run news` | Hourly, at most 8 write-ups a day, rewrites counted | Claude credit |

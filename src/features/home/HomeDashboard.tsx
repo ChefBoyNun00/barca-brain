@@ -25,10 +25,10 @@ import { getNextMatchIndex, summariseSeason } from "./season-story";
 /** The news is a nice-to-have on home: if it fails to load, home still shows without it. */
 async function loadHeadlines(now: Date) {
   try {
-    const news = await getNewsData("world");
+    const news = await getNewsData();
     return {
       en: orderForReader(news.world, now, HOME_NEWS_STORIES),
-      he: orderForReader(news.worldInHebrew, now, HOME_NEWS_STORIES, "he"),
+      he: orderForReader(news.world, now, HOME_NEWS_STORIES, "he"),
       squad: news.squad,
     };
   } catch (error) {

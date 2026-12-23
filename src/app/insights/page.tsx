@@ -2,24 +2,23 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { SiteNav } from "@/components/SiteNav";
-import { BrainPage } from "@/features/insights/brain/BrainPage";
-import "@/features/insights/insights.css";
-import "@/features/insights/brain/brain.css";
-import "@/features/insights/brain/dossier.css";
-import "@/features/insights/brain/stage.css";
+import { InsightsPage } from "@/features/insights/view/InsightsPage";
+import "@/features/insights/view/insights-view.css";
+import "@/features/insights/view/deck.css";
 
 export const metadata: Metadata = {
   title: "Insights · Casa Barça",
-  description: "Who this Barça is: identity, game plan, pain points, match-winners and the next opponents, from every result this season.",
+  description:
+    "Barça in numbers: the chances in the next match, the latest matches up close, player ratings, the title race and who wins them games.",
 };
 
 export default function InsightsRoute() {
   return (
     <>
       <SiteNav />
-      <main className="flex-1 overflow-x-clip pb-16" data-ground="night">
+      <main className="flex-1 overflow-x-clip" data-ground="night">
         <Suspense fallback={<PageLoader />}>
-          <BrainPage />
+          <InsightsPage />
         </Suspense>
       </main>
     </>

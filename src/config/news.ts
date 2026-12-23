@@ -15,11 +15,11 @@ export const NEWS_EDITIONS = {
 } as const satisfies Record<string, readonly PressSide[]>;
 export type NewsEdition = keyof typeof NEWS_EDITIONS;
 export const NEWS_EDITION_IDS = Object.keys(NEWS_EDITIONS) as NewsEdition[];
-export const DEFAULT_NEWS_EDITION: NewsEdition = "world";
-
-/** Remembers the visitor's edition between visits. Read by the server, so it is a cookie. */
-export const NEWS_EDITION_COOKIE = "barca-brain-news-edition";
-export const NEWS_EDITION_COOKIE_DAYS = 365;
+/** Whose news comes first, by the reader's language: Israel's in Hebrew, the world's in English. */
+export const NEWS_EDITION_BY_LANGUAGE = {
+  he: "israel",
+  en: "world",
+} as const satisfies Record<string, NewsEdition>;
 
 export type NewsLanguage = "es" | "en" | "he";
 
@@ -542,6 +542,15 @@ export const NEWS_RECENT_TOPICS_LIMIT = 40;
 /** Labels the model can still reach for, which must never merge unrelated stories. */
 export const NEWS_CATCH_ALL_TOPICS = ["other", "general", "news", "misc"];
 
+/**
+ * A story is worth writing when at least this many outlets ran it and their reports hold this much
+ * text between them. One outlet's lone headline ("X has made a big decision") says nothing a story
+ * could be made of, and what nobody else picks up is rarely worth a reader's time.
+ */
+export const NEWS_STORY_MIN_OUTLETS = 2;
+/** More than one outlet's description can hold (they are cut at 500), so two reports say something. */
+export const NEWS_STORY_MIN_SOURCE_CHARS = 550;
+
 /** Full write-ups per run, biggest stories first, so cost stays bounded. */
 export const NEWS_STORIES_PER_RUN = 12;
 
@@ -567,6 +576,13 @@ export const BRIEFING_MIN_STORIES = 3;
 export const BRIEFING_MAX_STORIES = 30;
 
 export const NEWS_PAGE_LIMIT = 120;
+/**
+ * The news page lists stories whose coverage is at most this many days old. Longer than
+ * NEWS_MAX_AGE_DAYS, so a short stop of the news job thins the page out instead of emptying it.
+ */
+export const NEWS_LISTED_DAYS = 5;
+/** Enough articles for every written story in those days: one big match alone can have over 200. */
+export const NEWS_LISTED_ARTICLES_LIMIT = 500;
 export const HOME_STORIES_LIMIT = 3;
 
 /**
@@ -630,6 +646,11 @@ export const NEWS_STAGE_MOMENTS = {
 export const NEWS_STYLE_SINCE = new Date("2026-12-06T17:28:00Z");
 /** Today's top stories shown on the home page, before "All the news". */
 export const HOME_NEWS_STORIES = 3;
+/**
+ * A story is listed only once it has a write-up that tells the reader something: at least this many
+ * characters of English text (about 60 words). Anything less is the headline said twice.
+ */
+export const NEWS_STORY_MIN_CHARS = 350;
 /** How many stories the page holds at most, counting the ones behind "More stories". */
 export const NEWS_READER_LIMIT = 18;
 export const PLAYER_STORIES_LIMIT = 3;

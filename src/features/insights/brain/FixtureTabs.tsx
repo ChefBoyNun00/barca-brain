@@ -1,25 +1,17 @@
 "use client";
 
-// The switch between Barça's next matches, and between the chapters of its file. Every breakdown is rendered on the server; this only
+// The switch between Barça's next matches. Every breakdown is rendered on the server; this only
 // shows one at a time. Arrow keys move between the tabs (mirrored in Hebrew), Home and End jump.
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
 
 export function FixtureTabs({
   tabs,
   panels,
-  label = "brain.tabs.label",
-  listClassName = "br-tabs",
-  tabClassName = "br-tab",
 }: {
   tabs: ReactNode[];
   panels: ReactNode[];
-  /** What the row of tabs is, for screen readers. */
-  label?: TextKey;
-  listClassName?: string;
-  tabClassName?: string;
 }) {
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -46,7 +38,7 @@ export function FixtureTabs({
 
   return (
     <>
-      <div className={listClassName} role="tablist" aria-label={t(label)} onKeyDown={onKeyDown}>
+      <div className="iv-tabs" role="tablist" aria-label={t("brain.tabs.label")} onKeyDown={onKeyDown}>
         {tabs.map((tab, index) => (
           <button
             key={index}
@@ -56,7 +48,7 @@ export function FixtureTabs({
             id={`${base}-tab-${index}`}
             type="button"
             role="tab"
-            className={tabClassName}
+            className="iv-tab"
             aria-selected={index === active}
             aria-controls={`${base}-panel-${index}`}
             tabIndex={index === active ? 0 : -1}
@@ -72,7 +64,7 @@ export function FixtureTabs({
           id={`${base}-panel-${index}`}
           role="tabpanel"
           aria-labelledby={`${base}-tab-${index}`}
-          className="br-panel"
+          className="iv-panel"
           hidden={index !== active}
           tabIndex={0}
         >

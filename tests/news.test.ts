@@ -27,7 +27,7 @@ import {
   getStoryWriteups,
   searchArticles,
 } from "@/server/db/queries/news";
-import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v5";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v6";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
 import { runNews, runNewsPick, runNewsTopic, runStatus, wordsOf } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";
@@ -40,7 +40,7 @@ import {
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
 } from "@/server/ai/prompts/hebrew.v5";
-import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v4";
+import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v5";
 import { createEmptyDatabase } from "./helpers/ingested-database";
 
 const now = new Date();
@@ -343,9 +343,17 @@ const fakeAi = (changes: Partial<NewsAi> = {}): NewsAi => ({
   ...changes,
 });
 
+/** Enough to write a story from, even in one report. */
+const REPORT_TEXT = "Una victoria muy sufrida que deja al equipo líder en solitario. ".repeat(5);
+
 const providerOf = (articles: FeedArticle[]): NewsProvider => ({ fetchFeed: async () => articles });
 const three = [1, 2, 3].map((n) =>
-  feedArticle({ url: `https://a.test/${n}`, title: `Barça noticia ${n}` }),
+  feedArticle({
+    url: `https://a.test/${n}`,
+    title: `Barça noticia ${n}`,
+    outlet: n === 1 ? "MARCA" : "Mundo Deportivo",
+    snippet: REPORT_TEXT,
+  }),
 );
 
 describe("the news job", () => {
@@ -529,7 +537,7 @@ describe("the news job", () => {
     const written: string[] = [];
     const ai = fakeAi({ writeStory: async (topic) => (written.push(topic), writtenStory) });
     await run(providerOf(three), ai);
-    await created.pg.query(`update news_articles set outlet = 'cwibc.co.id' where url = 'https://a.test/1'`);
+    await created.pg.query(`update news_articles set outlet = 'cwibc.co.id' where url = 'https://a.test/2'`);
     await run(providerOf([]), ai);
     expect(written).toEqual(["barca-win", "barca-win"]);
     const { writeup } = await getStoryPage(created.database, "barca-win", 10);
@@ -584,13 +592,18 @@ describe("the news job", () => {
     });
 
     it("with no topic, reads only a few articles and writes the one biggest story", async () => {
+      const reports = [
+        ...articles.map((one) => ({ ...one, snippet: REPORT_TEXT })),
+        feedArticle({ url: "https://b.test/r", title: "Raphinha sigue", outlet: "MARCA", snippet: REPORT_TEXT }),
+        feedArticle({ url: "https://b.test/o", title: "Triunfo del Barça", outlet: "MARCA", snippet: REPORT_TEXT }),
+      ];
       const ai = fakeAi({
         translate: async (batch) =>
           batch.map((article) =>
             translation(article.id, { topic: article.title.includes("Raphinha") ? "raphinha-renews" : "other-news" }),
           ),
       });
-      const deps = { db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now };
+      const deps = { db: created.database, provider: providerOf(reports), ai, feeds: [directFeed], now };
       expect(await runNewsPick(deps)).toMatchObject({ status: "success", storiesWritten: 1, topics: ["raphinha-renews"] });
       // Asked again, the next story comes, not the same one.
       expect((await runNewsPick(deps)).topics).toEqual(["other-news"]);
@@ -599,7 +612,11 @@ describe("the news job", () => {
 
     it("stops writing for the day at the limit, and still reads the headlines", async () => {
       const ai = fakeAi({ translate: async (batch) => batch.map((article) => translation(article.id, { topic: "raphinha-renews" })) });
-      const deps = { db: created.database, provider: providerOf(articles), ai, feeds: [directFeed], now };
+      const reports = [
+        ...articles.map((one) => ({ ...one, snippet: REPORT_TEXT })),
+        feedArticle({ url: "https://b.test/r", title: "Raphinha sigue", outlet: "MARCA", snippet: REPORT_TEXT }),
+      ];
+      const deps = { db: created.database, provider: providerOf(reports), ai, feeds: [directFeed], now };
       await created.pg.query("delete from news_story_writes");
       // One big story that keeps growing is rewritten every hour, and every rewrite costs credit.
       for (let run = 0; run < NEWS_STORIES_PER_DAY; run += 1) {
@@ -638,6 +655,48 @@ describe("the news job", () => {
     expect((await getStoryPage(created.database, "barca-win", 10)).writeup?.articleCount).toBe(4);
   });
 
+  describe("which stories are worth writing", () => {
+    const report = (id: string, outlet: string, snippet: string | null, title = `Barça ${id}`) =>
+      feedArticle({ url: `https://a.test/${id}`, title, outlet, snippet });
+    const text = "El centrocampista ha firmado hasta 2031 y seguirá en el primer equipo. ".repeat(4);
+    /** The label is the first word after "Barça" in the headline. */
+    const byTitle = (written: string[]) =>
+      fakeAi({
+        translate: async (batch) =>
+          batch.map((one) => translation(one.id, { topic: one.title.split(" ")[1]!.replace(/\d+$/, "") })),
+        writeStory: async (topic) => (written.push(topic), writtenStory),
+      });
+    const pick = (articles: FeedArticle[], ai: NewsAi) =>
+      runNewsPick({ db: created.database, provider: providerOf(articles), ai, feeds: [googleFeed], now });
+
+    it("leaves out one outlet's story, and one with a line or less to go on", async () => {
+      const written: string[] = [];
+      await run(
+        providerOf([
+          report("alone1", "MARCA", text),
+          report("alone2", "MARCA", text),
+          report("thin1", "MARCA", "Ha decidido."),
+          report("thin2", "SPORT", null),
+          report("full1", "MARCA", text),
+          report("full2", "SPORT", text),
+        ]),
+        byTitle(written),
+        [googleFeed],
+      );
+      expect(written).toEqual(["full"]);
+    });
+
+    it("writes a new story before refreshing a bigger one that gained a single report", async () => {
+      const written: string[] = [];
+      const big = [1, 2, 3, 4].map((n) => report(`big${n}`, n % 2 ? "MARCA" : "SPORT", text));
+      await pick(big, byTitle(written));
+      const later = [report("big5", "SPORT", text), report("small1", "MARCA", text), report("small2", "SPORT", text)];
+      await pick([...big, ...later], byTitle(written));
+      await pick([...big, ...later], byTitle(written));
+      expect(written).toEqual(["big", "small", "big"]);
+    });
+  });
+
   it("never writes a story for a catch-all topic", async () => {
     const ai = fakeAi({
       translate: async (articles) =>
@@ -647,16 +706,23 @@ describe("the news job", () => {
   });
 
   it("keeps the other stories when one fails, and reports it", async () => {
-    let n = 0;
+    const labels = new Map<string, string>();
+    const reports = [1, 2, 3].flatMap((n) =>
+      ["MARCA", "Mundo Deportivo"].map((outlet) => {
+        const title = `Barça historia ${n} en ${outlet}`;
+        labels.set(title, `story-${n}`);
+        return feedArticle({ url: `https://a.test/${n}/${outlet.length}`, title, outlet, snippet: REPORT_TEXT });
+      }),
+    );
     const ai = fakeAi({
       translate: async (articles) =>
-        articles.map((article) => translation(article.id, { topic: `story-${n++}` })),
+        articles.map((article) => translation(article.id, { topic: labels.get(article.title) })),
       writeStory: async (topic) => {
         if (topic === "story-1") throw new Error("cut off");
         return writtenStory;
       },
     });
-    const result = await run(providerOf(three), ai);
+    const result = await run(providerOf(reports), ai);
     expect(result).toMatchObject({ status: "partial", storiesWritten: 2 });
     expect(result.storyErrors).toEqual(["story-1: cut off"]);
   });
@@ -705,13 +771,14 @@ describe("the news job", () => {
     expect((await run(providerOf(three), fakeAi())).hebrew).toMatchObject({ headlines: 0, stories: 0 });
   });
 
-  it("still finds the Hebrew articles when newer ones have not been translated", async () => {
+  it("still finds the written stories when newer headlines have none, and drops old ones", async () => {
     await run(providerOf(three), fakeAi());
     const newer = feedArticle({ url: "https://a.test/new", title: "Barça noticia nueva", publishedAt: now });
     await run(providerOf([newer]), null);
-    const found = await getRecentArticles(created.database, 3, null, { inHebrew: true });
-    expect(found).toHaveLength(3);
-    expect(found.every((article) => article.titleHe !== null)).toBe(true);
+    const listed = () => getRecentArticles(created.database, 3, null, { writtenWithinDays: 5 });
+    expect((await listed()).map((article) => article.topic)).toEqual(["barca-win", "barca-win", "barca-win"]);
+    await created.pg.exec("update news_articles set published_at = now() - interval '6 days'");
+    expect(await listed()).toEqual([]);
   });
 
   it("copies Israeli outlets' own Hebrew instead of translating it", async () => {
@@ -991,6 +1058,27 @@ describe("the writing style", () => {
     expect(TRANSLATE_NEWS_PROMPT).toContain('Never write "according to"');
     expect(TRANSLATE_NEWS_PROMPT).not.toContain("according to a report");
     expect(WRITE_BRIEFING_PROMPT).not.toContain("name that outlet");
+  });
+});
+
+describe("only stories worth a reader's time", () => {
+  // Both prompts edit the version before by replacing phrases, which silently does nothing if the
+  // older words ever differ. So check the old rule is gone, not only that the new one is there.
+  it("no longer lets a doubtful article in, and names the empty kinds to refuse", () => {
+    expect(TRANSLATE_NEWS_PROMPT).not.toContain("When unsure, use true");
+    expect(TRANSLATE_NEWS_PROMPT).not.toContain("anything said by or about Barça players");
+    expect(TRANSLATE_NEWS_PROMPT).toContain("When unsure, use false");
+    expect(TRANSLATE_NEWS_PROMPT).toContain("does not say what");
+    // Rules from the versions before still stand.
+    expect(TRANSLATE_NEWS_PROMPT).toContain("Barça Women");
+  });
+
+  it("asks for a short summary that says what happened, not everything ever reported", () => {
+    expect(WRITE_STORY_PROMPT).not.toContain("up to six when the coverage is rich");
+    expect(WRITE_STORY_PROMPT).not.toContain("it must hold everything the press has reported");
+    expect(WRITE_STORY_PROMPT).toContain("two or three short paragraphs");
+    expect(WRITE_STORY_PROMPT).toContain("Every sentence carries a fact from the sources");
+    expect(WRITE_STORY_PROMPT).toContain("Accuracy comes before everything");
   });
 });
 

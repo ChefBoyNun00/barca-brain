@@ -98,3 +98,26 @@ export const FORECAST_TITLE_TEAMS = 4;
 export const FORECAST_TOP_PLACES = 4;
 /** Barça's next league matches shown as the run-in. */
 export const RUN_IN_MATCHES = 5;
+
+/* ---------- Up close: the latest matches with full numbers (Highlightly) ---------- */
+
+/** Matches in the "up close" chart, and the window the in-form eleven is picked from. */
+export const UP_CLOSE_MATCHES = 5;
+/** One match is no run of form: the section waits for a second. */
+export const UP_CLOSE_MIN_MATCHES = 2;
+/** A rating counts towards a player's form only from this many minutes on the pitch… */
+export const FORM_MIN_MINUTES = 20;
+/** …and a player needs this many such matches before their average means anything. */
+export const FORM_MIN_MATCHES = 2;
+/**
+ * A player fits a place in the eleven when they started a match within this distance of it
+ * (the pitch is 1 wide and 1 long), so nobody is put where they have not played.
+ */
+export const FORM_SLOT_REACH = 0.2;
+/** A match with no substitution runs this long, for counting minutes. */
+export const FULL_MATCH_MINUTES = 90;
+
+/* ---------- What the page picks from the analysis ---------- */
+
+/** Keys shown beside the next match: the strongest few, so the card reads at a glance. */
+export const STAGE_KEYS_SHOWN = 3;

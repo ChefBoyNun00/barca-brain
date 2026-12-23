@@ -4,13 +4,13 @@ import { z } from "zod";
 import { HEBREW_MODEL, NEWS_MAX_OUTPUT_TOKENS, NEWS_MODEL } from "@/config/ai";
 import { NEWS_CATEGORIES, NEWS_CERTAINTIES } from "@/domain/news";
 import type { NewsAi } from "@/server/news/types";
-import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "./prompts/news.v5";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "./prompts/news.v6";
 import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
 } from "./prompts/hebrew.v5";
-import { WRITE_STORY_PROMPT } from "./prompts/stories.v4";
+import { WRITE_STORY_PROMPT } from "./prompts/stories.v5";
 import { SAME_STORIES_PROMPT } from "./prompts/topics.v2";
 
 const TranslationsSchema = z.object({
