@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { SECTIONS } from "@/config/sections";
-import { useT } from "@/i18n/language";
+import { useServerWords, useT } from "@/i18n/language";
 import { Icon } from "./Icon";
 import { isActive } from "./SiteNav";
 
 function Tabs({ pathname }: { pathname: string }) {
   const t = useT();
+  const serverWords = useServerWords();
   return (
     <nav className="tabbar" aria-label={t("a11y.main")}>
       <ul>
@@ -24,7 +25,7 @@ function Tabs({ pathname }: { pathname: string }) {
                   <span className="tabbar-icon">
                     <Icon name={section.tab} />
                   </span>
-                  <span className="tabbar-label">{t(section.label)}</span>
+                  <span className="tabbar-label" data-server-words={serverWords}>{t(section.label)}</span>
                 </Link>
               </li>
             ),

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { SITE_LOGO_URL } from "@/config/display";
 import { SECTIONS, type Section } from "@/config/sections";
-import { useT } from "@/i18n/language";
+import { useServerWords, useT } from "@/i18n/language";
 import { LanguageToggle } from "./LanguageToggle";
 import { SKIP_TARGET_ID } from "./SkipLink";
 
@@ -19,6 +19,7 @@ export function isActive(pathname: string, { href, also = [] }: Section): boolea
 
 function NavShell({ pathname }: { pathname: string }) {
   const t = useT();
+  const serverWords = useServerWords();
   // The menu belongs to one page, so arriving on another page closes it by itself.
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
@@ -62,7 +63,7 @@ function NavShell({ pathname }: { pathname: string }) {
             <Image src={SITE_LOGO_URL} alt="" width={32} height={35} unoptimized />
             <span className="hdr-name">Casa Barça</span>
           </Link>
-          <nav ref={links} aria-label={t("a11y.main")} className="hdr-links">
+          <nav ref={links} aria-label={t("a11y.main")} className="hdr-links" data-server-words={serverWords}>
             <ul>
               {SECTIONS.filter((section) => section.inBar).map((section) => (
                 <li key={section.href}>
@@ -87,7 +88,7 @@ function NavShell({ pathname }: { pathname: string }) {
             aria-controls={MENU_ID}
             onClick={() => setOpenFor(open ? null : pathname)}
           >
-            <span className="hdr-menu-word">{t(open ? "nav.close" : "nav.more")}</span>
+            <span className="hdr-menu-word" data-server-words={serverWords}>{t(open ? "nav.close" : "nav.more")}</span>
             <span aria-hidden="true" className="hdr-menu-lines">
               <span />
               <span />
@@ -137,6 +138,11 @@ function ActiveNav() {
   return <NavShell pathname={usePathname()} />;
 }
 
+/** The page's title and the rest of <main> come after this mark, and wait for it (globals.css). */
+function PageWords() {
+  return <span hidden data-server-words={useServerWords()} />;
+}
+
 /**
  * The address is only known at request time on pages like /matches/[id], so it loads inside
  * Suspense. Until it does, the header shows with nothing marked, so it is never missing.
@@ -150,6 +156,7 @@ export function SiteNav() {
       {/* Where "Skip to content" lands: right after the header, just before the page's <main>.
           Static, so the link works before any script runs. */}
       <span id={SKIP_TARGET_ID} tabIndex={-1} />
+      <PageWords />
     </>
   );
 }

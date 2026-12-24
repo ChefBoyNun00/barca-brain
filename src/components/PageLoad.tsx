@@ -3,7 +3,7 @@
 import { Suspense, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import { LOADER_AGAIN_MS, LOADER_HOLD_MS } from "@/config/motion";
 import type { TextKey } from "@/i18n/dictionary";
-import { useLanguage } from "@/i18n/language";
+import { useLanguage, useServerWords } from "@/i18n/language";
 import { isIntroUp } from "./IntroSplash";
 import { LoaderCurtain, placeOf, type CurtainPlace } from "./LoaderCurtain";
 import { PageLoader } from "./PageLoader";
@@ -56,8 +56,8 @@ export function PageLoad({ label, children }: { label?: TextKey; children: React
   return (
     <>
       <Suspense fallback={<PageLoader label={label} onShow={begin} isCovered={isCovered} />}>
-        {children}
         <ContentLanguage />
+        {children}
         {showing && <Arrival after={showing.until} round={showing.round} onReady={open} />}
       </Suspense>
       {isCovered && (
@@ -75,10 +75,11 @@ export function PageLoad({ label, children }: { label?: TextKey; children: React
 
 /**
  * Says which language this content is in. The server sends English, and content that arrives late
- * turns Hebrew a moment after it lands: the opening screen waits for that (IntroSplash).
+ * turns Hebrew a moment after it lands: the opening screen waits for that (IntroSplash), and what
+ * comes after this mark stays out of sight until then (globals.css). So it must come first.
  */
 function ContentLanguage() {
-  return <span hidden data-content-lang={useLanguage()} />;
+  return <span hidden data-content-lang={useLanguage()} data-server-words={useServerWords()} />;
 }
 
 type ArrivalProps = { after: Promise<void>; round: number; onReady: (round: number) => void };

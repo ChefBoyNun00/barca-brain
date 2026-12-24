@@ -14,7 +14,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { TabTitle } from "@/components/TabTitle";
 import { TabBar } from "@/components/TabBar";
 import { INTRO_STORAGE_KEY, LANGUAGE_STORAGE_KEY } from "@/config/display";
-import { INTRO_PICTURES_MS } from "@/config/motion";
+import { APP_START_MS, INTRO_PICTURES_MS } from "@/config/motion";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/site";
 import { FIRST_VISIT_LANGUAGE } from "@/i18n/first-visit";
 import { LANGUAGES, RTL_LANGUAGES } from "@/i18n/dictionary";
@@ -89,9 +89,11 @@ const INTRO_SCRIPT = `try{var r=document.documentElement,s=null;try{s=sessionSto
  * Puts the saved language (or, on a first visit, FIRST_VISIT_LANGUAGE) on the page before it paints, so a Hebrew reader never sees the layout
  * jump from left-to-right to right-to-left. The text itself is still English until the app
  * starts, so it also marks the page as waiting (data-lang-pending), which keeps it hidden until
- * <LanguageReady /> sees the switch. Only our own constants go into it.
+ * <LanguageReady /> sees the switch. If everything has loaded and the app still has not started
+ * (instrumentation-client.ts), it never will: data-app-missing then shows the English page.
+ * Only our own constants go into it.
  */
-const LANGUAGE_SCRIPT = `try{var d=document.documentElement,l=null;try{l=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})}catch(e){}if(!(l&&${JSON.stringify(LANGUAGES)}.indexOf(l)>-1))l=${JSON.stringify(FIRST_VISIT_LANGUAGE)};d.lang=l;d.dir=${JSON.stringify(RTL_LANGUAGES)}.indexOf(l)>-1?"rtl":"ltr";if(l!=="en")d.dataset.langPending=l}catch(e){}`;
+const LANGUAGE_SCRIPT = `try{var d=document.documentElement,l=null;try{l=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})}catch(e){}if(!(l&&${JSON.stringify(LANGUAGES)}.indexOf(l)>-1))l=${JSON.stringify(FIRST_VISIT_LANGUAGE)};d.lang=l;d.dir=${JSON.stringify(RTL_LANGUAGES)}.indexOf(l)>-1?"rtl":"ltr";if(l!=="en"){d.dataset.langPending=l;var m=function(){if(!("appAwake" in d.dataset))d.dataset.appMissing=""};setTimeout(function(){document.readyState==="complete"?m():addEventListener("load",m)},${APP_START_MS})}}catch(e){}`;
 
 /**
  * Link previews (WhatsApp, LinkedIn, Facebook) in Hebrew, for the Israel launch. The picture is a

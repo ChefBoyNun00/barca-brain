@@ -23,6 +23,12 @@ export const INTRO_PICTURES_MS = 4000;
 /** The opening screen waits this long at most for a slow page, then lets go of the window. */
 export const INTRO_MAX_MS = 8000;
 
+/**
+ * A Hebrew reader's page waits hidden until its words have switched. If the app has not even started
+ * after this long, and nothing is still loading, the English page shows instead (layout.tsx).
+ */
+export const APP_START_MS = 2500;
+
 /** Swiping sideways between the main pages on a phone (src/components/PageTransition.tsx). */
 export const SWIPE = {
   /** Finger travel before we decide it is a sideways swipe and not a scroll or a tap. */

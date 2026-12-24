@@ -53,6 +53,17 @@ export function setLanguage(language: Language) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+/**
+ * True only while the words on screen are still the server's English. Each Suspense boundary wakes up
+ * by itself, often after the root has shown the page, so what is inside one marks its own words with
+ * data-server-words. globals.css keeps them out of sight for a Hebrew reader until this turns false.
+ */
+export function useServerWords(): true | undefined {
+  return useSyncExternalStore(neverChanges, () => undefined, () => true);
+}
+
+const neverChanges = () => () => {};
+
 /** For client components: const t = useT(); t("nav.home"). */
 export function useT() {
   const language = useLanguage();

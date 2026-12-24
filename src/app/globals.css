@@ -4029,23 +4029,28 @@ html[lang="he"] {
   --font-display: var(--latin-display), var(--font-hebrew-display), var(--font-hebrew);
 }
 
-/* Waiting for Hebrew: plain night, not a pale blank. The intro has no words to translate, so it
-   shows at once. */
-html[data-lang-pending] body {
-  /* An animation, so it lifts by itself if the app never starts, as the text below does. */
-  animation: pendingGround 2.5s;
+/* Every page fades in over this ground, so it is night and stays night: a pale one would shine
+   through while the page is still half see-through. */
+html[lang="he"] body {
+  background: var(--night);
 }
 
-@keyframes pendingGround {
-  from,
-  to {
-    background: var(--night);
-  }
-}
-
-html[data-lang-pending] body > :not(.intro) {
+/* Waiting for Hebrew: out of sight until <LanguageReady /> sees the switch. The intro has no words to
+   translate, so it shows at once. Then the same for what wakes up later than the rest (useServerWords
+   in i18n/language.tsx): the menu's words, and all that comes after a hidden mark (SiteNav.tsx,
+   PageLoad.tsx). Whatever happens, nothing stays hidden for longer than 8 s. */
+html[data-lang-pending] body > :not(.intro),
+html[lang="he"] [data-server-words],
+html[lang="he"] [data-server-words][hidden] ~ :not(.loader-curtain) {
   opacity: 0;
-  animation: languageReveal 0s 2.5s forwards;
+  animation: languageReveal 0s 8s forwards;
+}
+
+/* The app never started (the script in layout.tsx), so the English page is all there is: show it. */
+html[data-app-missing][data-lang-pending] body > :not(.intro),
+html[data-app-missing][lang="he"] [data-server-words],
+html[data-app-missing][lang="he"] [data-server-words][hidden] ~ :not(.loader-curtain) {
+  animation-delay: 0s;
 }
 
 @keyframes languageReveal {
