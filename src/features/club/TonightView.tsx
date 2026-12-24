@@ -10,7 +10,7 @@ import { BACKDROPS } from "@/config/moments";
 import { displayCompetition, displayTeam, formatKickoff } from "@/features/home/format";
 import { HeadlineLine } from "@/features/home/HeadlineLine";
 import type { HeadlinePart } from "@/features/home/season-story";
-import { useLanguage } from "@/i18n/language";
+import { useLanguage, useServerWords } from "@/i18n/language";
 import { useWords } from "./use-words";
 
 export type TonightMatch = {
@@ -27,7 +27,14 @@ export function TonightView({ headline, next }: { headline: HeadlinePart[]; next
   const language = useLanguage();
 
   return (
-    <section id={TONIGHT_ID} className="chapter tonight" data-tone="garnet" data-layout="stack">
+    <section
+      id={TONIGHT_ID}
+      className="chapter tonight"
+      data-tone="garnet"
+      data-layout="stack"
+      // It arrives after the rest of the story, still in English: hidden until its words switch.
+      data-server-words={useServerWords()}
+    >
       <PhotoBackdrop moment={BACKDROPS.club.tonight} />
       <span aria-hidden="true" className="chapter-numeral">
         {TONIGHT_NUMERAL}
