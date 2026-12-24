@@ -4,7 +4,7 @@ import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
-} from "@/server/ai/prompts/hebrew.v5";
+} from "@/server/ai/prompts/hebrew.v6";
 import { getRecentArticles, getStoryWriteups } from "@/server/db/queries/news";
 import { prepareArticles } from "@/server/news/prepare";
 import { runNews } from "@/server/news/run-news";

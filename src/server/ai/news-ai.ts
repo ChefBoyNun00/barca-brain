@@ -9,7 +9,7 @@ import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
-} from "./prompts/hebrew.v5";
+} from "./prompts/hebrew.v6";
 import { WRITE_STORY_PROMPT } from "./prompts/stories.v5";
 import { SAME_STORIES_PROMPT } from "./prompts/topics.v2";
 
