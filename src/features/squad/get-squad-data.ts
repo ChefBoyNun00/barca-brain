@@ -1,4 +1,4 @@
-import { NEWS_PAGE_LIMIT } from "@/config/news";
+import { NEWS_LISTED_DAYS, NEWS_PAGE_LIMIT } from "@/config/news";
 import { getAppDatabase } from "@/server/db/app-database";
 import { getSeasonMatches } from "@/server/db/queries/home";
 import { getSeasonReports } from "@/server/db/queries/match-stats";
@@ -14,7 +14,8 @@ export async function getSquadData() {
   const db = getAppDatabase();
   const [rawSquad, articles, matches, reports] = await Promise.all([
     getSquad(db, scope),
-    getRecentArticles(db, NEWS_PAGE_LIMIT),
+    // Full stories only, like the news page: other headlines have no Hebrew.
+    getRecentArticles(db, NEWS_PAGE_LIMIT, null, { writtenWithinDays: NEWS_LISTED_DAYS }),
     getSeasonMatches(db, scope),
     // Only for the assists: FotMob's match reports count every one, not just scorers'.
     getSeasonReports(db, scope.season),

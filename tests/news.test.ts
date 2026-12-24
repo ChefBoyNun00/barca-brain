@@ -815,6 +815,39 @@ describe("the news job", () => {
     expect((await run(providerOf(three), fakeAi())).hebrew).toMatchObject({ headlines: 0, stories: 0 });
   });
 
+  describe("Hebrew headlines are paid for only when a reader can see them", () => {
+    // Two outlets tell one story; one outlet alone has another, which is never written up.
+    const lone = feedArticle({ url: "https://a.test/lone", title: "Barça cantera", outlet: "MARCA", snippet: REPORT_TEXT });
+    const byTopic = (changes: Partial<NewsAi> = {}) =>
+      fakeAi({
+        translate: async (batch) =>
+          batch.map((one) => translation(one.id, one.title.includes("cantera") ? { titleEn: "Academy", topic: "academy" } : {})),
+        ...changes,
+      });
+    const hebrewOf = async (topic: string) =>
+      (await getStoryPage(created.database, topic, 10)).articles.map((one) => one.titleHe);
+
+    it("leaves a story with no write-up alone, until it gets one", async () => {
+      await run(providerOf([...three, lone]), byTopic());
+      expect(await hebrewOf("barca-win")).toEqual(Array(3).fill("כותרת: Barça win"));
+      expect(await hebrewOf("academy")).toEqual([null]);
+
+      const second = feedArticle({ url: "https://a.test/s", title: "La cantera del Barça brilla", outlet: "Mundo Deportivo", snippet: REPORT_TEXT });
+      await run(providerOf([second]), byTopic());
+      expect(await hebrewOf("academy")).toEqual(["כותרת: Academy", "כותרת: Academy"]);
+    });
+
+    it("includes a story today's briefing links to, even with no write-up", async () => {
+      const writeBriefing = async () => ({ headline: "A big day", bullets: [{ text: "Academy news.", topic: "academy" }] });
+      const writeStory = async () => {
+        throw new Error("no story today");
+      };
+      await run(providerOf([...three, lone]), byTopic({ writeBriefing, writeStory }));
+      expect(await hebrewOf("academy")).toEqual(["כותרת: Academy"]);
+      expect(await hebrewOf("barca-win")).toEqual([null, null, null]);
+    });
+  });
+
   it("still finds the written stories when newer headlines have none, and drops old ones", async () => {
     await run(providerOf(three), fakeAi());
     const newer = feedArticle({ url: "https://a.test/new", title: "Barça noticia nueva", publishedAt: now });

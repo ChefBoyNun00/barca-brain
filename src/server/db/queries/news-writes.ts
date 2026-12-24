@@ -485,7 +485,11 @@ const HeadlineRowSchema = z.array(
   z.object({ id: z.string(), title_en: z.string(), summary_en: z.string().nullable() }),
 );
 
-/** Translated, relevant articles from outside Israel that have no Hebrew yet, newest first. */
+/**
+ * Translated, relevant articles from outside Israel that have no Hebrew yet, newest first. Only those
+ * a reader can open: their story has a write-up, or the newest briefing links to it. The rest would
+ * be paid for and never seen; they get their Hebrew in the run that writes their story.
+ */
 export async function getArticlesWithoutHebrew(
   db: Db,
   maxAgeDays: number,
@@ -495,6 +499,10 @@ export async function getArticlesWithoutHebrew(
     `select id, title_en, summary_en from news_articles
      where kind = 'article' and is_relevant and title_en is not null and title_he is null
        and language <> 'he' and published_at > now() - make_interval(days => $1)
+       and (exists (select 1 from news_stories s where s.topic = news_articles.topic)
+            or topic in (
+              select bullet->>'topic' from news_briefings b, jsonb_array_elements(b.bullets) bullet
+              where b.created_at = (select max(created_at) from news_briefings)))
      order by published_at desc
      limit $2`,
     [maxAgeDays, limit],
