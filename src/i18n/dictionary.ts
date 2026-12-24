@@ -583,7 +583,7 @@ const en = {
     "Headlines and short snippets come from the outlets' public feeds. In Spain: Mundo Deportivo, Diario AS, El País, El Mundo and La Vanguardia. In English: The Guardian, BBC Sport, ESPN, Barça Blaugranes and Barça Universal. In Israel: Barça Mania, ONE, Walla and ynet. Google News adds reports from other outlets on a list we chose, such as SPORT, MARCA, The Athletic, Sport5 and Sport1. Story write-ups, translations and labels are written by AI and can be wrong. Every story links to the outlets that reported it.",
   "credits.privacy": "Privacy",
   "credits.privacyNote":
-    "We count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies and stores nothing that identifies you. Anything you type, like a question for Ask or a name on a shirt, is removed from the address before a visit is counted.",
+    "We count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies and stores nothing that identifies you. Anything typed into a web address is removed before a visit is counted.",
   "credits.photos": "Photos",
   "credits.photosNote":
     "Player photos, the stadium and the background photos come from Wikimedia Commons under free licences, and are cropped to fit. Each link opens the original with its full licence. News photos belong to the outlet credited on each one: they load from that outlet's own feed and are not copied or stored here.",
@@ -2173,7 +2173,7 @@ const he: Record<TextKey, string> = {
     "הכותרות והקטעים הקצרים מגיעים מהפידים הציבוריים של כלי התקשורת. בספרד: מונדו דפורטיבו, דיאריו AS, אל פאיס, אל מונדו ולה ונגוארדיה. באנגלית: הגרדיאן, BBC Sport, ESPN, Barça Blaugranes ו־Barça Universal. בישראל: בארסה מאניה, ONE, וואלה ו־ynet. דרך Google News מגיעים דיווחים מכלי תקשורת נוספים מתוך רשימה שבחרנו, כמו ספורט הקטלוני, מארקה, The Athletic, ספורט 5 וספורט 1. הכתבות, התרגומים והתיוגים נכתבים בידי בינה מלאכותית ועלולים להכיל טעויות. כל כתבה מקשרת לכלי התקשורת שדיווחו עליה.",
   "credits.privacy": "פרטיות",
   "credits.privacyNote":
-    "אנחנו סופרים אילו דפים נצפים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. אין בזה עוגיות, ושום דבר שמזהה אתכם לא נשמר. כל מה שאתם מקלידים, כמו שאלה ל־Ask או שם על חולצה, נמחק מהכתובת לפני שהביקור נספר.",
+    "אנחנו סופרים אילו דפים נצפים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. אין בזה עוגיות, ושום דבר שמזהה אתכם לא נשמר. כל מה שהוקלד בכתובת הדף נמחק לפני שהביקור נספר.",
   "credits.photos": "תמונות",
   "credits.photosNote":
     "תמונות השחקנים, האצטדיון ותמונות הרקע מגיעות מוויקישיתוף ברישיונות חופשיים, וחתוכות כדי להתאים. כל קישור פותח את המקור עם הרישיון המלא שלו. תמונות החדשות שייכות לכלי התקשורת שמוזכר על כל אחת מהן: הן נטענות מהפיד של אותו כלי ואינן מועתקות או נשמרות כאן.",

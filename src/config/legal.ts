@@ -27,7 +27,7 @@ export type LegalPageText = {
 };
 
 /** When these pages were last checked against the app. Change it whenever a page changes. */
-export const LEGAL_UPDATED: Words = { en: "17 December 2026", he: "17 בדצמבר 2026" };
+export const LEGAL_UPDATED: Words = { en: "24 December 2026", he: "24 בדצמבר 2026" };
 
 export const PRIVACY: LegalPageText = {
   title: { en: "Privacy", he: "פרטיות" },
@@ -56,8 +56,8 @@ export const PRIVACY: LegalPageText = {
       items: [
         { en: "the language you read the site in", he: "השפה שבה אתם קוראים את האתר" },
         {
-          en: "the news edition you picked, in one small cookie that lasts a year",
-          he: "מהדורת החדשות שבחרתם, בעוגייה קטנה אחת שנשמרת לשנה",
+          en: "when you last opened the news, so new stories can be marked",
+          he: "מתי פתחתם לאחרונה את עמוד החדשות, כדי לסמן מה חדש",
         },
         { en: "the end-of-season picks you made", he: "הניחושים שלכם לסוף העונה" },
         {
@@ -144,8 +144,8 @@ export const TERMS: LegalPageText = {
       heading: { en: "Written by AI", he: "נכתב בידי בינה מלאכותית" },
       paragraphs: [
         {
-          en: "News summaries, translations, briefings and Ask's answers are written by AI. They are based on real reports and data, but AI still makes mistakes. Check the linked sources before relying on anything.",
-          he: "סיכומי החדשות, התרגומים, התקצירים והתשובות בשאלו את בלאוגרנה נכתבים בידי בינה מלאכותית. הם מבוססים על דיווחים ונתונים אמיתיים, אבל בינה מלאכותית עדיין טועה. בדקו את המקורות המקושרים לפני שאתם סומכים על משהו.",
+          en: "News summaries, translations and briefings are written by AI. They are based on real reports and data, but AI still makes mistakes. Check the linked sources before relying on anything.",
+          he: "סיכומי החדשות, התרגומים והתקצירים נכתבים בידי בינה מלאכותית. הם מבוססים על דיווחים ונתונים אמיתיים, אבל בינה מלאכותית עדיין טועה. בדקו את המקורות המקושרים לפני שאתם סומכים על משהו.",
         },
       ],
     },
@@ -162,8 +162,8 @@ export const TERMS: LegalPageText = {
       heading: { en: "Fair use", he: "שימוש הוגן" },
       paragraphs: [
         {
-          en: "Please don't try to break or overload the site, copy it in bulk, get around Ask's access code or limits, or use Ask to produce anything harmful. We may block access that does.",
-          he: "בבקשה אל תנסו לפרוץ או להעמיס על האתר, להעתיק אותו בכמויות, לעקוף את קוד הגישה או את המגבלות של שאלו את בלאוגרנה, או להשתמש בו כדי לייצר תוכן פוגעני. אנחנו עשויים לחסום גישה כזו.",
+          en: "Please don't try to break or overload the site, or copy it in bulk. We may block access that does.",
+          he: "בבקשה אל תנסו לפרוץ לאתר, להעמיס עליו או להעתיק אותו בכמויות. אנחנו עשויים לחסום גישה כזו.",
         },
       ],
     },
