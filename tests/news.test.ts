@@ -27,7 +27,7 @@ import {
   getStoryWriteups,
   searchArticles,
 } from "@/server/db/queries/news";
-import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v6";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "@/server/ai/prompts/news.v7";
 import { makeDedupeKey, prepareArticles, untrustedOutlets } from "@/server/news/prepare";
 import { runNews, runNewsPick, runNewsTopic, runStatus, wordsOf } from "@/server/news/run-news";
 import { planMerges } from "@/server/news/same-stories";

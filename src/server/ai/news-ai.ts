@@ -4,7 +4,7 @@ import { z } from "zod";
 import { HEBREW_MODEL, NEWS_MAX_OUTPUT_TOKENS, NEWS_MODEL } from "@/config/ai";
 import { NEWS_CATEGORIES, NEWS_CERTAINTIES } from "@/domain/news";
 import type { NewsAi } from "@/server/news/types";
-import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "./prompts/news.v6";
+import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "./prompts/news.v7";
 import {
   BRIEFING_TO_HEBREW_PROMPT,
   HEADLINES_TO_HEBREW_PROMPT,
