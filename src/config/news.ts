@@ -570,10 +570,13 @@ export const HEBREW_STORY_RETRY_HOURS = 24;
 /** The most coverage one write-up is written from. */
 export const NEWS_STORY_SOURCES_LIMIT = 25;
 
-export const BRIEFING_EVERY_HOURS = 6;
+/** One briefing a day, written by the first news run after this hour in Israel: ready for the morning. */
+export const BRIEFING_FROM_HOUR = 6;
 export const BRIEFING_WINDOW_HOURS = 24;
 export const BRIEFING_MIN_STORIES = 3;
 export const BRIEFING_MAX_STORIES = 30;
+/** Reports read per story: enough to tell it, and one big story cannot crowd out the rest. */
+export const BRIEFING_REPORTS_PER_STORY = 3;
 
 export const NEWS_PAGE_LIMIT = 120;
 /**
@@ -602,8 +605,11 @@ export const STORY_PAGE_OUTLETS_SHOWN = 6;
  * above it. The news job still writes the briefing, so turning this on brings the box straight back.
  */
 export const NEWS_SHOW_BRIEF = false;
-/** The "In brief" summary only shows while it is this fresh; older, it would describe old news. */
-export const NEWS_BRIEFING_FRESH_HOURS = 24;
+/**
+ * The briefing only shows while it is this fresh; older, it would describe old news. A little over a
+ * day, so yesterday's stays up until this morning's is written, even if a run or two fails.
+ */
+export const NEWS_BRIEFING_FRESH_HOURS = 30;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */
 export const NEWS_LEAD_CANDIDATES = 5;
 /** The news page opens with this many stories; the rest wait behind "More stories".

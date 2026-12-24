@@ -631,6 +631,50 @@ describe("the news job", () => {
       expect(rows.length).toBeGreaterThan(0);
     });
 
+    it("writes the day's briefing too, in both languages, so the Today page is never left waiting", async () => {
+      const deps = { db: created.database, provider: providerOf(three), ai: fakeAi(), feeds: [directFeed], now };
+      expect(await runNewsPick(deps)).toMatchObject({ status: "success", briefing: "written" });
+      expect(await getLatestBriefing(created.database)).toMatchObject({
+        headline: "A big day",
+        hebrew: { headline: "בעברית: A big day" },
+      });
+    });
+
+    it("briefs on what several outlets report, biggest first, never on one outlet's lone headline", async () => {
+      const report = (topic: string, outlet: string, hours: number) =>
+        feedArticle({ url: `https://b.test/${topic}/${outlet}`, title: `Barça ${topic} ${outlet}`, outlet, publishedAt: hoursAgo(hours) });
+      const reports = [
+        report("lone-court-case", "MARCA", 1),
+        report("injury", "SPORT", 2),
+        report("injury", "MARCA", 3),
+        ...["MARCA", "SPORT", "Diario AS", "Mundo Deportivo"].map((outlet) => report("renewal", outlet, 10)),
+      ];
+      const sent: (string | null)[] = [];
+      const ai = fakeAi({
+        translate: async (batch) => batch.map((one) => translation(one.id, { topic: one.title.split(" ")[1]! })),
+        writeBriefing: async (stories) => {
+          sent.push(...stories.map((story) => story.topic));
+          return { headline: "A big day", bullets: [] };
+        },
+      });
+      await runNewsPick({ db: created.database, provider: providerOf(reports), ai, feeds: [googleFeed], now });
+      // Three reports are enough to tell the biggest story, and leave room for the others.
+      expect(sent).toEqual(["renewal", "renewal", "renewal", "injury", "injury"]);
+    });
+
+    it.each([
+      // Winter in Israel is UTC+2, summer UTC+3: the new day's briefing starts at 06:00 there in both.
+      ["winter", "2026-12-23T04:26:00Z", "2026-12-24T03:23:00Z", "2026-12-24T04:23:00Z"],
+      ["summer", "2027-07-01T03:26:00Z", "2027-07-02T02:23:00Z", "2027-07-02T03:23:00Z"],
+    ])("writes one briefing a day, from six in the morning in Israel (%s)", async (_, written, before, after) => {
+      const deps = { db: created.database, provider: providerOf(three), ai: fakeAi(), feeds: [directFeed], now };
+      await runNewsPick(deps);
+      await created.pg.query("update news_briefings set created_at = $1", [written]);
+      const at = async (time: string) => (await runNewsPick({ ...deps, now: new Date(time) })).briefing;
+      expect(await at(before)).toBe("not needed");
+      expect(await at(after)).toBe("written");
+    });
+
     it("splits what was typed into at most six lowercase words", () => {
       expect(wordsOf('  "Raphinha"  Contract, 2028 ')).toEqual(["raphinha", "contract", "2028"]);
       expect(wordsOf("a b c d e f g h")).toHaveLength(6);

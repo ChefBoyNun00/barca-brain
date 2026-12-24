@@ -211,14 +211,34 @@ const StoryForBriefingSchema = z.array(
   }),
 );
 
-export async function getStoriesForBriefing(db: Db, windowHours: number, limit: number) {
+/**
+ * The reports a briefing is written from: stories several outlets carry, the most widely reported
+ * first. One outlet's lone headline is left out: it says too little to retell without guessing.
+ */
+export async function getStoriesForBriefing(
+  db: Db,
+  windowHours: number,
+  limit: number,
+  reportsPerStory: number,
+) {
   const { rows } = await db.query(
-    `select topic, title_en, summary_en, outlet, certainty from news_articles
-     where is_relevant and title_en is not null
-       and published_at > now() - make_interval(hours => $1)
-     order by published_at desc
+    `with recent as (
+       select topic, title_en, summary_en, outlet, certainty, published_at,
+         row_number() over (partition by topic order by summary_en is null, published_at desc) as place
+       from news_articles
+       where is_relevant and title_en is not null
+         and published_at > now() - make_interval(hours => $1)
+         and topic is not null and topic <> all($4)
+     ), stories as (
+       select topic, count(distinct outlet) as outlets, max(published_at) as latest
+       from recent group by topic having count(distinct outlet) >= $5
+     )
+     select r.topic, r.title_en, r.summary_en, r.outlet, r.certainty
+     from recent r join stories s using (topic)
+     where r.place <= $3
+     order by s.outlets desc, s.latest desc, r.topic, r.place
      limit $2`,
-    [windowHours, limit],
+    [windowHours, limit, reportsPerStory, NEWS_CATCH_ALL_TOPICS, NEWS_STORY_MIN_OUTLETS],
   );
   return StoryForBriefingSchema.parse(rows).map((row) => ({
     topic: row.topic,
@@ -229,12 +249,22 @@ export async function getStoriesForBriefing(db: Db, windowHours: number, limit: 
   }));
 }
 
-export async function getHoursSinceBriefing(db: Db): Promise<number | null> {
+/**
+ * True when no briefing was written since the last time the clock passed `fromHour` in that time
+ * zone. Postgres does the clock maths, so summer time is handled.
+ */
+export async function isBriefingDue(db: Db, now: Date, timeZone: string, fromHour: number): Promise<boolean> {
   const { rows } = await db.query(
-    `select extract(epoch from now() - max(created_at)) / 3600 as hours from news_briefings`,
+    `select coalesce(
+       max(created_at) < (
+         date_trunc('day', ($1::timestamptz at time zone $2) - make_interval(hours => $3))
+         + make_interval(hours => $3)
+       ) at time zone $2,
+       true
+     ) as due from news_briefings`,
+    [now.toISOString(), timeZone, fromHour],
   );
-  const schema = z.array(z.object({ hours: z.coerce.number().nullable() }));
-  return schema.parse(rows)[0]?.hours ?? null;
+  return z.array(z.object({ due: z.boolean() })).parse(rows)[0]?.due ?? true;
 }
 
 export async function saveBriefing(

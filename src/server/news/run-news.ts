@@ -1,8 +1,10 @@
+import { DISPLAY_TIME_ZONE } from "@/config/display";
 import { CURRENT_SEASON } from "@/config/football";
 import {
-  BRIEFING_EVERY_HOURS,
+  BRIEFING_FROM_HOUR,
   BRIEFING_MAX_STORIES,
   BRIEFING_MIN_STORIES,
+  BRIEFING_REPORTS_PER_STORY,
   BRIEFING_WINDOW_HOURS,
   HEBREW_BATCH_SIZE,
   HEBREW_HEADLINES_PER_RUN,
@@ -33,7 +35,6 @@ import {
   getArticlesMatching,
   getArticlesWithoutHebrew,
   getBriefingWithoutHebrew,
-  getHoursSinceBriefing,
   getRecentTopics,
   getSquadNames,
   getStoriesForBriefing,
@@ -45,6 +46,7 @@ import {
   getTopicsToWrite,
   getUntranslatedArticles,
   insertArticle,
+  isBriefingDue,
   mergeTopics,
   saveBriefing,
   saveBriefingHebrew,
@@ -212,11 +214,15 @@ async function writeStories(db: Db, ai: NewsAi, chosen?: Awaited<ReturnType<type
   return { written, inHebrew, errors };
 }
 
-async function refreshBriefing(db: Db, ai: NewsAi): Promise<NewsRunResult["briefing"]> {
-  const hoursSince = await getHoursSinceBriefing(db);
-  if (hoursSince !== null && hoursSince < BRIEFING_EVERY_HOURS) return "not needed";
+async function refreshBriefing(db: Db, ai: NewsAi, now: Date): Promise<NewsRunResult["briefing"]> {
+  if (!(await isBriefingDue(db, now, DISPLAY_TIME_ZONE, BRIEFING_FROM_HOUR))) return "not needed";
 
-  const stories = await getStoriesForBriefing(db, BRIEFING_WINDOW_HOURS, BRIEFING_MAX_STORIES);
+  const stories = await getStoriesForBriefing(
+    db,
+    BRIEFING_WINDOW_HOURS,
+    BRIEFING_MAX_STORIES,
+    BRIEFING_REPORTS_PER_STORY,
+  );
   if (stories.length < BRIEFING_MIN_STORIES) return "not needed";
 
   try {
@@ -317,7 +323,7 @@ export async function runNews({ db, provider, ai, feeds, now = new Date() }: New
   const stories = ai
     ? await writeStories(db, ai)
     : { written: 0, inHebrew: 0, errors: [] as string[] };
-  const briefing = ai ? await refreshBriefing(db, ai) : "skipped";
+  const briefing = ai ? await refreshBriefing(db, ai, now) : "skipped";
   const hebrew = await writeHebrew(db, ai);
   hebrew.stories += stories.inHebrew;
   await deleteOldNews(db, NEWS_KEEP_DAYS);
@@ -362,6 +368,8 @@ export type TopicRunResult = {
   errors: string[];
   hebrew: NewsRunResult["hebrew"];
 };
+
+export type PickRunResult = TopicRunResult & { briefing: NewsRunResult["briefing"] };
 
 /** "Raphinha  contract" -> ["raphinha", "contract"]. Quotes and punctuation are dropped. */
 export function wordsOf(input: string): string[] {
@@ -435,6 +443,7 @@ export async function runNewsTopic(
  * No topic given: read the feeds (free), translate only the freshest few articles from the best
  * outlets, and write the story with the most coverage that is new or has grown. Asking again later
  * gives the next story, because one already written with the same coverage is skipped.
+ * This is the hourly run, so it also keeps the Today page's briefing going.
  */
 export async function runNewsPick({
   db,
@@ -442,7 +451,7 @@ export async function runNewsPick({
   ai,
   feeds,
   now = new Date(),
-}: NewsDeps & { ai: NewsAi }): Promise<TopicRunResult> {
+}: NewsDeps & { ai: NewsAi }): Promise<PickRunResult> {
   const feedResults: FeedResult[] = [];
   for (const feed of feeds) feedResults.push(await collectFeed(db, provider, feed, now));
   const stored = await getStoredOutlets(db);
@@ -458,6 +467,7 @@ export async function runNewsPick({
       ? await getTopicsToWrite(db, NEWS_MAX_AGE_DAYS, Math.min(room, NEWS_PICK_STORIES), NEWS_STYLE_SINCE)
       : [];
   const stories = await writeStories(db, ai, topics);
+  const briefing = await refreshBriefing(db, ai, now);
   const hebrew = await writeHebrew(db, ai);
   hebrew.stories += stories.inHebrew;
 
@@ -467,7 +477,7 @@ export async function runNewsPick({
     translationErrors: errors.length,
     storiesWritten: stories.written,
     storyErrors: stories.errors.length,
-    briefing: "not needed",
+    briefing,
   });
   return {
     status,
@@ -476,6 +486,7 @@ export async function runNewsPick({
     translated,
     topics: topics.map((topic) => topic.topic),
     storiesWritten: stories.written,
+    briefing,
     errors: [...errors, ...stories.errors],
     hebrew,
   };
