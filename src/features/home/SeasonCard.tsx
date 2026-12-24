@@ -14,8 +14,7 @@ type SeasonCardProps = {
   standing: HomeStanding | null;
 };
 
-/** The season so far in one row: the league, every competition, and the last five results. The goals
- * have a place of their own under it (SeasonGoals.tsx). */
+/** The season so far in one row: the league, every competition, and the last five results. */
 export function SeasonCard({ matches, summary, standing }: SeasonCardProps) {
   // League position and points come from the league table; wins, draws and defeats count
   // every competition. They sit in two labelled groups so "17 wins" never seems to sit beside

@@ -104,8 +104,8 @@ export const POINTS_FOR = { W: 3, D: 1, L: 0 } as const;
 /** How long each stripe stays on screen when the season replays. */
 export const REPLAY_STEP_MS = 240;
 
-/** How long home takes to play the whole season's goals, whatever the number of matches. */
-export const SEASON_PLAY_MS = 3200;
+/** How many matches home lists after the next one: about a month of a season with three competitions. */
+export const HOME_UPCOMING_LIMIT = 6;
 
 /** Includes the season, so last season's picks are never read back. */
 export const ENDING_PICKS_STORAGE_KEY = "barca-brain:ending-picks:2026";

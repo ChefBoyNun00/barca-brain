@@ -1,6 +1,6 @@
 /*
  * Home. Three loud things with calm between them: the stadium with the next match, the day's biggest
- * story (top-story.css), and the season's goals on the club's cloth (season-goals.css). The season
+ * story (top-story.css), and the coming matches in both sides' colours (upcoming.css). The season
  * row, the news list, the table and the scorers stay quiet cards.
  *
  * Everything is scoped to .home, so the shared cards on the other pages stay as they are.
@@ -737,6 +737,11 @@
 
   .home-body {
     margin-top: 0;
+  }
+
+  /* No coming matches between them: the two columns still keep their gap. */
+  .home-body + .home-body {
+    margin-top: var(--home-gap);
   }
 
   .home .fx-team img {

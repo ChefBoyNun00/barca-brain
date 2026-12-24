@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { HOME_UPCOMING_LIMIT } from "@/config/display";
 import { CURRENT_SEASON } from "@/config/football";
 import { ByLanguage, T } from "@/i18n/language";
 import { BACKDROPS } from "@/config/moments";
@@ -13,13 +14,14 @@ import { HomeHero } from "./HomeHero";
 import { getMatchdayState } from "./matchday";
 import { NextMatchCard } from "./NextMatchCard";
 import { SeasonCard } from "./SeasonCard";
-import { SeasonGoals } from "./SeasonGoals";
 import { TableSnapshot } from "./TableSnapshot";
 import { TopScorers } from "./TopScorers";
 import { TopStory } from "./TopStory";
 import { getHomeData, getHomeSquad } from "./get-home-data";
 import { getNextMatchIndex, summariseSeason } from "./season-story";
 import { pickHomeNews, type HomeNews } from "./top-story";
+import { matchesAfterNext } from "./upcoming";
+import { UpcomingMatches } from "./UpcomingMatches";
 import "./home.css";
 
 /** The news is a nice-to-have on home: if it fails to load, home still shows without it. */
@@ -48,8 +50,8 @@ async function loadSquad() {
 }
 
 /**
- * Home answers five questions and stops: where do Barça stand, when is the next match, what is
- * today's big story, how is the season going, and what is this club. The rest is one tap away.
+ * Home answers six questions and stops: where do Barça stand, when is the next match, what is
+ * today's big story, how is the season going, who comes after that, and what is this club. The rest is one tap away.
  * Runs per request, so the page always reads the latest ingested data.
  */
 export async function HomeDashboard() {
@@ -114,7 +116,7 @@ export async function HomeDashboard() {
         <SeasonCard matches={matches} summary={summary} standing={standing} />
       </div>
 
-      <SeasonGoals matches={matches} />
+      <UpcomingMatches matches={matchesAfterNext(matches, now, HOME_UPCOMING_LIMIT)} />
 
       <div className="ov-wrap home-body">
         {/* One column of cards on a phone. On a wide screen the news leads and the table and the
