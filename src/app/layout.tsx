@@ -25,6 +25,8 @@ import "./premium.css";
 import "@/features/home/overview.css";
 // Buttons, press feedback and the phone's tab bar, the same on every page. Delete to undo the look.
 import "./controls.css";
+// The cloth behind every page and the glass cards and bars on it. Delete to undo the look.
+import "./glass.css";
 
 // The whole app uses one pair: the display face for headlines and big numbers, and Inter for
 // everything you read. Every page takes them from --font-display and --font-inter.
