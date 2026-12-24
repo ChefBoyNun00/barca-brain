@@ -2490,11 +2490,22 @@ html[data-intro="wait"] .intro .crest-build::after {
 }
 
 .today-next-link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 1rem;
   margin-top: 0.75rem;
   text-decoration: none;
+}
+
+/* The badge at the start, the name and the time beside it. */
+.today-next-link img {
+  grid-row: span 2;
+  object-fit: contain;
+}
+
+.today-next-link > :not(img) {
+  grid-column: 2;
 }
 
 .today-next-team {

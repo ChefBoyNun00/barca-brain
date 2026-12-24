@@ -3,14 +3,16 @@ import { z } from "zod";
 // Only the fields we read. Anything else in a reply is ignored.
 
 const TeamRefSchema = z.object({ id: z.number(), name: z.string() });
+/** The season list also carries each club's badge. A broken one is no badge, never a failed list. */
+const ListedTeamSchema = TeamRefSchema.extend({ logo: z.url({ protocol: /^https$/ }).nullish().catch(null) });
 
 export const MatchListSchema = z.object({
   data: z.array(
     z.object({
       id: z.number(),
       date: z.coerce.date(),
-      homeTeam: TeamRefSchema,
-      awayTeam: TeamRefSchema,
+      homeTeam: ListedTeamSchema,
+      awayTeam: ListedTeamSchema,
       round: z.string().nullish(),
       league: z.object({ id: z.number(), name: z.string() }).nullish(),
       state: z.object({

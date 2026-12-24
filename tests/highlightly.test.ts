@@ -62,7 +62,7 @@ describe("a Highlightly match", () => {
       calledOff: false,
       leagueId: "119924",
       round: "Regular Season - 12",
-      opponent: { externalId: "451814", name: "Atlético Madrid" },
+      opponent: { externalId: "451814", name: "Atlético Madrid", logoUrl: null },
       homeGoals: 1,
       awayGoals: 2,
     });

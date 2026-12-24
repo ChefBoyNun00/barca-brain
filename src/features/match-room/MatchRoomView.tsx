@@ -1,5 +1,6 @@
 "use client";
 
+import { BARCA_CREST_URL } from "@/config/display";
 import { FOTMOB_SHOWN, ISRAEL_TV_CHANNELS } from "@/config/match-room";
 import type { SeasonMatch } from "@/domain/home";
 import type {
@@ -12,6 +13,7 @@ import type {
 } from "@/domain/match-room";
 import type { TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
+import { Crest } from "../insights/Face";
 import { personName } from "../insights/Person";
 import { displayCompetition, displayRound, displayTeam, formatKickoff, formatUpdatedAgo } from "../home/format";
 import { formatExpectedReturn, formatMinute } from "./format";
@@ -31,6 +33,9 @@ const REASON_LABELS: Record<Absence["reason"], TextKey> = {
   suspension: "room.reason.suspension",
   other: "room.reason.other",
 };
+
+/** A team as this page names it: always with its badge. */
+type RoomTeam = { name: string; crestUrl: string | null };
 
 const formatRating = (rating: number) => rating.toFixed(1);
 
@@ -68,13 +73,13 @@ function EventMarker({ kind }: { kind: MatchEventKind }) {
 function Events({
   events,
   room,
-  barcaName,
-  opponentName,
+  barcaTeam,
+  opponentTeam,
 }: {
   events: MatchRoomEvent[];
   room: MatchRoom;
-  barcaName: string;
-  opponentName: string;
+  barcaTeam: RoomTeam;
+  opponentTeam: RoomTeam;
 }) {
   const t = useT();
   const language = useLanguage();
@@ -106,9 +111,10 @@ function Events({
               <span className="room-event-text">
                 <bdi className="room-event-player">{personName(event.player, language)}</bdi>
                 <span className="room-event-kind">
-                  {t(EVENT_LABELS[event.kind])} · <bdi>{event.forBarca ? barcaName : opponentName}</bdi>
+                  {t(EVENT_LABELS[event.kind])} · <bdi>{(event.forBarca ? barcaTeam : opponentTeam).name}</bdi>
                 </span>
               </span>
+              <Crest url={(event.forBarca ? barcaTeam : opponentTeam).crestUrl} size={28} />
             </li>
           ))}
         </ol>
@@ -176,13 +182,20 @@ function PlayerRow({ player }: { player: LineupPlayer }) {
   );
 }
 
-function TeamColumn({ name, sheet, isBarca }: { name: string; sheet: TeamSheet; isBarca: boolean }) {
+function TeamHeading({ team }: { team: RoomTeam }) {
+  return (
+    <h3 className="room-team-name">
+      <Crest url={team.crestUrl} size={32} />
+      <bdi>{team.name}</bdi>
+    </h3>
+  );
+}
+
+function TeamColumn({ team, sheet, isBarca }: { team: RoomTeam; sheet: TeamSheet; isBarca: boolean }) {
   const t = useT();
   return (
     <div className="room-team" data-side={isBarca ? "barca" : "opponent"}>
-      <h3 className="room-team-name">
-        <bdi>{name}</bdi>
-      </h3>
+      <TeamHeading team={team} />
       <p className="room-team-meta">
         {[
           sheet.formation ? t("room.formation", { formation: sheet.formation }) : null,
@@ -213,13 +226,13 @@ function TeamColumn({ name, sheet, isBarca }: { name: string; sheet: TeamSheet; 
 function Lineups({
   room,
   kickedOff,
-  barcaName,
-  opponentName,
+  barcaTeam,
+  opponentTeam,
 }: {
   room: MatchRoom;
   kickedOff: boolean;
-  barcaName: string;
-  opponentName: string;
+  barcaTeam: RoomTeam;
+  opponentTeam: RoomTeam;
 }) {
   const t = useT();
   const { barca, opponent, lineupKind } = room;
@@ -236,11 +249,11 @@ function Lineups({
     body = (
       <>
         {showPitch && (
-          <Pitch players={barca.starters} label={t("room.pitch", { team: barcaName })} />
+          <Pitch players={barca.starters} label={t("room.pitch", { team: barcaTeam.name })} />
         )}
         <div className="room-teams">
-          <TeamColumn name={barcaName} sheet={barca} isBarca />
-          <TeamColumn name={opponentName} sheet={opponent} isBarca={false} />
+          <TeamColumn team={barcaTeam} sheet={barca} isBarca />
+          <TeamColumn team={opponentTeam} sheet={opponent} isBarca={false} />
         </div>
       </>
     );
@@ -261,14 +274,12 @@ function Lineups({
   );
 }
 
-function AbsenceList({ name, absences }: { name: string; absences: Absence[] }) {
+function AbsenceList({ team, absences }: { team: RoomTeam; absences: Absence[] }) {
   const t = useT();
   const language = useLanguage();
   return (
     <div className="room-team">
-      <h3 className="room-team-name">
-        <bdi>{name}</bdi>
-      </h3>
+      <TeamHeading team={team} />
       {absences.length === 0 ? (
         <p className="section-note">{t("room.noneMissing")}</p>
       ) : (
@@ -290,7 +301,7 @@ function AbsenceList({ name, absences }: { name: string; absences: Absence[] }) 
   );
 }
 
-function Missing({ room, barcaName, opponentName }: { room: MatchRoom; barcaName: string; opponentName: string }) {
+function Missing({ room, barcaTeam, opponentTeam }: { room: MatchRoom; barcaTeam: RoomTeam; opponentTeam: RoomTeam }) {
   const t = useT();
   const ours = room.barca?.absences ?? null;
   const theirs = room.opponent?.absences ?? null;
@@ -302,8 +313,8 @@ function Missing({ room, barcaName, opponentName }: { room: MatchRoom; barcaName
         {t("room.missing")}
       </h2>
       <div className="room-teams">
-        {ours && <AbsenceList name={barcaName} absences={ours} />}
-        {theirs && <AbsenceList name={opponentName} absences={theirs} />}
+        {ours && <AbsenceList team={barcaTeam} absences={ours} />}
+        {theirs && <AbsenceList team={opponentTeam} absences={theirs} />}
       </div>
     </section>
   );
@@ -316,8 +327,11 @@ function Missing({ room, barcaName, opponentName }: { room: MatchRoom; barcaName
 export function MatchRoomView({ match, room, now }: { match: SeasonMatch; room: MatchRoom | null; now: Date }) {
   const t = useT();
   const language = useLanguage();
-  const barcaName = t("common.barca");
-  const opponentName = match.opponent ? displayTeam(match.opponent.name, language) : t("common.tbd");
+  const barcaTeam: RoomTeam = { name: t("common.barca"), crestUrl: BARCA_CREST_URL };
+  const opponentTeam: RoomTeam = {
+    name: match.opponent ? displayTeam(match.opponent.name, language) : t("common.tbd"),
+    crestUrl: match.opponent?.logoUrl ?? null,
+  };
   const kickedOff = now.getTime() >= match.kickoffAt.getTime();
 
   if (room === null) {
@@ -342,11 +356,11 @@ export function MatchRoomView({ match, room, now }: { match: SeasonMatch; room: 
         <p className="section-note">{t("room.sectionMissing")}</p>
       </section>
     ) : (
-      <Events events={events} room={room} barcaName={barcaName} opponentName={opponentName} />
+      <Events events={events} room={room} barcaTeam={barcaTeam} opponentTeam={opponentTeam} />
     )
   ) : null;
-  const lineups = <Lineups room={room} kickedOff={kickedOff} barcaName={barcaName} opponentName={opponentName} />;
-  const missing = <Missing room={room} barcaName={barcaName} opponentName={opponentName} />;
+  const lineups = <Lineups room={room} kickedOff={kickedOff} barcaTeam={barcaTeam} opponentTeam={opponentTeam} />;
+  const missing = <Missing room={room} barcaTeam={barcaTeam} opponentTeam={opponentTeam} />;
 
   return (
     <div className="room">
@@ -354,7 +368,7 @@ export function MatchRoomView({ match, room, now }: { match: SeasonMatch; room: 
       {kickedOff ? (
         <>
           {eventsSection}
-          {room.stats && <MatchNumbers stats={room.stats} />}
+          {room.stats && <MatchNumbers stats={room.stats} opponentCrest={opponentTeam.crestUrl} />}
           {lineups}
           {missing}
         </>

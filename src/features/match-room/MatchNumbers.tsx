@@ -1,8 +1,10 @@
 "use client";
 
+import { BARCA_CREST_URL } from "@/config/display";
 import type { RoomSideStats } from "@/domain/match-room";
 import type { TextKey } from "@/i18n/dictionary";
 import { useT } from "@/i18n/language";
+import { Crest } from "../insights/Face";
 
 const ROWS: { stat: keyof RoomSideStats; label: TextKey; format: (value: number) => string }[] = [
   { stat: "xg", label: "bc.lm.xg", format: (value) => value.toFixed(2) },
@@ -13,7 +15,13 @@ const ROWS: { stat: keyof RoomSideStats; label: TextKey; format: (value: number)
 ];
 
 /** The match in numbers, both sides on one bar each. A number the source left out has no row. */
-export function MatchNumbers({ stats }: { stats: { barca: RoomSideStats; opponent: RoomSideStats } }) {
+export function MatchNumbers({
+  stats,
+  opponentCrest,
+}: {
+  stats: { barca: RoomSideStats; opponent: RoomSideStats };
+  opponentCrest: string | null;
+}) {
   const t = useT();
   const rows = ROWS.flatMap(({ stat, label, format }) => {
     const [ours, theirs] = [stats.barca[stat], stats.opponent[stat]];
@@ -25,6 +33,11 @@ export function MatchNumbers({ stats }: { stats: { barca: RoomSideStats; opponen
       <h2 id="room-numbers-title" className="nw-section-title">
         {t("bc.lm.numbers")}
       </h2>
+      {/* Whose numbers are whose: Barça's badge over their column, the opponent's over the other. */}
+      <div className="room-numbers-head">
+        <Crest url={BARCA_CREST_URL} size={40} />
+        <Crest url={opponentCrest} size={40} />
+      </div>
       <dl className="br-compare-rows">
         {rows.map(({ label, ours, theirs, format }) => (
           <div key={label} className="br-compare-row">

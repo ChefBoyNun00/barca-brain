@@ -8,6 +8,7 @@ import type { SeasonMatch } from "@/domain/home";
 import type { NewsBriefing } from "@/domain/news";
 import { useLanguage, useT } from "@/i18n/language";
 import { displayTeam, formatKickoff } from "../home/format";
+import { Crest } from "../insights/Face";
 import { StoryAge } from "../news/StoryAge";
 import { ShareBar } from "../share/ShareBar";
 import { briefingInLanguage, israelDay, israelIsoDay, storyPath } from "./today";
@@ -71,6 +72,7 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
             {t("today.next")}
           </h2>
           <Link href={`/matches/${nextMatch.id}`} className="today-next-link">
+            <Crest url={nextMatch.opponent?.logoUrl ?? null} size={56} />
             <bdi className="today-next-team">
               {nextMatch.opponent ? displayTeam(nextMatch.opponent.name, language) : t("common.tbd")}
             </bdi>

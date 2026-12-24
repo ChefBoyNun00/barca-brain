@@ -9,7 +9,7 @@ import {
   upsertFixture,
   upsertTeam,
 } from "@/server/db/queries/ingest-writes";
-import { findCompetitionByName, linkExternalId, updateCupFixture } from "@/server/db/queries/live";
+import { fillTeamCrest, findCompetitionByName, linkExternalId, updateCupFixture } from "@/server/db/queries/live";
 import { findFixtureFor } from "@/server/match-room/run-match-room";
 import type { ListedBarcaMatch } from "@/server/providers/types";
 
@@ -57,6 +57,8 @@ export async function syncCups(deps: {
           externalId: match.opponent.externalId,
           internalId: fixture.opponent.id,
         });
+        // No match is shown without the club's badge: a second-tier club in the Copa gets it from here.
+        if (match.opponent.logoUrl) await fillTeamCrest(db, fixture.opponent.id, match.opponent.logoUrl);
       }
       result.linked += 1;
     };
@@ -93,7 +95,7 @@ export async function syncCups(deps: {
         await linkExternalId(db, { entityType: "competition", provider, externalId: cup.leagueId, internalId: existing });
       }
       const competitionId = existing ?? (await upsertCompetition(db, provider, competition));
-      const opponent = { ...match.opponent, shortName: null, logoUrl: null };
+      const opponent = { ...match.opponent, shortName: null };
       const opponentId =
         (await findInternalId(db, "team", provider, opponent.externalId)) ?? (await upsertTeam(db, provider, opponent));
       await upsertFixture(

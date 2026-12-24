@@ -269,6 +269,24 @@ describe("a match followed from start to finish", () => {
     expect(zaragoza).toMatchObject({ status: "finished", goalsFor: 3, goalsAgainst: 0 });
   }, 30_000);
 
+  it("gives every cup opponent its badge, now or later, and never replaces one we hold", async () => {
+    const badge = (id: string) => `https://example.com/${id}.png`;
+    const bare = await createHighlightlyProvider(feed()).listBarcaMatches(2026);
+    const withBadges = bare.map((match) => ({ ...match, opponent: { ...match.opponent, logoUrl: badge(match.opponent.externalId) } }));
+    const sync = (listed: typeof bare) => syncCups({ database, provider: "highlightly", scope, listed });
+    const badges = async () =>
+      Object.fromEntries((await getSeasonMatches(database, scope, clock)).map((match) => [match.opponent?.name, match.opponent?.logoUrl]));
+    const before = await badges();
+
+    await sync(bare);
+    expect((await badges())["Sporting Gijón"]).toBeNull();
+    await sync(withBadges);
+    const after = await badges();
+    expect(after["Sporting Gijón"]).toBe(badge("622865"));
+    expect(after["Zaragoza"]).toBe(badge("623716"));
+    expect(after["Atleti"]).toBe(before["Atleti"]);
+  }, 30_000);
+
   it("fills in a cup match already added by hand instead of making a second one", async () => {
     await pg.exec(`
       with c as (insert into competitions (name, type, country) values ('Copa del Rey', 'cup', 'Spain') returning id),

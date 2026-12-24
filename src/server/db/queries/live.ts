@@ -75,6 +75,11 @@ export async function linkExternalId(
   );
 }
 
+/** Gives a club its badge if it has none. One we already hold is never replaced. */
+export async function fillTeamCrest(db: Db, teamId: string, logoUrl: string): Promise<void> {
+  await db.query(`update teams set logo_url = $2 where id = $1 and logo_url is null`, [teamId, logoUrl]);
+}
+
 export async function findCompetitionByName(db: Db, name: string): Promise<string | null> {
   const { rows } = await db.query(`select id from competitions where name = $1 limit 1`, [name]);
   return z.array(z.object({ id: z.string() })).parse(rows)[0]?.id ?? null;

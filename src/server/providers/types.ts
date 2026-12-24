@@ -76,7 +76,7 @@ export type ListedBarcaMatch = {
   calledOff: boolean;
   leagueId: string | null;
   round: string | null;
-  opponent: { externalId: string; name: string };
+  opponent: { externalId: string; name: string; logoUrl: string | null };
   homeGoals: number | null;
   awayGoals: number | null;
 };

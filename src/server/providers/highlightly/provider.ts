@@ -51,7 +51,7 @@ export function createHighlightlyProvider(
           calledOff: phase === "called-off",
           leagueId: match.league ? String(match.league.id) : null,
           round: match.round?.trim() || null,
-          opponent: { externalId: String(opponent.id), name: opponent.name },
+          opponent: { externalId: String(opponent.id), name: opponent.name, logoUrl: opponent.logo ?? null },
           homeGoals: score?.home ?? null,
           awayGoals: score?.away ?? null,
         };
