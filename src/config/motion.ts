@@ -17,6 +17,12 @@ export const LOADER_AGAIN_MS = 700;
 /** Then the crest opens and lets the page through (.loader-curtain in premium.css). */
 export const LOADER_EXIT_MS = 600;
 
+/** The opening screen's crest waits this long at most for its pictures, then flies anyway. */
+export const INTRO_PICTURES_MS = 4000;
+
+/** The opening screen waits this long at most for a slow page, then lets go of the window. */
+export const INTRO_MAX_MS = 8000;
+
 /** Swiping sideways between the main pages on a phone (src/components/PageTransition.tsx). */
 export const SWIPE = {
   /** Finger travel before we decide it is a sideways swipe and not a scroll or a tap. */

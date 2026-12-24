@@ -3,6 +3,8 @@
 import { Suspense, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import { LOADER_AGAIN_MS, LOADER_HOLD_MS } from "@/config/motion";
 import type { TextKey } from "@/i18n/dictionary";
+import { useLanguage } from "@/i18n/language";
+import { isIntroUp } from "./IntroSplash";
 import { LoaderCurtain, placeOf, type CurtainPlace } from "./LoaderCurtain";
 import { PageLoader } from "./PageLoader";
 
@@ -36,6 +38,8 @@ export function PageLoad({ label, children }: { label?: TextKey; children: React
   const [showing, setShowing] = useState<Showing>();
   const begin = (loader: HTMLElement) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // The opening screen has its own crest over everything, and waits for the page itself.
+    if (isIntroUp()) return;
     const place = placeOf(loader);
     if (!place) return;
     const round = showing ? showing.round + 1 : 0;
@@ -53,6 +57,7 @@ export function PageLoad({ label, children }: { label?: TextKey; children: React
     <>
       <Suspense fallback={<PageLoader label={label} onShow={begin} isCovered={isCovered} />}>
         {children}
+        <ContentLanguage />
         {showing && <Arrival after={showing.until} round={showing.round} onReady={open} />}
       </Suspense>
       {isCovered && (
@@ -66,6 +71,14 @@ export function PageLoad({ label, children }: { label?: TextKey; children: React
       )}
     </>
   );
+}
+
+/**
+ * Says which language this content is in. The server sends English, and content that arrives late
+ * turns Hebrew a moment after it lands: the opening screen waits for that (IntroSplash).
+ */
+function ContentLanguage() {
+  return <span hidden data-content-lang={useLanguage()} />;
 }
 
 type ArrivalProps = { after: Promise<void>; round: number; onReady: (round: number) => void };

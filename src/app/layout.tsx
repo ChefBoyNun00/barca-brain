@@ -2,7 +2,9 @@ import { Suspense, type CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Big_Shoulders, Inter, Noto_Sans_Hebrew } from "next/font/google";
 import localFont from "next/font/local";
+import { preload } from "react-dom";
 import { SiteAnalytics } from "@/features/analytics/SiteAnalytics";
+import { CREST_PARTS } from "@/components/crest/parts";
 import { IntroSplash } from "@/components/IntroSplash";
 import { PointerTilt } from "@/components/motion/PointerTilt";
 import { LanguageReady } from "@/components/LanguageReady";
@@ -12,6 +14,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { TabTitle } from "@/components/TabTitle";
 import { TabBar } from "@/components/TabBar";
 import { INTRO_STORAGE_KEY, LANGUAGE_STORAGE_KEY } from "@/config/display";
+import { INTRO_PICTURES_MS } from "@/config/motion";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/site";
 import { FIRST_VISIT_LANGUAGE } from "@/i18n/first-visit";
 import { LANGUAGES, RTL_LANGUAGES } from "@/i18n/dictionary";
@@ -72,8 +75,15 @@ const latinFaces = {
   "--latin-display": webFontOnly(display),
 } as CSSProperties;
 
-/** Runs before the first paint. Our own constant, nothing from a visitor goes into it. */
-const INTRO_SKIP_SCRIPT = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)})||matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="seen"}}catch(e){}`;
+/** Every picture of the 3D crest: the opening screen needs them before anything else. */
+const CREST_PICTURES = CREST_PARTS.flatMap(({ face, edge }) => [face.src, edge.src]);
+
+/**
+ * Runs before the first paint. Either the intro was seen on this visit (or is not wanted), or its
+ * crest waits for its pictures and then flies: on a slow connection the parts would otherwise pop
+ * in halfway. Only our own constants, nothing from a visitor goes into it.
+ */
+const INTRO_SCRIPT = `try{var r=document.documentElement,s=null;try{s=sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)})}catch(e){}if(s||matchMedia("(prefers-reduced-motion: reduce)").matches){r.dataset.intro="seen"}else{r.dataset.intro="wait";var go=function(){r.dataset.intro="play"};setTimeout(go,${INTRO_PICTURES_MS});Promise.all(${JSON.stringify(CREST_PICTURES)}.map(function(u){var i=new Image();i.fetchPriority="high";i.src=u;return i.decode().catch(function(){})})).then(go)}}catch(e){}`;
 
 /**
  * Puts the saved language (or, on a first visit, FIRST_VISIT_LANGUAGE) on the page before it paints, so a Hebrew reader never sees the layout
@@ -106,6 +116,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  for (const picture of CREST_PICTURES) preload(picture, { as: "image", fetchPriority: "high" });
   return (
     <html
       lang="en"
@@ -115,7 +126,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         {/* Marks the intro as seen before the page paints, so it never flashes on a reload. */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_SKIP_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">

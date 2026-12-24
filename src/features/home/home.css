@@ -954,11 +954,11 @@
     animation: home-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
   }
 
-  html:not([data-intro="seen"]):has(.intro:not([data-phase="out"])) :is(.home-hero *, .home .top) {
+  html:not([data-intro="seen"]):has(.intro[data-phase="show"]) :is(.home-hero *, .home .top) {
     animation-play-state: paused;
   }
 
-  html:not([data-intro="seen"]):has(.intro:not([data-phase="out"])) .home-hero::before {
+  html:not([data-intro="seen"]):has(.intro[data-phase="show"]) .home-hero::before {
     animation-play-state: paused;
   }
 
