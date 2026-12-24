@@ -1,0 +1,302 @@
+/* The ground and the glass: one picture of garnet and blue cloth behind every page, and see-through
+   cards and bars on top of it. Colours and surfaces only: no size, spacing, type or wording is set
+   here. Loaded last in layout.tsx, so it wins; delete that import (and public/images/ground) and the
+   flat navy pages are back.
+
+   A page's own styles arrive after this file. So where one of them names the same thing, the rule here
+   starts with :root, which makes it the stronger of the two.
+
+   The cloth is already soft, so a card needs no blur of its own: it looks the same without, and a
+   blur per card drops frames on a scroll. Real blur is only where something sharp slides or sits
+   behind the glass: the header, the phone's tab bar and the first card on Home. */
+
+:root {
+  --night: #0a060d;
+  --ground: url("/images/ground/cloth-wide.webp");
+  /* How much of the cloth shows: all of it, unless the page's words stand straight on it. */
+  --ground-show: 1;
+
+  /* How solid the glass is. Everything see-through takes its strength from this one number. */
+  --glass-solid: 0.5;
+  --glass-tint: rgb(10 11 24 / var(--glass-solid));
+  --glass-sheen: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 0.17) 0%,
+    rgb(255 255 255 / 0.045) 26%,
+    rgb(255 255 255 / 0.015) 60%,
+    rgb(255 255 255 / 0.09) 100%
+  );
+  /* Light caught on the edges, and the shadow that lifts the card off the cloth. */
+  --glass-rim:
+    inset 0 1px 0 rgb(255 255 255 / 0.42), inset 1px 0 0 rgb(255 255 255 / 0.14),
+    inset -1px 0 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.16),
+    inset 0 14px 22px -16px rgb(255 255 255 / 0.3), inset 0 -16px 26px -20px rgb(255 255 255 / 0.22),
+    0 18px 36px -18px rgb(0 0 0 / 0.65);
+  --glass-blur: blur(18px) saturate(1.7);
+  --bar-blur: blur(20px) saturate(1.8);
+  /* Dark enough that the bars' small grey words stay readable with a white photo under them. */
+  --bar-fill: linear-gradient(180deg, rgb(10 10 20 / 0.74), rgb(10 10 20 / 0.68));
+  --tabbar-fill: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 40%), rgb(10 10 20 / 0.76);
+
+  /* The card colours every page already uses (overview.css), as glass. */
+  --ov-card: var(--glass-tint);
+  --ov-card-2: rgb(255 255 255 / 0.12);
+  --ov-line: rgb(255 255 255 / 0.14);
+}
+
+/* ---------- 1. The ground ---------- */
+
+/* [lang] makes it as strong as the rule in premium.css or globals.css that paints Hebrew pages. */
+html[lang] body {
+  background: none;
+}
+
+/* As tall as the window with a phone's browser bars hidden, so it never jumps when they slide away. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100lvh;
+  background: var(--ground) center / cover no-repeat;
+  opacity: var(--ground-show);
+  pointer-events: none;
+}
+
+/* Words straight on the ground, with no card under them: the cloth steps back. */
+body:has(main:is(.nf-page, .ov-plain, .story)),
+body:has(.iv-deck) {
+  --ground-show: 0.5;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --ground: url("/images/ground/cloth-tall.webp");
+  }
+
+  /* The room under the last thing on the page (controls.css). */
+  body::after {
+    background: none;
+  }
+}
+
+/* The flat navy each page painted for itself steps aside. */
+.page-enter:has(> main[data-ground="night"]),
+.ov-page,
+.ov-hero,
+.site-foot,
+:root :is(.home-hero, .nf-page, .edition-switch) {
+  background: none;
+}
+
+:root .nf-page {
+  box-shadow: none;
+}
+
+/* ---------- 2. Photos at the top of a page ----------
+   They used to end in navy. Now they fade out themselves, and the cloth takes over. */
+
+/* (::after stands outside :is(), which silently ignores pseudo-elements.) */
+:root .ov-hero::after,
+:root :is(.ov-hero-photo, .home-hero-photo, .cover-photo) {
+  mask-image: linear-gradient(180deg, #000 45%, transparent);
+}
+
+:root .ov-hero::after {
+  background: linear-gradient(180deg, rgb(4 4 8 / 0.1), rgb(4 4 8 / 0.55));
+}
+
+:root .home-hero::after {
+  background: linear-gradient(180deg, rgb(4 4 8 / 0.08), rgb(4 4 8 / 0.64) 48%, transparent);
+}
+
+/* The shirt at the far end of the photo fades to the side as before, and now downwards too. */
+:root .ov-hero::before {
+  mask-image: linear-gradient(to left, #000 35%, transparent), linear-gradient(180deg, #000 45%, transparent);
+  mask-composite: intersect;
+}
+
+[dir="rtl"] .ov-hero::before {
+  mask-image: linear-gradient(to right, #000 35%, transparent), linear-gradient(180deg, #000 45%, transparent);
+}
+
+:root .nf-lights {
+  mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
+
+/* A player's shirt on a phone: the same, in place of the navy that ran up over it. On a wide screen
+   it is a picture with its own edges. */
+@media (max-width: 899px) {
+  :root .pl-shirt {
+    mask-image: linear-gradient(180deg, #000 72%, transparent);
+  }
+
+  :root .pl-shirt::after {
+    background: none;
+  }
+}
+
+/* ---------- 3. Cards ---------- */
+
+:root
+  :is(
+    .ov-card,
+    .up-card,
+    .pl-figures div,
+    .verdict,
+    .ov-room .room-facts,
+    .ov-room .room-section
+  ) {
+  background: var(--glass-sheen), var(--glass-tint);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow: var(--glass-rim);
+}
+
+/* The next match on Home lies on the sharp stadium photo, so this one is a real lens, and darker. */
+:root .home-hero .ov-card {
+  --glass-solid: 0.64;
+  --glass-tint: rgb(10 11 24 / var(--glass-solid));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* The day's biggest story keeps the club's blue, as blue glass. */
+:root .top {
+  background: var(--glass-sheen), linear-gradient(200deg, rgb(0 77 152 / 0.62), rgb(10 40 100 / 0.6) 70%);
+  box-shadow: var(--glass-rim);
+}
+
+:root .top-photo {
+  background: rgb(4 10 30 / 0.35);
+}
+
+/* The two sides' colours on a match card, and the dark plates its words stand on. */
+:root .fx-ground {
+  background: var(--glass-sheen), var(--glass-tint);
+}
+
+:root .fx-mid {
+  background: rgb(8 9 20 / 0.55);
+}
+
+:root .home .fx-mid {
+  background: none;
+}
+
+:root :is(.up-name, .up-when) {
+  background: rgb(8 9 20 / 0.42);
+}
+
+/* ---------- 4. Bars ---------- */
+
+/* premium.css made the header solid to spare scrolling. With the cards free of blur, this one blur
+   fits: a scroll of Home still ran at 60 frames a second (24 Dec 2026, desktop Chrome at phone size).
+   It is on a layer of its own: a blur on the header itself would trap the fixed things inside it. */
+.hdr,
+.hdr[data-open] {
+  background: none;
+}
+
+.hdr:not([data-open])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--bar-fill);
+  box-shadow:
+    inset 0 -1px 0 rgb(255 255 255 / 0.2),
+    0 10px 24px -16px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: var(--bar-blur);
+  backdrop-filter: var(--bar-blur);
+}
+
+@media (max-width: 899px) {
+  .tabbar {
+    background: var(--tabbar-fill);
+    border-top-color: transparent;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+}
+
+/* ---------- 5. Insights and The club ---------- */
+
+/* The two club lights stay; the navy under them goes. */
+:root .iv-deck {
+  background:
+    radial-gradient(90% 60% at 10% 0%, color-mix(in srgb, var(--iv-us) 26%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 95% 0%, color-mix(in srgb, var(--iv-them) 14%, transparent), transparent 70%);
+}
+
+/* Small figures stand on these panels, so they are more solid than a card. */
+:root .iv {
+  --iv-glass: rgb(16 17 34 / 0.66);
+}
+
+/* A panel over the page hides what is under it. */
+:root .iv-sheet {
+  background: var(--glass-sheen), #12121f;
+}
+
+/* The club's long text runs over photos, so its night stays as a thin veil over the cloth. */
+:root .story {
+  background: rgb(4 7 26 / 0.84);
+}
+
+:root .chapter {
+  background:
+    radial-gradient(55% 45% at 85% 25%, color-mix(in oklab, var(--glow) 26%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 10% 90%, color-mix(in oklab, var(--glow) 12%, transparent), transparent 70%);
+}
+
+[dir="rtl"] .story .chapter {
+  background:
+    radial-gradient(55% 45% at 15% 25%, color-mix(in oklab, var(--glow) 26%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 90% 90%, color-mix(in oklab, var(--glow) 12%, transparent), transparent 70%);
+}
+
+/* ---------- 6. When glass is not possible, or not wanted ---------- */
+
+/* No blur: the bars and the lens are close to solid, so words never sit on a sharp picture. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --bar-fill: rgb(10 10 20 / 0.94);
+    --tabbar-fill: rgb(10 10 20 / 0.94);
+  }
+
+  :root .home-hero .ov-card {
+    --glass-solid: 0.9;
+  }
+}
+
+/* The phone's "reduce transparency" setting: solid surfaces, and only a trace of the cloth. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --ground-show: 0.35;
+    --glass-solid: 0.94;
+    --bar-fill: var(--night);
+    --tabbar-fill: var(--night);
+  }
+
+  :root .home-hero .ov-card {
+    --glass-solid: 0.94;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .hdr:not([data-open])::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tabbar {
+    background: var(--tabbar-fill);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root .iv {
+    --iv-glass: rgb(16 17 34 / 0.96);
+  }
+}
