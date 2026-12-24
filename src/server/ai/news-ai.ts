@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { HEBREW_MODEL, NEWS_MAX_OUTPUT_TOKENS, NEWS_MODEL } from "@/config/ai";
+import { HEBREW_MODEL, NEWS_MAX_OUTPUT_TOKENS, NEWS_MODEL, type PricedModel } from "@/config/ai";
 import { NEWS_CATEGORIES, NEWS_CERTAINTIES } from "@/domain/news";
 import type { NewsAi } from "@/server/news/types";
 import { TRANSLATE_NEWS_PROMPT, WRITE_BRIEFING_PROMPT } from "./prompts/news.v7";
@@ -12,6 +12,7 @@ import {
 } from "./prompts/hebrew.v6";
 import { WRITE_STORY_PROMPT } from "./prompts/stories.v5";
 import { SAME_STORIES_PROMPT } from "./prompts/topics.v2";
+import type { AddUsage } from "./usage";
 
 const TranslationsSchema = z.object({
   articles: z.array(
@@ -129,7 +130,16 @@ function requireParsed<T>(parsed: T | null, stopReason: string | null): T {
   return parsed;
 }
 
-export function createNewsAi(client: Anthropic): NewsAi {
+export function createNewsAi(client: Anthropic, addUsage?: AddUsage): NewsAi {
+  /** Counts the answer's tokens first: one that turns out unusable is paid for as well. */
+  function outputOf<T>(
+    model: PricedModel,
+    response: { parsed_output: T | null; stop_reason: string | null; usage: Anthropic.Usage },
+  ): T {
+    addUsage?.(model, response.usage);
+    return requireParsed(response.parsed_output, response.stop_reason);
+  }
+
   return {
     async translate(articles, { squad, topics }) {
       const response = await client.messages.parse({
@@ -140,7 +150,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         messages: [{ role: "user", content: JSON.stringify({ squad, topics, articles }) }],
       });
       const known = new Set(squad);
-      return requireParsed(response.parsed_output, response.stop_reason).articles.map((item) => ({
+      return outputOf(NEWS_MODEL, response).articles.map((item) => ({
         ...item,
         players: item.players.filter((name) => known.has(name)),
       }));
@@ -154,7 +164,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(SameStoriesSchema) },
         messages: [{ role: "user", content: JSON.stringify({ topics }) }],
       });
-      return requireParsed(response.parsed_output, response.stop_reason).groups;
+      return outputOf(NEWS_MODEL, response).groups;
     },
 
     async writeBriefing(stories) {
@@ -165,7 +175,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(BriefingSchema) },
         messages: [{ role: "user", content: JSON.stringify({ stories }) }],
       });
-      return requireParsed(response.parsed_output, response.stop_reason);
+      return outputOf(NEWS_MODEL, response);
     },
 
     async writeStory(topic, sources) {
@@ -176,7 +186,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(StorySchema) },
         messages: [{ role: "user", content: JSON.stringify({ topic, sources }) }],
       });
-      const story = requireParsed(response.parsed_output, response.stop_reason);
+      const story = outputOf(NEWS_MODEL, response);
       if (story.body.length === 0) throw new Error(`Empty story for ${topic}`);
       return story;
     },
@@ -190,7 +200,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         messages: [{ role: "user", content: JSON.stringify({ articles: headlines }) }],
       });
       // One bad headline should not cost the batch: drop it, and it is asked for again next run.
-      return splitGluedEt(requireParsed(response.parsed_output, response.stop_reason).articles).filter((headline) => {
+      return splitGluedEt(outputOf(HEBREW_MODEL, response).articles).filter((headline) => {
         try {
           assertCleanHebrew(headline);
           return true;
@@ -208,7 +218,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(WriteupTextSchema) },
         messages: [{ role: "user", content: JSON.stringify(story) }],
       });
-      const translated = splitGluedEt(requireParsed(response.parsed_output, response.stop_reason));
+      const translated = splitGluedEt(outputOf(HEBREW_MODEL, response));
       // The model sometimes adds a last paragraph that is only a full stop.
       const hebrew = { ...translated, body: translated.body.filter((text) => /\p{L}/u.test(text)) };
       assertCleanHebrew(hebrew);
@@ -227,7 +237,7 @@ export function createNewsAi(client: Anthropic): NewsAi {
         output_config: { effort: "low", format: zodOutputFormat(BriefingSchema) },
         messages: [{ role: "user", content: JSON.stringify(briefing) }],
       });
-      const hebrew = splitGluedEt(requireParsed(response.parsed_output, response.stop_reason));
+      const hebrew = splitGluedEt(outputOf(HEBREW_MODEL, response));
       assertCleanHebrew(hebrew);
       // Topics are keys that link bullets to stories: always the English ones, whatever came back.
       return {

@@ -31,3 +31,14 @@ export const NEWS_MAX_OUTPUT_TOKENS = 16_000;
 
 export const ASK_SEARCH_NEWS_LIMIT = 12;
 export const ASK_TOP_PLAYERS_MAX = 15;
+
+/**
+ * Dollars per million tokens, only for the cost line in the news log. Read from Claude's price page on
+ * 24 Dec 2026; update when a model above changes. Haiku costs more for prompts over 100,000 tokens,
+ * which the news never comes near.
+ */
+export const MODEL_PRICES = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+};
+export type PricedModel = keyof typeof MODEL_PRICES;

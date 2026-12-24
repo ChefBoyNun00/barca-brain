@@ -6,13 +6,15 @@ import { getEnvVars } from "@/config/env";
 import { NEWS_FEEDS } from "@/config/news";
 import { createClaudeClient, hasClaudeKey } from "@/server/ai/client";
 import { createNewsAi } from "@/server/ai/news-ai";
+import { createUsageMeter } from "@/server/ai/usage";
 import { createDatabase } from "@/server/db/client";
 import { runNews, runNewsPick, runNewsTopic } from "@/server/news/run-news";
 import { createRssProvider } from "@/server/providers/rss/provider";
 
 async function main(): Promise<void> {
   const { DATABASE_URL_INGEST } = getEnvVars(["DATABASE_URL_INGEST"]);
-  const ai = hasClaudeKey() ? createNewsAi(createClaudeClient()) : null;
+  const usage = createUsageMeter();
+  const ai = hasClaudeKey() ? createNewsAi(createClaudeClient(), usage.add) : null;
   if (!ai) console.warn("No ANTHROPIC_API_KEY: storing headlines without translating them.");
 
   const database = createDatabase(DATABASE_URL_INGEST, INGEST_POOL_SIZE);
@@ -46,6 +48,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(result, null, 2));
     if (result.status === "failed") process.exitCode = 1;
   } finally {
+    if (ai) console.log(`Claude cost of this run: ${JSON.stringify(usage.summary())}`);
     await database.close();
   }
 }
