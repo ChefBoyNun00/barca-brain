@@ -532,8 +532,10 @@ export const NEWS_KEEP_DAYS = 30;
 /**
  * The daily health check fails (and GitHub emails Daniel) when the newest article read is older
  * than this, or an article has waited this long for its translation: the timer or Claude stopped.
+ * Longer than the planned night pause (last run 23:23, first run 06:23 in Israel), or every quiet
+ * night would send a false warning.
  */
-export const NEWS_STALE_AFTER_HOURS = 6;
+export const NEWS_STALE_AFTER_HOURS = 8;
 export const NEWS_TRANSLATE_BATCH_SIZE = 15;
 // English feeds roughly double what each run reads.
 export const NEWS_TRANSLATE_PER_RUN = 90;

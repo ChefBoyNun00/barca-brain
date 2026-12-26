@@ -1,7 +1,8 @@
 name: News
 
 on:
-  # The database's own timer (migration news_timer) starts this every hour. Reading the feeds is
+  # The database's own timer (migrations news_timer and news_night_pause) starts this every
+  # hour, except from midnight to 06:00 in Israel. Reading the feeds is
   # free; each run then translates a few headlines and writes at most one story, up to
   # NEWS_STORIES_PER_DAY, so the Claude credit it uses stays small.
   # On the phone: GitHub app -> this repo -> Actions -> News -> Run workflow -> leave the topic empty and tap Run.

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getNewsFreshness } from "@/server/db/queries/news";
+import { NEWS_STALE_AFTER_HOURS } from "@/config/news";
 import { newsProblems } from "@/server/news/health";
 import { createEmptyDatabase } from "./helpers/ingested-database";
 
@@ -10,6 +11,14 @@ describe("spotting stale news", () => {
   it("finds nothing wrong when articles keep arriving and getting translated", () => {
     expect(newsProblems({ newestFetchedAt: hoursBefore(1), oldestWaitingAt: hoursBefore(0.5) }, now, 6)).toEqual([]);
     expect(newsProblems({ newestFetchedAt: hoursBefore(1), oldestWaitingAt: null }, now, 6)).toEqual([]);
+  });
+
+  it("stays quiet through the planned night pause, but not through a missed morning", () => {
+    // Last run 23:23, first run 06:23: seven hours without a new article is normal.
+    const quietFor = (hours: number) =>
+      newsProblems({ newestFetchedAt: hoursBefore(hours), oldestWaitingAt: null }, now, NEWS_STALE_AFTER_HOURS);
+    expect(quietFor(7)).toEqual([]);
+    expect(quietFor(9)).toHaveLength(1);
   });
 
   it("says the job stopped when no article was read for hours", () => {
