@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageLoad } from "@/components/PageLoad";
 import { SiteNav } from "@/components/SiteNav";
+import { OUTLET_PHOTOS_SHOWN } from "@/config/news";
 import { CONTACT_EMAIL } from "@/config/site";
 import { T } from "@/i18n/language";
 import { CreditsList } from "@/features/credits/CreditsList";
@@ -60,6 +61,12 @@ export default function CreditsPage() {
         </h2>
         <p className="max-w-2xl">
           <T k="credits.photosNote" />
+          {OUTLET_PHOTOS_SHOWN && (
+            <>
+              {" "}
+              <T k="credits.outletPhotos" />
+            </>
+          )}
         </p>
         <PageLoad label="loading.credits">
           <CreditsList />

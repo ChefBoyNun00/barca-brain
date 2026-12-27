@@ -7,6 +7,7 @@ import { useLanguage, useServerWords } from "@/i18n/language";
 import { isIntroUp } from "./IntroSplash";
 import { LoaderCurtain, placeOf, type CurtainPlace } from "./LoaderCurtain";
 import { PageLoader } from "./PageLoader";
+import { prefersCalm } from "@/components/motion/calm";
 
 /**
  * The clock starts when the loading screen is really drawn: a busy page can take a while to get
@@ -37,7 +38,7 @@ export function PageLoad({ label, children }: { label?: TextKey; children: React
   // Set once the loading screen is up.
   const [showing, setShowing] = useState<Showing>();
   const begin = (loader: HTMLElement) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersCalm()) return;
     // The opening screen has its own crest over everything, and waits for the page itself.
     if (isIntroUp()) return;
     const place = placeOf(loader);

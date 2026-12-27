@@ -7,6 +7,7 @@
 // site earns money.
 
 import type { Language } from "@/i18n/dictionary";
+import { OUTLET_PHOTOS_SHOWN } from "./news";
 
 /** One piece of text in every language the app speaks. */
 export type Words = Record<Language, string>;
@@ -27,7 +28,7 @@ export type LegalPageText = {
 };
 
 /** When these pages were last checked against the app. Change it whenever a page changes. */
-export const LEGAL_UPDATED: Words = { en: "24 December 2026", he: "24 בדצמבר 2026" };
+export const LEGAL_UPDATED: Words = { en: "27 December 2026", he: "27 בדצמבר 2026" };
 
 export const PRIVACY: LegalPageText = {
   title: { en: "Privacy", he: "פרטיות" },
@@ -40,8 +41,8 @@ export const PRIVACY: LegalPageText = {
       heading: { en: "What we don't collect", he: "מה אנחנו לא אוספים" },
       paragraphs: [
         {
-          en: "We never ask for your name, email or phone number. There are no accounts, no advertising and no tracking cookies, and we don't sell or share anything about you.",
-          he: "אנחנו לא מבקשים שם, מייל או מספר טלפון. אין חשבונות, אין פרסומות ואין עוגיות מעקב, ואנחנו לא מוכרים ולא מעבירים שום מידע עליכם.",
+          en: "We never ask for your name, email or phone number. There are no accounts, no advertising and no cookies, and we never sell anything about you. You don't have to give us anything to use the site.",
+          he: "אנחנו לא מבקשים שם, מייל או מספר טלפון. אין חשבונות, אין פרסומות ואין עוגיות, ואנחנו אף פעם לא מוכרים מידע עליכם. אתם לא חייבים למסור לנו שום דבר כדי להשתמש באתר.",
         },
       ],
     },
@@ -56,10 +57,15 @@ export const PRIVACY: LegalPageText = {
       items: [
         { en: "the language you read the site in", he: "השפה שבה אתם קוראים את האתר" },
         {
-          en: "when you last opened the news, so new stories can be marked",
-          he: "מתי פתחתם לאחרונה את עמוד החדשות, כדי לסמן מה חדש",
+          en: "when you last opened the news, so new stories can be marked, only if you said yes",
+          he: "מתי פתחתם לאחרונה את עמוד החדשות, כדי לסמן מה חדש, רק אם הסכמתם",
         },
         { en: "the end-of-season picks you made", he: "הניחושים שלכם לסוף העונה" },
+        { en: "your display options, such as text size", he: "אפשרויות התצוגה שבחרתם, כמו גודל הטקסט" },
+        {
+          en: "your privacy choices and when you made them; after six months we ask again",
+          he: "בחירות הפרטיות שלכם ומתי בחרתם; אחרי חצי שנה נשאל שוב",
+        },
         {
           en: "whether you've seen the opening animation, until you close the tab",
           he: "אם כבר ראיתם את אנימציית הפתיחה, עד שתסגרו את הלשונית",
@@ -67,11 +73,24 @@ export const PRIVACY: LegalPageText = {
       ],
     },
     {
-      heading: { en: "Counting visits", he: "ספירת ביקורים" },
+      heading: { en: "Match alerts, if you turn them on", he: "תזכורות משחקים, אם הדלקתם אותן" },
       paragraphs: [
         {
-          en: "We count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies and keeps nothing that identifies you. Anything typed into a web address is removed before a visit is counted.",
-          he: "אנחנו סופרים אילו דפים נקראים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. הכלי לא משתמש בעוגיות ולא שומר שום דבר שמזהה אתכם. כל מה שהוקלד בכתובת הדף נמחק לפני שהביקור נספר.",
+          en: "To send you a reminder we save the alert address your browser gives us, the keys that encrypt the message, your language and the date. The address points to one browser, so it counts as personal information, but it doesn't tell us who you are. We use it only for the alerts you asked for.",
+          he: "כדי לשלוח לכם תזכורת אנחנו שומרים את כתובת ההתראות שהדפדפן נותן לנו, את המפתחות שמצפינים את ההודעה, את השפה שלכם ואת התאריך. הכתובת מצביעה על דפדפן מסוים, ולכן היא נחשבת מידע אישי, אבל היא לא מגלה לנו מי אתם. אנחנו משתמשים בה רק לתזכורות שביקשתם.",
+        },
+        {
+          en: "It is deleted when you turn alerts off, or when your browser's alert service tells us the address no longer works. The messages travel through that service, which belongs to your browser's maker, such as Google, Apple or Mozilla.",
+          he: "היא נמחקת כשאתם מכבים את התזכורות, או כששירות ההתראות של הדפדפן מודיע לנו שהכתובת כבר לא פעילה. ההודעות עוברות דרך השירות הזה, ששייך ליצרנית הדפדפן, כמו גוגל, אפל או מוזילה.",
+        },
+      ],
+    },
+    {
+      heading: { en: "Counting visits, only with your yes", he: "ספירת ביקורים, רק בהסכמתכם" },
+      paragraphs: [
+        {
+          en: "If you allow it, we count which pages are visited with Vercel Web Analytics, so we know what to improve. It uses no cookies. It records the page, the site you came from, your country or area, and your type of device and browser. To avoid counting you twice, Vercel makes a code from your visit and discards it within a day. Anything typed into a web address is removed first. If you say no, the counting script is never loaded.",
+          he: "אם תסכימו, נספור אילו דפים נקראים בעזרת Vercel Web Analytics, כדי לדעת מה לשפר. אין בזה עוגיות. נרשמים הדף, האתר שממנו הגעתם, המדינה או האזור שלכם וסוג המכשיר והדפדפן. כדי לא לספור אתכם פעמיים, Vercel יוצרת קוד מתוך הביקור ומוחקת אותו בתוך יממה. כל מה שהוקלד בכתובת הדף נמחק קודם. אם תסרבו, כלי הספירה לא נטען בכלל.",
         },
       ],
     },
@@ -79,8 +98,8 @@ export const PRIVACY: LegalPageText = {
       heading: { en: "Who runs the site for us", he: "מי מפעיל את האתר עבורנו" },
       paragraphs: [
         {
-          en: "The site is hosted by Vercel, and its football data and news are stored with Supabase. Like every web host, Vercel's servers see your internet (IP) address and keep short technical logs to run the site safely. Supabase holds only football data and news, nothing about visitors.",
-          he: "האתר מתארח אצל Vercel, ונתוני הכדורגל והחדשות שלו שמורים אצל Supabase. כמו כל שירות אחסון, השרתים של Vercel רואים את כתובת האינטרנט (IP) שלכם ושומרים יומני מערכת קצרים כדי להפעיל את האתר בבטחה. ב־Supabase שמורים רק נתוני כדורגל וחדשות, בלי שום מידע על המבקרים.",
+          en: "The site is hosted by Vercel. Its football data, news and match-alert addresses are stored with Supabase. Like every web host, Vercel's servers see your internet (IP) address and keep short technical logs to run the site safely. Both companies are American and may handle this information outside Israel and the European Union.",
+          he: "האתר מתארח אצל Vercel. נתוני הכדורגל, החדשות וכתובות ההתראות שמורים אצל Supabase. כמו כל שירות אחסון, השרתים של Vercel רואים את כתובת האינטרנט (IP) שלכם ושומרים יומני מערכת קצרים כדי להפעיל את האתר בבטחה. שתי החברות אמריקאיות, וייתכן שהן יטפלו במידע הזה מחוץ לישראל ולאיחוד האירופי.",
         },
       ],
     },
@@ -88,17 +107,29 @@ export const PRIVACY: LegalPageText = {
       heading: { en: "Pictures from other sites", he: "תמונות מאתרים אחרים" },
       paragraphs: [
         {
-          en: "News photos load straight from the outlet that published them, crests from football-data.org, and some photos from Wikimedia. Like any site, they see your internet address when your browser loads them. For news photos, your browser is told not to say which page you were on. Links to other sites follow those sites' own privacy rules.",
-          he: "תמונות החדשות נטענות ישירות מכלי התקשורת שפרסם אותן, הסמלים מ־football-data.org וחלק מהתמונות מ־Wikimedia. כמו כל אתר, הם רואים את כתובת האינטרנט שלכם כשהדפדפן טוען אותן. בתמונות החדשות הדפדפן מקבל הוראה לא לציין מאיזה דף הגעתם. קישורים לאתרים אחרים כפופים לכללי הפרטיות של אותם אתרים.",
+          en: "Crests load from football-data.org, and some photos from Wikimedia. Like any site, they see your internet address when your browser loads them. Links to other sites follow those sites' own privacy rules.",
+          he: "הסמלים נטענים מ־football-data.org וחלק מהתמונות מ־Wikimedia. כמו כל אתר, הם רואים את כתובת האינטרנט שלכם כשהדפדפן טוען אותם. קישורים לאתרים אחרים כפופים לכללי הפרטיות של אותם אתרים.",
         },
+        ...(OUTLET_PHOTOS_SHOWN
+          ? [
+              {
+                en: "News photos load straight from the outlet that published them, which then sees your internet address too. Your browser is told not to say which page you were on.",
+                he: "תמונות החדשות נטענות ישירות מכלי התקשורת שפרסם אותן, וגם הוא רואה אז את כתובת האינטרנט שלכם. הדפדפן מקבל הוראה לא לציין מאיזה דף הגעתם.",
+              },
+            ]
+          : []),
       ],
     },
     {
       heading: { en: "Your rights", he: "הזכויות שלכם" },
       paragraphs: [
         {
-          en: "Under Israel's Privacy Protection Law, and the GDPR for visitors in the European Union, you can ask what we hold about you, and ask us to correct or delete it. We keep nothing that identifies you, so there is usually nothing to hand over, but write to us and we'll answer.",
-          he: "לפי חוק הגנת הפרטיות בישראל, ולפי ה־GDPR למבקרים מהאיחוד האירופי, אתם יכולים לשאול איזה מידע יש לנו עליכם, ולבקש לתקן או למחוק אותו. אנחנו לא שומרים שום דבר שמזהה אתכם, כך שבדרך כלל אין מה למסור, אבל כתבו לנו ונענה.",
+          en: "Under Israel's Privacy Protection Law, and the GDPR for visitors in the European Union, you can ask what we hold about you, and ask us to correct or delete it. You can also take back a yes at any time. The switches and the delete button at the foot of this page do both the deleting and the taking back, without asking anyone.",
+          he: "לפי חוק הגנת הפרטיות בישראל, ולפי ה־GDPR למבקרים מהאיחוד האירופי, אתם יכולים לשאול איזה מידע יש לנו עליכם, ולבקש לתקן או למחוק אותו. אתם גם יכולים לחזור בכם מהסכמה בכל רגע. את המחיקה ואת ביטול ההסכמה אפשר לעשות לבד, בכפתור ובמתגים שבתחתית הדף הזה.",
+        },
+        {
+          en: "If you think we handled your information wrongly, you can complain to the Privacy Protection Authority in Israel, or to the data protection authority of your country in the European Union.",
+          he: "אם לדעתכם טיפלנו במידע שלכם שלא כדין, אתם יכולים להתלונן ברשות להגנת הפרטיות בישראל, או ברשות להגנת מידע במדינה שלכם באיחוד האירופי.",
         },
       ],
     },
@@ -153,9 +184,26 @@ export const TERMS: LegalPageText = {
       heading: { en: "Other people's work", he: "יצירות של אחרים" },
       paragraphs: [
         {
-          en: "Headlines and news photos belong to the outlets that published them, and every story links to its source. Photos from Wikimedia keep their own licences, listed on the Credits page. If you own something shown here and want it removed or corrected, email us and we'll act quickly.",
-          he: "הכותרות ותמונות החדשות שייכות לכלי התקשורת שפרסמו אותן, וכל ידיעה מקשרת למקור שלה. תמונות מ־Wikimedia נשארות תחת הרישיונות שלהן, שמפורטים בדף הקרדיטים. אם משהו שמוצג כאן שייך לכם ואתם רוצים שנסיר או נתקן אותו, כתבו לנו ונטפל בזה מהר.",
+          en: `${OUTLET_PHOTOS_SHOWN ? "Headlines and news photos" : "The original reports and their headlines"} belong to the outlets that published them, and every story links to its sources. Photos from Wikimedia keep their own licences, listed on the Credits page.`,
+          he: `${OUTLET_PHOTOS_SHOWN ? "הכותרות ותמונות החדשות שייכות לכלי התקשורת שפרסמו אותן" : "הדיווחים המקוריים והכותרות שלהם שייכים לכלי התקשורת שפרסמו אותם"}, וכל ידיעה מקשרת למקורות שלה. תמונות מ־Wikimedia נשארות תחת הרישיונות שלהן, שמפורטים בדף הקרדיטים.`,
         },
+      ],
+    },
+    {
+      heading: { en: "Taking something down", he: "הסרת תוכן" },
+      paragraphs: [
+        {
+          en: "If something here belongs to you, or says something wrong or hurtful about you, write to us. We check every request, and take the item down while we check when the claim looks serious. Please include:",
+          he: "אם משהו כאן שייך לכם, או אומר עליכם דבר שגוי או פוגע, כתבו לנו. אנחנו בודקים כל פנייה, וכשהטענה נראית רצינית נסיר את התוכן כבר בזמן הבדיקה. צרפו בבקשה:",
+        },
+      ],
+      items: [
+        { en: "the address of the page and what on it is the problem", he: "את כתובת הדף ומה בו הבעיה" },
+        {
+          en: "why it is yours, or what is wrong in it",
+          he: "למה התוכן שייך לכם, או מה לא נכון בו",
+        },
+        { en: "how to reach you with an answer", he: "איך להחזיר לכם תשובה" },
       ],
     },
     {
@@ -171,8 +219,8 @@ export const TERMS: LegalPageText = {
       heading: { en: "Responsibility", he: "אחריות" },
       paragraphs: [
         {
-          en: "As far as the law allows, we are not responsible for any loss caused by using the site or relying on it.",
-          he: "ככל שהחוק מתיר, איננו אחראים לשום נזק שנגרם משימוש באתר או מהסתמכות עליו.",
+          en: "As far as the law allows, we are not responsible for any loss caused by using the site or relying on it. Nothing here takes away rights the law gives you and that cannot be waived.",
+          he: "ככל שהחוק מתיר, איננו אחראים לשום נזק שנגרם משימוש באתר או מהסתמכות עליו. שום דבר כאן לא גורע מזכויות שהחוק נותן לכם ושאי אפשר לוותר עליהן.",
         },
       ],
     },
@@ -203,8 +251,8 @@ export const ACCESSIBILITY: LegalPageText = {
       heading: { en: "Our target", he: "היעד שלנו" },
       paragraphs: [
         {
-          en: "We aim to meet Israeli Standard 5568, which is based on the Web Content Accessibility Guidelines (WCAG) 2.0 at level AA. The site was built with these rules in mind, but it has not had a formal accessibility audit yet, so some parts may fall short.",
-          he: "אנחנו שואפים לעמוד בתקן הישראלי 5568, המבוסס על הנחיות הנגישות לתוכן באינטרנט (WCAG) 2.0 ברמה AA. האתר נבנה לפי הכללים האלה, אבל עדיין לא עבר בדיקת נגישות רשמית, ולכן ייתכן שחלקים ממנו אינם עומדים בהם במלואם.",
+          en: "We aim to meet Israeli Standard 5568, which is based on the Web Content Accessibility Guidelines (WCAG) 2.0 at level AA. The site was built with these rules in mind, and an automated check runs clean on its main pages, but it has not had a formal accessibility audit yet, so some parts may fall short.",
+          he: "אנחנו שואפים לעמוד בתקן הישראלי 5568, המבוסס על הנחיות הנגישות לתוכן באינטרנט (WCAG) 2.0 ברמה AA. האתר נבנה לפי הכללים האלה, ובדיקה אוטומטית של הדפים הראשיים לא מצאה בהם הפרות של התקן, אבל האתר עדיין לא עבר בדיקת נגישות רשמית, ולכן ייתכן שחלקים ממנו אינם עומדים בהם במלואם.",
         },
       ],
     },
@@ -225,8 +273,12 @@ export const ACCESSIBILITY: LegalPageText = {
           he: "הכפתורים והקישורים גדולים מספיק ללחיצה בטלפון.",
         },
         {
-          en: "Animation is switched off when your device asks for reduced motion.",
-          he: "האנימציות כבויות כשהמכשיר שלכם מוגדר להפחתת תנועה.",
+          en: "Display options at the top of this page make the text larger, the contrast stronger and the spacing wider, underline links and stop motion. A link to them is at the foot of every page.",
+          he: "אפשרויות התצוגה שבראש הדף הזה מגדילות את הטקסט, מחזקות את הניגודיות, מרחיבות את הרווחים, מוסיפות קו תחתון לקישורים ועוצרות תנועה. קישור אליהן נמצא בתחתית כל דף.",
+        },
+        {
+          en: "Animation is also switched off when your device asks for reduced motion.",
+          he: "האנימציות כבויות גם כשהמכשיר שלכם מוגדר להפחתת תנועה.",
         },
         {
           en: "Headings, labels and descriptions are written for screen readers, and purely decorative pictures are hidden from them.",
@@ -243,8 +295,8 @@ export const ACCESSIBILITY: LegalPageText = {
       paragraphs: [],
       items: [
         {
-          en: "News photos come from the outlets' own feeds without descriptions, so screen readers skip them. The headline beside each photo carries the story.",
-          he: "תמונות החדשות מגיעות מכלי התקשורת בלי תיאור, ולכן קוראי מסך מדלגים עליהן. הכותרת שליד כל תמונה מספרת את הידיעה.",
+          en: "At the largest text size, a few short labels, such as team names on the Insights page, are cut off on a phone.",
+          he: "בגודל הטקסט הגדול ביותר, כמה תוויות קצרות, כמו שמות קבוצות בדף התובנות, נחתכות בטלפון.",
         },
         {
           en: "Some charts and animated graphics may be hard to follow with a screen reader.",

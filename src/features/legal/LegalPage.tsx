@@ -1,12 +1,13 @@
 "use client";
 
 import { LEGAL_UPDATED, type LegalPageText } from "@/config/legal";
-import { CONTACT_EMAIL } from "@/config/site";
+import { CONTACT_EMAIL, OPERATOR_NAME } from "@/config/site";
 import { useLanguage, useT } from "@/i18n/language";
 
 /**
  * One small-print page (privacy, terms, accessibility) in the visitor's language. The words live
- * in src/config/legal.ts. The contact line stays hidden until CONTACT_EMAIL is filled in.
+ * in src/config/legal.ts. The operator and contact lines stay hidden
+ * until OPERATOR_NAME and CONTACT_EMAIL are filled in.
  */
 export function LegalPage({ text }: { text: LegalPageText }) {
   const language = useLanguage();
@@ -35,6 +36,11 @@ export function LegalPage({ text }: { text: LegalPageText }) {
         </section>
       ))}
 
+      {OPERATOR_NAME && (
+        <p className="legal-contact">
+          {t("legal.operator")} <bdi>{OPERATOR_NAME}</bdi>
+        </p>
+      )}
       {CONTACT_EMAIL && (
         <p className="legal-contact">
           {text.contact[language]}{" "}

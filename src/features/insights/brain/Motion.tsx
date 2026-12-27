@@ -6,9 +6,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/i18n/language";
+import { prefersCalm } from "@/components/motion/calm";
 
-const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Countdown ---------- */
 
@@ -97,7 +96,7 @@ export function CountUp({ text, durationMs = 1100 }: { text: string; durationMs?
   const [shown, setShown] = useState(text);
   useEffect(() => {
     const el = ref.current;
-    if (!el || reducedMotion() || !("IntersectionObserver" in window)) return;
+    if (!el || prefersCalm() || !("IntersectionObserver" in window)) return;
     const box = el.getBoundingClientRect();
     if (box.top < window.innerHeight && box.bottom > 0) return;
     let frame = 0;

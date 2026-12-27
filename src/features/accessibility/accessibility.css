@@ -1,0 +1,166 @@
+/* What each display option on /accessibility changes. Text size needs no rule: the page is sized in
+   rem, so the root font size carries it. Imported last in layout.tsx, so these win. */
+
+/* ---------- Stronger contrast: black ground, solid text, visible edges ---------- */
+
+html[data-contrast] {
+  --night: #000000;
+  --night-2: #000000;
+  --barca-navy: #000000;
+  --ivory: #ffffff;
+  --on-dark-muted: #ffffff;
+  --gold-soft: var(--barca-gold);
+  --ov-card: #000000;
+  --ov-card-2: #0b0b0b;
+  --ov-line: rgb(255 255 255 / 0.65);
+  --ov-text: #ffffff;
+  --ov-muted: #ffffff;
+}
+
+html[data-contrast] :is(.nf-page, .story, .ov-plain) {
+  --text-secondary: #ffffff;
+  --nf-ink: #ffffff;
+  --nf-muted: #ffffff;
+  --nf-faint: #ffffff;
+  --st-muted: #ffffff;
+}
+
+html[data-contrast] :is(.edition-tab, .menu-motto, .legal-updated) {
+  color: #ffffff !important;
+  opacity: 1;
+}
+
+html[data-contrast] :is(.ov-card, .fm-card, .consent, .ov-btn) {
+  border: 1px solid #ffffff;
+}
+
+/* ---------- Stop motion: everything lands on its last frame at once ---------- */
+
+html[data-calm] *,
+html[data-calm] *::before,
+html[data-calm] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  animation-timeline: auto !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
+/* These follow the scroll and end somewhere else, so they must not start at all. */
+html[data-calm]
+  :is(.home-hero-photo, .cover-photo, .cover-inner, .chapter-numeral, .cm-photo img, .story-art-photo img, .backdrop img, .top .rd-photo img) {
+  animation: none !important;
+}
+
+html[data-calm] :is(.story-progress, .ns-progress) {
+  display: none;
+}
+
+/* ---------- Underline links ---------- */
+
+html[data-underline] :is(main, footer, .menu, .consent) a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- More space: the distances WCAG 1.4.12 names. Hebrew letters too. ---------- */
+
+html[data-spacing] body :is(p, li, dd, dt, figcaption, label, td, th, a, button, h1, h2, h3, h4) {
+  line-height: 1.6 !important;
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.16em !important;
+}
+
+html[data-spacing] body :is(h1, h2, h3, h4) {
+  line-height: 1.35 !important;
+}
+
+/* ---------- Large text: rows that were cut to fit a phone may wrap or stack ---------- */
+
+html[data-large] :is(.ov-card, .ov-page-body > *) {
+  min-width: 0;
+}
+
+html[data-large] .tp {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-large] :is(.ov-head, .fm-race-points, .st-top) {
+  flex-wrap: wrap;
+}
+
+html[data-large] .ov-aside {
+  margin-inline-start: 0;
+  white-space: normal;
+}
+
+@media (max-width: 639px) {
+  /* The two clubs one under the other, with the score between them. */
+  html[data-large] .fx {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  html[data-large] .fx-mid {
+    align-self: center;
+  }
+
+  html[data-large] .st-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-large] .st-record {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  html[data-large] .ov-page .ov-actions {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+/* ---------- The panel itself ---------- */
+
+.display-panel {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  max-width: 65ch;
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+}
+
+.display-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.display-sizes legend {
+  color: var(--ov-text);
+  font-weight: 700;
+}
+
+.display-sizes label,
+.display-switch {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--ov-text);
+}
+
+.display-panel input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--barca-gold);
+}
+
+.display-panel :is(input, button):focus-visible {
+  outline: 3px solid var(--barca-gold);
+  outline-offset: 2px;
+}

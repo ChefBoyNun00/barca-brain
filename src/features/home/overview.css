@@ -343,6 +343,11 @@
   text-align: center;
 }
 
+.ov-alerts-note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .ov-btn:hover {
   background: rgb(255 255 255 / 0.13);
 }
@@ -602,6 +607,14 @@
   color: var(--night);
   background: var(--ov-text);
   border-color: var(--ov-text);
+}
+
+/* "Summarised by AI", wherever a reader first meets text a machine wrote. */
+.ai-label {
+  margin-block: 0.5rem;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 /* Pages with no header photo (credits, privacy, terms, accessibility, the ending): the same night,

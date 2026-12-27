@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useScene } from "./stage-context";
+import { prefersCalm } from "@/components/motion/calm";
 
 const NUMBER = /\d+(?:\.\d+)?/;
 
@@ -17,7 +18,7 @@ export function SceneCount({ text, durationMs = 1300 }: { text: string; duration
   const { on } = useScene();
   const [shown, setShown] = useState<string | null>(null);
   useEffect(() => {
-    if (!on || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!on || prefersCalm()) return;
     let frame = 0;
     const start = performance.now();
     const step = (time: number) => {

@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useLanguage, useT } from "@/i18n/language";
+import { ALERTS_ENDPOINT, turnOffAlerts } from "./browser-alerts";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-const ENDPOINT = "/api/push/subscribe";
 
 type State = "checking" | "off" | "on" | "busy" | "denied" | "ios" | "unsupported" | "error";
 
@@ -70,7 +71,7 @@ export function AlertsButton() {
         (await registration.pushManager.getSubscription()) ??
         (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_KEY ?? "") }));
       const json = subscription.toJSON();
-      const response = await fetch(ENDPOINT, {
+      const response = await fetch(ALERTS_ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys, language }),
@@ -88,16 +89,7 @@ export function AlertsButton() {
   async function turnOff() {
     setState("busy");
     try {
-      const registration = await navigator.serviceWorker.getRegistration("/sw.js");
-      const subscription = await registration?.pushManager.getSubscription();
-      if (subscription) {
-        await fetch(ENDPOINT, {
-          method: "DELETE",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ endpoint: subscription.endpoint }),
-        });
-        await subscription.unsubscribe();
-      }
+      await turnOffAlerts();
       setState("off");
     } catch {
       setState("error");
@@ -129,6 +121,12 @@ export function AlertsButton() {
       <p className="ov-alerts-note" role={state === "error" ? "alert" : undefined}>
         {message}
       </p>
+      {/* Said where it is collected, not only on /privacy. */}
+      {state === "off" || state === "on" ? (
+        <p className="ov-alerts-note">
+          {t("alerts.privacy")} <Link href="/privacy">{t("footer.privacy")}</Link>
+        </p>
+      ) : null}
     </div>
   );
 }

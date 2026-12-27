@@ -1,10 +1,12 @@
 "use client";
 
 // What is new since this reader was last here. The browser keeps two times and nothing else:
-// when this visit's "new" starts counting from, and when the reader was last seen.
+// when this visit's "new" starts counting from, and when the reader was last seen. It does so only
+// for readers who said yes to it (src/config/privacy.ts); a no removes what was kept.
 
 import { useEffect, useSyncExternalStore } from "react";
 import { NEWS_VISIT_GAP_MINUTES, NEWS_VISIT_STORAGE_KEY } from "@/config/news";
+import { isAllowed, useAllowed } from "../privacy/consent";
 
 const MINUTE_MS = 60_000;
 
@@ -21,6 +23,7 @@ export function newSince(saved: string | null, now: number): number | null {
 let since: number | null | undefined;
 
 function read(): number | null {
+  if (!isAllowed("memory")) return null;
   if (since !== undefined) return since;
   try {
     since = newSince(window.localStorage.getItem(NEWS_VISIT_STORAGE_KEY), Date.now());
@@ -38,11 +41,17 @@ export const useNewSince = () => useSyncExternalStore(never, read, () => null);
 /** Writes this visit down, once the news has actually been shown. */
 export function useRememberVisit() {
   const from = useNewSince();
+  const allowed = useAllowed("memory");
   useEffect(() => {
     try {
+      // Asked again here: while the page wakes up, "allowed" is still the server's no.
+      if (!isAllowed("memory")) {
+        window.localStorage.removeItem(NEWS_VISIT_STORAGE_KEY);
+        return;
+      }
       window.localStorage.setItem(NEWS_VISIT_STORAGE_KEY, `${from ?? 0},${Date.now()}`);
     } catch {
       // Without storage nothing is marked as new next time.
     }
-  }, [from]);
+  }, [from, allowed]);
 }

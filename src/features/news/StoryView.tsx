@@ -38,6 +38,12 @@ export function StoryView({ story, related, now }: Omit<StoryViewProps, "table">
             <StoryStandfirst story={story} />
           </p>
         )}
+        {/* The EU's AI Act wants this said where the reader first meets the text, not only at its end. */}
+        {writeup && (
+          <p className="ai-label">
+            <T k="news.aiLabel" />
+          </p>
+        )}
         <div className="ar-facts">
           <StoryFacts story={story} now={now} />
           {topicOf(story) === "transfers" && <CertaintyMeter step={meterStepOf(story)} />}

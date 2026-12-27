@@ -10,7 +10,7 @@ import { REPLAY_STEP_MS } from "@/config/display";
 import type { SeasonMatch } from "@/domain/home";
 import { MatchRow } from "../matches/MatchRow";
 import { SEASON_FILTERS } from "./season-filters";
-import { prefersReducedMotion, useSeasonSelection } from "./season-selection";
+import { useSeasonSelection } from "./season-selection";
 import {
   SEASON_SECTION_ID,
   describeMatch,
@@ -18,6 +18,7 @@ import {
   summariseSeason,
 } from "./season-story";
 import { stripeAt } from "./stripe-at";
+import { prefersCalm } from "@/components/motion/calm";
 
 type StripeProps = {
   match: SeasonMatch;
@@ -123,7 +124,7 @@ export function WovenSeason({ matches, lastPlayedIndex, nextIndex }: WovenSeason
   const toggleReplay = () => {
     if (isReplaying) {
       setIsReplaying(false);
-    } else if (prefersReducedMotion() || lastPlayedIndex <= 0) {
+    } else if (prefersCalm() || lastPlayedIndex <= 0) {
       select(Math.max(lastPlayedIndex, 0));
     } else {
       setFilterId("all");

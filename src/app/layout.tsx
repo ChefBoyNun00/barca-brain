@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { Big_Shoulders, Inter, Noto_Sans_Hebrew } from "next/font/google";
 import localFont from "next/font/local";
 import { preload } from "react-dom";
+import { DISPLAY_SCRIPT } from "@/features/accessibility/display";
 import { SiteAnalytics } from "@/features/analytics/SiteAnalytics";
+import { ConsentBanner } from "@/features/privacy/ConsentBanner";
 import { CREST_PARTS } from "@/components/crest/parts";
 import { IntroSplash } from "@/components/IntroSplash";
 import { PointerTilt } from "@/components/motion/PointerTilt";
@@ -25,6 +27,8 @@ import "./premium.css";
 import "@/features/home/overview.css";
 // Buttons, press feedback and the phone's tab bar, the same on every page. Delete to undo the look.
 import "./controls.css";
+// The visitor's own display options. After everything else, so they win.
+import "@/features/accessibility/accessibility.css";
 
 // The whole app uses one pair: the display face for headlines and big numbers, and Inter for
 // everything you read. Every page takes them from --font-display and --font-inter.
@@ -83,7 +87,7 @@ const CREST_PICTURES = CREST_PARTS.flatMap(({ face, edge }) => [face.src, edge.s
  * crest waits for its pictures and then flies: on a slow connection the parts would otherwise pop
  * in halfway. Only our own constants, nothing from a visitor goes into it.
  */
-const INTRO_SCRIPT = `try{var r=document.documentElement,s=null;try{s=sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)})}catch(e){}if(s||matchMedia("(prefers-reduced-motion: reduce)").matches){r.dataset.intro="seen"}else{r.dataset.intro="wait";var go=function(){r.dataset.intro="play"};setTimeout(go,${INTRO_PICTURES_MS});Promise.all(${JSON.stringify(CREST_PICTURES)}.map(function(u){var i=new Image();i.fetchPriority="high";i.src=u;return i.decode().catch(function(){})})).then(go)}}catch(e){}`;
+const INTRO_SCRIPT = `try{var r=document.documentElement,s=null;try{s=sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)})}catch(e){}if(s||r.hasAttribute("data-calm")||matchMedia("(prefers-reduced-motion: reduce)").matches){r.dataset.intro="seen"}else{r.dataset.intro="wait";var go=function(){r.dataset.intro="play"};setTimeout(go,${INTRO_PICTURES_MS});Promise.all(${JSON.stringify(CREST_PICTURES)}.map(function(u){var i=new Image();i.fetchPriority="high";i.src=u;return i.decode().catch(function(){})})).then(go)}}catch(e){}`;
 
 /**
  * Puts the saved language (or, on a first visit, FIRST_VISIT_LANGUAGE) on the page before it paints, so a Hebrew reader never sees the layout
@@ -127,6 +131,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
+        {/* First: the intro below asks it whether motion is wanted. */}
+        <script dangerouslySetInnerHTML={{ __html: DISPLAY_SCRIPT }} />
         {/* Marks the intro as seen before the page paints, so it never flashes on a reload. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_SCRIPT }} />
@@ -145,6 +151,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div aria-hidden="true" className="mosaic-band" />
         <SiteFooter />
         <TabBar />
+        <ConsentBanner />
         <SiteAnalytics />
       </body>
     </html>

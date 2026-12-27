@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { DISPLAY_OPTIONS_ID } from "@/config/accessibility";
 import { SITE_LOGO_URL } from "@/config/display";
+import { PRIVACY_CHOICES_ID } from "@/config/privacy";
 import { useT } from "@/i18n/language";
 import { Icon } from "./Icon";
 
@@ -26,6 +28,8 @@ export function SiteFooter() {
           <Link href="/privacy">{t("footer.privacy")}</Link>
           <Link href="/terms">{t("footer.terms")}</Link>
           <Link href="/accessibility">{t("footer.accessibility")}</Link>
+          <Link href={`/accessibility#${DISPLAY_OPTIONS_ID}`}>{t("display.title")}</Link>
+          <Link href={`/privacy#${PRIVACY_CHOICES_ID}`}>{t("choices.title")}</Link>
         </p>
       </div>
     </footer>

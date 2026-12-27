@@ -23,6 +23,7 @@ import type { TextKey } from "@/i18n/dictionary";
 import { useLanguage, useT } from "@/i18n/language";
 import { splitYear } from "../../home/ClubMoments";
 import { SceneContext } from "./stage-context";
+import { prefersCalm } from "@/components/motion/calm";
 
 export type DeckScene = {
   id: string;
@@ -42,7 +43,6 @@ const ARRIVES_AT = 0.35;
 const JUMP_MS = 700;
 
 const never = () => () => {};
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (value: number) => Math.min(1, Math.max(-1, value));
 
 export function Deck({ title, scenes }: { title: TextKey; scenes: DeckScene[] }) {
@@ -103,7 +103,7 @@ export function Deck({ title, scenes }: { title: TextKey; scenes: DeckScene[] })
     const scene = box?.children[index];
     if (!box || !scene) return;
     // The next scene slides in; a further one is cut to, so nothing in between flashes past.
-    const instant = how === "instant" || Math.abs(index - at.current) > 1 || reducedMotion();
+    const instant = how === "instant" || Math.abs(index - at.current) > 1 || prefersCalm();
     // Known at once, so whatever asks next (a resize, a change of language) does not go back to the old one.
     if (instant) at.current = index;
     if (instant && how !== "instant" && deck.current) {
@@ -149,7 +149,7 @@ export function Deck({ title, scenes }: { title: TextKey; scenes: DeckScene[] })
     const frame = box?.children[current];
     if (!box || !frame) return;
     const middle = (el: Element) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2;
-    box.scrollBy({ left: middle(frame) - middle(box), behavior: reducedMotion() ? "instant" : "smooth" });
+    box.scrollBy({ left: middle(frame) - middle(box), behavior: prefersCalm() ? "instant" : "smooth" });
   }, [current, language]);
 
   useEffect(() => {
@@ -271,7 +271,7 @@ function Step({ to, dir, onGo }: { to: DeckScene | undefined; dir: "back" | "nex
       className="iv-step"
       data-dir={dir}
       disabled={!to}
-      aria-label={to ? t(to.label) : undefined}
+      aria-label={t(to ? to.label : "dossier.step.none")}
       onClick={onGo}
     >
       <Icon name="chevron" />

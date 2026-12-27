@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ordinal } from "@/i18n/dictionary";
 import { useLanguage } from "@/i18n/language";
+import { prefersCalm } from "@/components/motion/calm";
 
 type CountUpProps = {
   value: number;
@@ -26,7 +27,7 @@ export function CountUp({
   useEffect(() => {
     // A league position doesn't count up: "0th" and "0st" aren't places anyone can finish.
     if (ordinalSuffix) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersCalm()) return;
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
