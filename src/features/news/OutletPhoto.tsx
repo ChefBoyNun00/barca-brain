@@ -1,11 +1,13 @@
 "use client";
 
+import { OUTLET_PHOTOS_SHOWN } from "@/config/news";
 import { useState, type ReactNode } from "react";
 
 /**
  * The outlet's own photo for a story, loaded straight from the outlet (no copy is kept), with the
  * outlet credited. If the outlet's server refuses it or it is gone, the fallback shows instead,
- * so a story never sits under a broken image.
+ * so a story never sits under a broken image. While OUTLET_PHOTOS_SHOWN is off it always does, and
+ * the browser never contacts the outlet.
  */
 export function OutletPhoto({
   src,
@@ -21,7 +23,7 @@ export function OutletPhoto({
   priority?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
-  if (broken) return <>{fallback}</>;
+  if (!OUTLET_PHOTOS_SHOWN || broken) return <>{fallback}</>;
   return (
     <figure className="rd-photo">
       {/* A plain img on purpose: these come from many outlets' servers, and next/image would

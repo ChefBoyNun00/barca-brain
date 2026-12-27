@@ -604,6 +604,14 @@
   border-color: var(--ov-text);
 }
 
+/* "Summarised by AI", wherever a reader first meets text a machine wrote. */
+.ai-label {
+  margin-block: 0.5rem;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
 /* Pages with no header photo (credits, privacy, terms, accessibility, the ending): the same night,
    with the older paper colours turned over once, here. */
 :root .ov-plain {

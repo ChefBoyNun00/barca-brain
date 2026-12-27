@@ -38,6 +38,11 @@ export function TopStory({ story, squad, now }: { story: NewsStory; squad: Squad
           )}
           {story.writeup && <StoryKeyPoints writeup={story.writeup} max={HOME_TOP_STORY_FACTS} />}
           <StoryMeta story={story} now={now} />
+          {story.writeup && (
+            <p className="ai-label">
+              <T k="news.aiLabel" />
+            </p>
+          )}
         </div>
       </StoryLink>
     </section>

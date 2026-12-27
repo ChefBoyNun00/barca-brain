@@ -40,7 +40,8 @@ import {
   HEADLINES_TO_HEBREW_PROMPT,
   STORY_TO_HEBREW_PROMPT,
 } from "@/server/ai/prompts/hebrew.v6";
-import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v5";
+import { WRITE_STORY_PROMPT as STORY_PROMPT_V5 } from "@/server/ai/prompts/stories.v5";
+import { WRITE_STORY_PROMPT } from "@/server/ai/prompts/stories.v6";
 import { createEmptyDatabase } from "./helpers/ingested-database";
 
 const now = new Date();
@@ -1156,6 +1157,14 @@ describe("only stories worth a reader's time", () => {
     expect(WRITE_STORY_PROMPT).toContain("two or three short paragraphs");
     expect(WRITE_STORY_PROMPT).toContain("Every sentence carries a fact from the sources");
     expect(WRITE_STORY_PROMPT).toContain("Accuracy comes before everything");
+  });
+});
+
+describe("stories about accusations", () => {
+  it("keeps every older rule and adds fairness on top", () => {
+    expect(WRITE_STORY_PROMPT.startsWith(STORY_PROMPT_V5)).toBe(true);
+    expect(WRITE_STORY_PROMPT).toContain("Say it is alleged");
+    expect(WRITE_STORY_PROMPT).toContain("Leave out family members");
   });
 });
 

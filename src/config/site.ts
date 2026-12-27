@@ -13,6 +13,11 @@ export const SITE_SLOGAN = "Més que un club";
  * made for the site, not a personal one. While it is null the line is not shown at all.
  */
 export const CONTACT_EMAIL: string | null = null;
+/**
+ * Who runs the site, shown with the contact address on the small-print pages. Israel's privacy law
+ * wants a name there. A person or a company. While it is null the line is not shown.
+ */
+export const OPERATOR_NAME: string | null = null;
 export const SITE_DESCRIPTION = "החדשות של בארסה מכל העיתונות, מסוכמות בעברית. תוצאות, טבלה ותובנות. חינם.";
 
 /** The app's night colour (--night in premium.css), for the phone's own bars and opening screen. */

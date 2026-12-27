@@ -306,3 +306,5 @@ export const STORY_FALLBACK_MOMENTS: readonly Moment[] = [
 
 /** Everything shown anywhere, for the credits page. */
 export const ALL_MOMENTS: readonly Moment[] = Object.values(MOMENTS);
+/** The photo public/og-casa.jpg (the link preview, see layout.tsx) was made from. */
+export const SHARE_PICTURE_MOMENT: Moment = MOMENTS.recordCrowd;

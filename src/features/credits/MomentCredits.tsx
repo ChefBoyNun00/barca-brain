@@ -2,6 +2,7 @@
 
 import type { Moment } from "@/config/moments";
 import { useLanguage } from "@/i18n/language";
+import { Licence } from "./Licence";
 
 /**
  * One line per background photo: what it shows, who took it, and its licence.
@@ -19,13 +20,7 @@ export function MomentCredits({ moments }: { moments: readonly Moment[] }) {
               <bdi>{moment.credit}</bdi>
             </a>
             {", "}
-            {moment.licenseUrl ? (
-              <a href={moment.licenseUrl} target="_blank" rel="noreferrer">
-                {moment.license}
-              </a>
-            ) : (
-              moment.license
-            )}
+            <Licence name={moment.license} url={moment.licenseUrl} />
           </span>
         </li>
       ))}

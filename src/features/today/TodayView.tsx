@@ -51,6 +51,7 @@ export function TodayView({ now, briefing, nextMatch }: TodayViewProps) {
               );
             })}
           </ul>
+          <p className="ai-label">{t("news.aiLabel")}</p>
           <p className="today-updated">
             <StoryAge date={briefing.createdAt} now={now} label="news.updated" />
           </p>

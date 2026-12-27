@@ -31,6 +31,9 @@ export default function News({ searchParams }: PageProps<"/news">) {
               <TodayDate />
             </Suspense>
           </p>
+          <p className="ai-label">
+            <T k="news.aiLabel" />
+          </p>
         </header>
         <PageLoad label="loading.news">
           <NewsPage searchParams={searchParams} />

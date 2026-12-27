@@ -1,3 +1,4 @@
+import { FOTMOB_SHOWN } from "@/config/match-room";
 import { NEWS_LISTED_DAYS, NEWS_PAGE_LIMIT } from "@/config/news";
 import { getAppDatabase } from "@/server/db/app-database";
 import { getSeasonMatches } from "@/server/db/queries/home";
@@ -20,7 +21,10 @@ export async function getSquadData() {
     // Only for the assists: FotMob's match reports count every one, not just scorers'.
     getSeasonReports(db, scope.season),
   ]);
-  const { squad, source } = withFotmobAssists(rawSquad, matches, reports);
+  // Hidden like the rest of FotMob's data while FOTMOB_SHOWN is off.
+  const { squad, source }: ReturnType<typeof withFotmobAssists> = FOTMOB_SHOWN
+    ? withFotmobAssists(rawSquad, matches, reports)
+    : { squad: rawSquad, source: "football-data" };
   return {
     now: new Date(),
     squad,

@@ -612,6 +612,13 @@ export const NEWS_SHOW_BRIEF = false;
  * day, so yesterday's stays up until this morning's is written, even if a run or two fails.
  */
 export const NEWS_BRIEFING_FRESH_HOURS = 30;
+/**
+ * Whether stories show the newspapers' own photos. Off since 27 December 2026: nobody gave us
+ * permission, and photo agencies sue over exactly this. Free-licence club photos show instead.
+ * Turn it on only with written permission from the outlets; the privacy, terms and credits pages
+ * change their wording with it.
+ */
+export const OUTLET_PHOTOS_SHOWN: boolean = false;
 /** The lead story is chosen from this many of the most important ones (firm news with a photo). */
 export const NEWS_LEAD_CANDIDATES = 5;
 /** The news page opens with this many stories; the rest wait behind "More stories".
