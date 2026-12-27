@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useTransition, type ReactNode } from "react";
 import { SWIPE } from "@/config/motion";
 import { isCommitted, isSwipePage, pageBeside, readDirection } from "./swipe";
+import { prefersCalm } from "@/components/motion/calm";
 
 /** Which side the next page slides in from. Set by a swipe, read by the page that arrives. */
 let arrivingFrom: "left" | "right" | null = null;
 
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Things inside a page that already use a sideways finger: they keep it. */
 function ownsSideways(target: EventTarget | null, page: HTMLElement): boolean {
@@ -80,7 +80,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       Array.from(touches).find((touch) => touch.identifier === start?.id);
 
     const slideBack = () => {
-      page.style.transition = calm() ? "" : `transform ${SWIPE.settleMs}ms var(--ease-premium)`;
+      page.style.transition = prefersCalm() ? "" : `transform ${SWIPE.settleMs}ms var(--ease-premium)`;
       page.style.transform = "translateX(0)";
       clearTimeout(settle);
       settle = setTimeout(() => letGoOf(page), SWIPE.settleMs);
@@ -144,8 +144,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
       sideways = false;
       leaving = true;
       arrivingFrom = dx < 0 ? "right" : "left";
-      page.style.transition = calm() ? "" : `transform ${SWIPE.settleMs}ms ease-out`;
-      page.style.transform = calm() ? "" : `translateX(${dx < 0 ? -100 : 100}%)`;
+      page.style.transition = prefersCalm() ? "" : `transform ${SWIPE.settleMs}ms ease-out`;
+      page.style.transform = prefersCalm() ? "" : `translateX(${dx < 0 ? -100 : 100}%)`;
       startLeaving(() => router.push(target));
     };
 

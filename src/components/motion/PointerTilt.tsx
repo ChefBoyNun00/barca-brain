@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { MOTION } from "@/config/motion";
+import { prefersCalm } from "@/components/motion/calm";
 
 /**
  * Cards lean a few degrees toward the mouse, like a card held in the hand, and settle back when
@@ -13,7 +14,6 @@ const TILT_SELECTOR = "[data-tilt], .nw-card, .moment-card";
 
 export function PointerTilt() {
   useEffect(() => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
     let current: HTMLElement | null = null;
 
@@ -25,7 +25,7 @@ export function PointerTilt() {
     };
 
     const onMove = (event: PointerEvent) => {
-      if (calm.matches || !mouse.matches) return;
+      if (prefersCalm() || !mouse.matches) return;
       const card = (event.target as Element | null)?.closest<HTMLElement>(TILT_SELECTOR) ?? null;
       if (current && current !== card) reset(current);
       current = card;

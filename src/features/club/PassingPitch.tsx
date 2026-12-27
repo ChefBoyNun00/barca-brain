@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { prefersCalm } from "@/components/motion/calm";
 
 /** A 4-3-3 on a 100 × 64 pitch, attacking to the right. */
 const PLAYERS = [
@@ -37,7 +38,7 @@ export function PassingPitch({ label }: { label: string }) {
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element || prefersCalm()) return;
     let timer: number | undefined;
     const observer = new IntersectionObserver(([entry]) => {
       window.clearInterval(timer);

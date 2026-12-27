@@ -2,6 +2,7 @@
 
 import { SEASON_SECTION_ID } from "./season-story";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { prefersCalm } from "@/components/motion/calm";
 
 type SeasonSelection = {
   selected: number;
@@ -12,9 +13,6 @@ type SeasonSelection = {
 
 const SeasonSelectionContext = createContext<SeasonSelection | null>(null);
 
-export const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 type ProviderProps = { initialIndex: number; children: ReactNode };
 
 /** Holds the chosen match, so other sections can point at the shirt. */
@@ -24,7 +22,7 @@ export function SeasonSelectionProvider({ initialIndex, children }: ProviderProp
   const showOnShirt = useCallback((index: number) => {
     select(index);
     document.getElementById(SEASON_SECTION_ID)?.scrollIntoView({
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      behavior: prefersCalm() ? "auto" : "smooth",
     });
   }, []);
 
