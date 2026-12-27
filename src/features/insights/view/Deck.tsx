@@ -271,7 +271,7 @@ function Step({ to, dir, onGo }: { to: DeckScene | undefined; dir: "back" | "nex
       className="iv-step"
       data-dir={dir}
       disabled={!to}
-      aria-label={to ? t(to.label) : undefined}
+      aria-label={t(to ? to.label : "dossier.step.none")}
       onClick={onGo}
     >
       <Icon name="chevron" />
